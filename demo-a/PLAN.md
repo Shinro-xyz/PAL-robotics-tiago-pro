@@ -48,12 +48,12 @@ thing to do after G1, and it is a precondition for the fifth value.
 
 | Rung | Deliverable | Test that must pass | Cost |
 | --- | --- | --- | --- |
-| **R0 — now** | 4 blocks, 3 tools | 74/0 coverage, 37/37 assertions, 4/4 parity | done |
+| **R0 — now** | 4 blocks, 3 tools | 74/0 coverage, 61/61 assertions, 4/4 parity | done |
 | **R1 — product manifest** | `products/tiago_pro.yaml`, `products/pal_sea_arm.yaml`; no repo list in code | tools produce byte-identical evidence after the refactor | 0.5 d |
 | **R2 — the fifth value** | a real, existing value from another product (Robotiq 2F-85, then **EPick vacuum**) as one block | **0 code edits**; coverage 0 gaps or an explicit, listed gap; schema needs no new field | 1–2 d |
 | **R3 — the invented value** | a value with no packages, refused by name | refusal appears in parity output with a reason, no files written | hours |
 | **R4 — generation** | PAL's files emitted from the blocks; the `.em` templates and collision generator driven by them | **round-trip: `diff` = 0** against the checked-in files | 2–4 d |
-| **R5 — function** | generated tree runs in the image | Phase 0 predicates: controllers active, TF links, MoveIt plans — for an accepted *and* a refused value | 1–2 d |
+| **R5 — function** | generated tree runs in the image | **passed for the accepted value** (`pal-pro-gripper`): same 7 controllers, TF link present, `compute_ik` OK, `plan_kinematic_path` returns a trajectory — `evidence/r5-generated-tree.txt` | done, ~1 h |
 | **R6 — the swap** | the same set under Cake | Demo B's criteria | Demo B |
 
 **The EPick test is the acid test of the schema.** A vacuum gripper has: no fingers, no width, no

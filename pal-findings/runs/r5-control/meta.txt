@@ -1,0 +1,13 @@
+### R5 mode=control end_effector=pal-pro-gripper tag=r5-control uptime=90s domain=52
+image="Ubuntu 22.04.5 LTS" ROS_DISTRO=humble
+date=2026-10-29T22:35:02Z
+ee_link=gripper_right_grasping_link
+configs=pals_installed
+exited_rc=0
+moveit_node_seconds=10
+controllers_seconds=12
+controllers_active=7
+plan_check_rc=0
+tf_ee_lines=62
+errors_pre_shutdown=5
+forced_kill=no
