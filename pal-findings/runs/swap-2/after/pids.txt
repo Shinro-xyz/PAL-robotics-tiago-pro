@@ -1,0 +1,9 @@
+gzserver=77 
+robot_state_publisher=520 522 
+move_group=2610 2655 
+play_motion2=2614 2636 
+twist_mux=102 104 106 108 
+twist_marker=104 
+joystick_relay=106 
+add_analyzer=108 
+gripper_grasper=

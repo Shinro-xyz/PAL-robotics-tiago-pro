@@ -1,0 +1,4 @@
+tf   FAIL  base_footprint -> gripper_right_grasping_link after 60.4s
+ik   FAIL  no TF for gripper_right_grasping_link
+plan PASS  arm_right_1_joint +0.05 rad -> error_code=1 trajectory_points=118
+--- 1 failure(s)
