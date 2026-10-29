@@ -1,0 +1,18 @@
+### probe end_effector=pal-pro-gripper tag=live-pal-pro-gripper uptime=90s domain=42
+image="Ubuntu 22.04.5 LTS" ROS_DISTRO=humble
+tiago_pro_gazebo=1.14.1-1jammy.20260219.063242
+date=2026-10-29T19:01:15Z
+cmd=ros2 launch tiago_pro_gazebo tiago_pro_gazebo.launch.py world_name:=empty is_public_sim:=True navigation:=False rviz:=False gzclient:=False moveit:=True tuck_arm:=False end_effector_right:=pal-pro-gripper end_effector_left:=pal-pro-gripper
+exited_rc=0
+alive_at_sample=yes
+sampling=done
+verdict=survived_window
+moveit_node_seconds=6
+controllers_seconds=8
+block_verdict=ACCEPT
+controllers_active=7
+errors_pre_shutdown=0
+deaths_pre_shutdown=0
+orphans_at_sample=python3 x1 
+forced_kill=no
+shutdown_lines=88

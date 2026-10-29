@@ -58,6 +58,7 @@ if [ ! -f /opt/ros/humble/setup.bash ]; then
     exec docker run --rm --name "$name" \
         -v "$HERE:$CTR_PATH" \
         -w "$CTR_PATH" \
+        -e BLOCK_VERDICT="${BLOCK_VERDICT:-}" \
         "$IMAGE" bash "$CTR_PATH/$(basename "${BASH_SOURCE[0]}")" \
             "$EE" "$TAG" "$UPTIME" "$DOMAIN"
 fi
@@ -96,7 +97,30 @@ LPID=$!
 if [ "$UPTIME" -gt 60 ]; then SETTLE=$(( UPTIME - 25 )); else SETTLE=$(( UPTIME / 2 )); fi
 [ "$SETTLE" -lt 20 ] && SETTLE=20
 
-sleep "$SETTLE"
+# ---- readiness: when is the robot actually usable?
+# Two conditions, both observable: MoveIt's node exists, and the controller set
+# is active. `ros2 lifecycle get /move_group` is NOT usable here -- move_group in
+# this image is a plain node, so it answers "Node not found" while 7 controllers
+# are already active (measured 29 Oct). Planning is checked separately; this
+# number is "the stack is up", and is labelled that way in the evidence.
+T0=$(date +%s)
+NODE=never
+CTRL=never
+DEADLINE=$(( T0 + SETTLE ))
+while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+    kill -0 "$LPID" 2>/dev/null || break
+    if [ "$NODE" = never ]; then
+        timeout 6 ros2 node list 2>/dev/null | grep -qx '/move_group' \
+            && NODE=$(( $(date +%s) - T0 ))
+    fi
+    C=$(timeout 6 ros2 control list_controllers 2>/dev/null | grep -c active)
+    if [ "$CTRL" = never ] && [ "${C:-0}" -ge 5 ]; then
+        CTRL=$(( $(date +%s) - T0 ))
+    fi
+    if [ "$NODE" != never ] && [ "$CTRL" != never ]; then break; fi
+    sleep 2
+done
+[ "$NODE" = never ] && sleep "$SETTLE"
 
 ALIVE_DURING_SAMPLE=no
 kill -0 "$LPID" 2>/dev/null && ALIVE_DURING_SAMPLE=yes
@@ -162,6 +186,9 @@ esac
     echo "alive_at_sample=$ALIVE_DURING_SAMPLE"
     echo "sampling=$SAMPLING"
     echo "verdict=$verdict"
+    echo "moveit_node_seconds=$NODE"
+    echo "controllers_seconds=$CTRL"
+    echo "block_verdict=${BLOCK_VERDICT:-not_recorded}"
     echo "controllers_active=$(clean "$OUT/controllers.txt" | grep -c active)"
     echo "errors_pre_shutdown=$(clean "$OUT/launch.pre-shutdown.log" | grep -E '\[ERROR\]|Caught exception in launch' | wc -l)"
     echo "deaths_pre_shutdown=$(clean "$OUT/launch.pre-shutdown.log" | grep -c 'process has died')"

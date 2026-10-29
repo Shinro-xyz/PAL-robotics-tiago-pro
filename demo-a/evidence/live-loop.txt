@@ -1,0 +1,28 @@
+Live loop - block verdict, then the run in PAL's own container
+
+Order of events per row: admit.py decides (no process started), then the
+unmodified tiago_pro_gazebo launch runs in palrobotics/public-simulation-humble-public.
+
+| value | block verdict | outcome | move_group up | controllers up | active | orphans |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pal-pro-gripper` | ACCEPT | survived_window | 6 s | 8 s | 7 | python3 x1 |
+| `no-end-effector` | ACCEPT | survived_window | 6 s | 7 s | 5 | python3 x1 |
+| `allegro-hand` | REFUSE | died_before_sample | never s | never s | 0 | gzserver x1 move_group x1 python3 x3 sh x4 |
+| `custom` | REFUSE | died_before_sample | never s | never s | 0 | gzserver x1 python3 x1 |
+
+Refusal reasons, as PAL's own launch printed them:
+
+  allegro-hand  package 'allegro_hand_controller_configuration' not found
+                -> the block's admission.requires lists exactly that package
+  custom        No such file: .../end_effectors/custom.srdf.xacro
+                -> checks/custom.yaml asserts that file is absent
+
+Read this with two caveats:
+
+1. 'MoveIt up' is `ros2 node list` showing /move_group and >=5 active controllers.
+   It is NOT a planning check. `ros2 lifecycle get /move_group` is unusable in this
+   image: move_group is a plain node, so it answers 'Node not found' while seven
+   controllers are active (measured). A real plan is the next increment.
+2. A `python3 x1` orphan appears in all four runs, including the accepted ones, where
+   Phase 0 recorded none. Cause unverified; it is a delta between the two probes,
+   not a property of the swap.
