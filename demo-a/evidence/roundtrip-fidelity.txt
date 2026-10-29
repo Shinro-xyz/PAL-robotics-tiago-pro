@@ -1,0 +1,52 @@
+Round-trip [fidelity] over families: all
+menu: pal-pro-gripper, custom, no-end-effector, allegro-hand
+
+===== srdf [names]  pal-findings/repos/tiago_pro_moveit_config/config/srdf/disable_collisions
+  contents not reproducible here: pal_moveit_config_generator is not in the public image (measured)
+  allegro-hand       6/6 present
+  custom             declared absent (6/6 files absent, as declared)
+  hey5               declared absent (6/6 files absent, as declared)
+  no-end-effector    6/6 present
+  pal-pro-gripper    6/6 present
+
+===== joy [authored]  pal-findings/repos/tiago_pro_robot/tiago_pro_bringup/params/joy_teleop/end_effectors
+  allegro-hand       0 file(s): -
+  custom             0 file(s): -
+  hey5               0 file(s): -
+  no-end-effector    0 file(s): -
+  pal-pro-gripper    2 file(s): 10_joy_teleop_pal_pro_gripper_left.yaml, 10_joy_teleop_pal_pro_gripper_right.yaml
+
+===== controllers [fidelity]  pal-findings/repos/tiago_pro_moveit_config/config/controllers/controllers.yaml.em
+  64 combinations collapse onto 25 filenames (last write wins, as in the generator)
+  DIFF controllers_pal-pro-gripper_pal-pro-gripper.yaml: +0 -24
+        --- controllers_pal-pro-gripper_pal-pro-gripper.yaml (checked in)
+        +++ controllers_pal-pro-gripper_pal-pro-gripper.yaml (from blocks)
+        @@ -59,26 +59,2 @@
+               - gripper_right_left_finger_joint
+        -  arm_teleop_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - arm_teleop_left_1_joint
+        -      - arm_teleop_left_2_joint
+        -      - arm_teleop_left_3_joint
+        -      - arm_teleop_left_4_joint
+        -      - arm_teleop_left_5_joint
+        -      - arm_teleop_left_6_joint
+        -      - arm_teleop_left_7_joint
+        -  arm_teleop_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - arm_teleop_right_1_joint
+        -      - arm_teleop_right_2_joint
+        -      - arm_teleop_right_3_joint
+  -- 24 identical, 1 differ (+0 / -24 lines), 0 missing
+
+===== planner [fidelity]  pal-findings/repos/tiago_pro_robot/tiago_pro_bringup/config/motion_planner/motion_planner.yaml.em
+  64 combinations collapse onto 25 filenames (last write wins, as in the generator)
+  -- 50 identical, 0 differ (+0 / -0 lines), 0 missing
+
+--- 1 failure(s)

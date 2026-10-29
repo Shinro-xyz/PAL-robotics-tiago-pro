@@ -186,10 +186,71 @@ Three checks, all mechanical, all re-runnable:
 | `check_coverage.py` | nothing in PAL's tree is left unmapped: every declaration file maps to a block field | `python3 demo-a/tools/check_coverage.py` | 74 files, 0 gaps (5th value: 0 files, as it is named nowhere) |
 | `parity.py` | the declaration predicts behaviour: block verdict vs what the image actually did | `python3 demo-a/tools/parity.py` | 4/4 |
 | `admit.py` | the verdict is computed from the target and the host's own menu, not from the block's opinion | `python3 demo-a/tools/admit.py` | 5/5 |
+| `roundtrip_generators.py` | the block produces PAL's files: fidelity must be byte-identical, declaration may only remove lines | `python3 demo-a/tools/roundtrip_generators.py --family all --mode declaration` | 0 added lines |
 
 And they are falsifiable — the mutation battery each must survive is listed in `PLAN.md`. One survived a
 draft: the SRDF-root absence claim above. That is the intended failure mode: a wrong claim fails a check
 rather than reaching a review.
+
+---
+
+## The round-trip: the block actually produces files
+
+`tools/roundtrip_generators.py` drives PAL's own templates and diffs the checked-in outputs, family by
+family. Two modes, because there are two separate claims: **fidelity** (our driver reproduces PAL's
+generator) and **declaration** (the template asks the block instead of comparing a hard-coded value, and the
+diff is nothing but the wrong lines disappearing).
+
+| Family | Files | Fidelity | Declaration |
+| --- | --- | --- | --- |
+| **controllers** — `controllers.yaml.em` | 25 | 24 identical, 1 differ | 22 differ, **0 added**, 54 removed |
+| **planner** — `motion_planner.yaml.em` | 50 | **50 identical** | **50 identical** |
+| **SRDF** — `config/srdf/disable_collisions/` | 122 | names only, see below | same |
+| **joy_teleop** — `params/joy_teleop/end_effectors/` | 2 | authored, not generated | same |
+
+Two substitutions in the templates, and what they do:
+
+```text
+controllers  @[if end_effector_left == "pal-pro-gripper" or "allegro-hand"]@   always true
+             @[if has_gripper_left]@                                      capabilities.dof
+
+planner      @[if end_effector_left in ["pal-pro-gripper"]]@
+             @[if exclude_left]@                          capabilities.exclude_from_planning
+```
+
+The controllers diff is exactly the defect:
+
+```text
+ controllers_no-ee_no-ee.yaml          (no end effector attached)
+      - head_controller
+ -    - gripper_left_controller          <- MoveIt was told to manage
+ -    - gripper_right_controller         <- controllers that do not exist
+    arm_left_controller:
+```
+
+The planner result is the cleanest form available: replacing the value check with `exclude_left` changes
+**nothing** across all 50 files — the template stops naming an end effector and still produces identical
+output, because the fact it needed (the Pro Gripper's mimic finger joint is the only joint excluded from
+planning) is in the block.
+
+**The SRDF family cannot be reproduced from the public artefacts, and that is measurable:**
+`pal_moveit_config_generator` is not in the public image (`ros2 pkg prefix` → *Package not found*), so the
+122 collision files — computed from real geometry — cannot be regenerated here. What the round-trip does
+check is the **file set**, and it reads the declaration to know what to expect: `custom` and `hey5` declare
+`srdf: null`, and PAL indeed has no collision files for them, so absence is a pass; the other three values
+have all 6 side × FT-sensor files present.
+
+Three things the round-trip found that no amount of reading had:
+
+1. **A filename does not determine a file's content here.** 39 of the 64 combinations collapse onto the same
+   25 names, because a `no-arm` side drops the end effector from the suffix; the generator writes each file
+   as it goes, so the **last** combination wins. Two different robots can share one config file's name.
+2. **One checked-in file cannot be produced by its own generator.** `controllers_pal-pro-gripper_pal-pro-gripper.yaml`
+   carries `arm_teleop_left_controller` / `arm_teleop_right_controller` blocks, and it is the only file in the
+   set that does — while **zero** files carry the `_teleop-arms` suffix the generator appends.
+3. **A declared absence is not a failure.** The first version of the SRDF check counted `custom`'s missing
+   files as defects; the block declares no SRDF, so the correct result is "0 files, as declared". The check
+   now reads the declaration to decide what to expect.
 
 ---
 
@@ -215,6 +276,8 @@ on its own at a PAL review.
 | `evidence/parity.txt` | `tools/parity.py` | block verdict vs measured verdict, 4 values |
 | `blocks/*.yaml` | — | five declarations: gripper, hand, none, custom, hey5 |
 | `evidence/live-loop.txt` | the container runs | verdict, readiness, controllers, orphans per value |
+| `evidence/roundtrip-fidelity.txt` | `tools/roundtrip_generators.py --mode fidelity` | four families regenerated and diffed against what is checked in |
+| `evidence/roundtrip-declaration.txt` | `tools/roundtrip_generators.py --mode declaration` | the same, driven by blocks; 0 added lines |
 | `products/tiago_pro.yaml` | — | the host's menu, checked against the product's YAML |
 | `../pal-findings/share/pal_pro_gripper_*` | `docker cp` from the image | the Pro Gripper packages as shipped |
 | `../pal-findings/ALLEGRO-provenance.md` | Phase 0 | where Allegro support exists and where it stops |

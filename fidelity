@@ -1,0 +1,1340 @@
+Round-trip [fidelity]: controllers.yaml.em -> controllers<hw_suffix>.yaml
+template: pal-findings/repos/tiago_pro_moveit_config/config/controllers/controllers.yaml.em
+menu:     pal-pro-gripper, custom, no-end-effector, allegro-hand   arms: tiago-pro, no-arm
+
+DIFF    controllers_pal-pro-gripper_pal-pro-gripper.yaml
+        --- controllers_pal-pro-gripper_pal-pro-gripper.yaml (checked in)
+        +++ controllers_pal-pro-gripper_pal-pro-gripper.yaml (from blocks)
+        @@ -59,26 +59,2 @@
+               - gripper_right_left_finger_joint
+        -  arm_teleop_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - arm_teleop_left_1_joint
+        -      - arm_teleop_left_2_joint
+        -      - arm_teleop_left_3_joint
+        -      - arm_teleop_left_4_joint
+        -      - arm_teleop_left_5_joint
+        -      - arm_teleop_left_6_joint
+        -      - arm_teleop_left_7_joint
+        -  arm_teleop_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - arm_teleop_right_1_joint
+        -      - arm_teleop_right_2_joint
+        -      - arm_teleop_right_3_joint
+        -      - arm_teleop_right_4_joint
+        -      - arm_teleop_right_5_joint
+        -      - arm_teleop_right_6_joint
+        -      - arm_teleop_right_7_joint
+         
+same    controllers_pal-pro-gripper_custom.yaml
+same    controllers_pal-pro-gripper_no-ee.yaml
+same    controllers_pal-pro-gripper_allegro-hand.yaml
+same    controllers_custom_pal-pro-gripper.yaml
+same    controllers_custom_custom.yaml
+same    controllers_custom_no-ee.yaml
+same    controllers_custom_allegro-hand.yaml
+same    controllers_no-ee_pal-pro-gripper.yaml
+same    controllers_no-ee_custom.yaml
+same    controllers_no-ee_no-ee.yaml
+same    controllers_no-ee_allegro-hand.yaml
+same    controllers_allegro-hand_pal-pro-gripper.yaml
+same    controllers_allegro-hand_custom.yaml
+same    controllers_allegro-hand_no-ee.yaml
+same    controllers_allegro-hand_allegro-hand.yaml
+DIFF    controllers_pal-pro-gripper_no-arm.yaml
+        --- controllers_pal-pro-gripper_no-arm.yaml (checked in)
+        +++ controllers_pal-pro-gripper_no-arm.yaml (from blocks)
+        @@ -40,3 +40,2 @@
+               - gripper_left_left_finger_joint
+        -
+           gripper_right_controller:
+        @@ -46,18 +45,4 @@
+             joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+        +      - gripper_right_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_pal-pro-gripper_no-arm.yaml
+        --- controllers_pal-pro-gripper_no-arm.yaml (checked in)
+        +++ controllers_pal-pro-gripper_no-arm.yaml (from blocks)
+        @@ -41,23 +41,2 @@
+         
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_pal-pro-gripper_no-arm.yaml
+        --- controllers_pal-pro-gripper_no-arm.yaml (checked in)
+        +++ controllers_pal-pro-gripper_no-arm.yaml (from blocks)
+        @@ -41,23 +41,2 @@
+         
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+same    controllers_pal-pro-gripper_no-arm.yaml
+DIFF    controllers_custom_no-arm.yaml
+        --- controllers_custom_no-arm.yaml (checked in)
+        +++ controllers_custom_no-arm.yaml (from blocks)
+        @@ -34,3 +34,2 @@
+               - head_2_joint
+        -
+           gripper_right_controller:
+        @@ -40,18 +39,4 @@
+             joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+        +      - gripper_right_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_custom_no-arm.yaml
+        --- controllers_custom_no-arm.yaml (checked in)
+        +++ controllers_custom_no-arm.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_custom_no-arm.yaml
+        --- controllers_custom_no-arm.yaml (checked in)
+        +++ controllers_custom_no-arm.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+same    controllers_custom_no-arm.yaml
+DIFF    controllers_no-ee_no-arm.yaml
+        --- controllers_no-ee_no-arm.yaml (checked in)
+        +++ controllers_no-ee_no-arm.yaml (from blocks)
+        @@ -34,3 +34,2 @@
+               - head_2_joint
+        -
+           gripper_right_controller:
+        @@ -40,18 +39,4 @@
+             joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+        +      - gripper_right_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_no-ee_no-arm.yaml
+        --- controllers_no-ee_no-arm.yaml (checked in)
+        +++ controllers_no-ee_no-arm.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-ee_no-arm.yaml
+        --- controllers_no-ee_no-arm.yaml (checked in)
+        +++ controllers_no-ee_no-arm.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+same    controllers_no-ee_no-arm.yaml
+DIFF    controllers_allegro-hand_no-arm.yaml
+        --- controllers_allegro-hand_no-arm.yaml (checked in)
+        +++ controllers_allegro-hand_no-arm.yaml (from blocks)
+        @@ -34,2 +34,8 @@
+               - head_2_joint
+        +  gripper_right_controller:
+        +    action_ns: follow_joint_trajectory
+        +    type: FollowJointTrajectory
+        +    default: true
+        +    joints:
+        +      - gripper_right_left_finger_joint
+         
+        @@ -56,23 +62,2 @@
+               - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_allegro-hand_no-arm.yaml
+        --- controllers_allegro-hand_no-arm.yaml (checked in)
+        +++ controllers_allegro-hand_no-arm.yaml (from blocks)
+        @@ -56,23 +56,2 @@
+               - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_allegro-hand_no-arm.yaml
+        --- controllers_allegro-hand_no-arm.yaml (checked in)
+        +++ controllers_allegro-hand_no-arm.yaml (from blocks)
+        @@ -56,23 +56,2 @@
+               - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+same    controllers_allegro-hand_no-arm.yaml
+DIFF    controllers_no-arm_pal-pro-gripper.yaml
+        --- controllers_no-arm_pal-pro-gripper.yaml (checked in)
+        +++ controllers_no-arm_pal-pro-gripper.yaml (from blocks)
+        @@ -34,2 +34,8 @@
+               - head_2_joint
+        +  gripper_left_controller:
+        +    action_ns: follow_joint_trajectory
+        +    type: FollowJointTrajectory
+        +    default: true
+        +    joints:
+        +      - gripper_left_left_finger_joint
+           gripper_right_controller:
+        @@ -41,23 +47,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_custom.yaml
+        --- controllers_no-arm_custom.yaml (checked in)
+        +++ controllers_no-arm_custom.yaml (from blocks)
+        @@ -34,3 +34,2 @@
+               - head_2_joint
+        -
+           gripper_left_controller:
+        @@ -40,18 +39,4 @@
+             joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        +      - gripper_left_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_no-arm_no-ee.yaml
+        --- controllers_no-arm_no-ee.yaml (checked in)
+        +++ controllers_no-arm_no-ee.yaml (from blocks)
+        @@ -34,3 +34,2 @@
+               - head_2_joint
+        -
+           gripper_left_controller:
+        @@ -40,18 +39,4 @@
+             joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        +      - gripper_left_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_no-arm_allegro-hand.yaml
+        --- controllers_no-arm_allegro-hand.yaml (checked in)
+        +++ controllers_no-arm_allegro-hand.yaml (from blocks)
+        @@ -34,3 +34,2 @@
+               - head_2_joint
+        -
+           gripper_left_controller:
+        @@ -40,18 +39,4 @@
+             joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        +      - gripper_left_left_finger_joint
+        +
+           gripper_right_controller:
+DIFF    controllers_no-arm_pal-pro-gripper.yaml
+        --- controllers_no-arm_pal-pro-gripper.yaml (checked in)
+        +++ controllers_no-arm_pal-pro-gripper.yaml (from blocks)
+        @@ -41,23 +41,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_custom.yaml
+        --- controllers_no-arm_custom.yaml (checked in)
+        +++ controllers_no-arm_custom.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_no-ee.yaml
+        --- controllers_no-arm_no-ee.yaml (checked in)
+        +++ controllers_no-arm_no-ee.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_allegro-hand.yaml
+        --- controllers_no-arm_allegro-hand.yaml (checked in)
+        +++ controllers_no-arm_allegro-hand.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+           gripper_right_controller:
+DIFF    controllers_no-arm_pal-pro-gripper.yaml
+        --- controllers_no-arm_pal-pro-gripper.yaml (checked in)
+        +++ controllers_no-arm_pal-pro-gripper.yaml (from blocks)
+        @@ -41,23 +41,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_custom.yaml
+        --- controllers_no-arm_custom.yaml (checked in)
+        +++ controllers_no-arm_custom.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_no-ee.yaml
+        --- controllers_no-arm_no-ee.yaml (checked in)
+        +++ controllers_no-arm_no-ee.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_allegro-hand.yaml
+        --- controllers_no-arm_allegro-hand.yaml (checked in)
+        +++ controllers_no-arm_allegro-hand.yaml (from blocks)
+        @@ -35,23 +35,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+           gripper_right_controller:
+same    controllers_no-arm_pal-pro-gripper.yaml
+same    controllers_no-arm_custom.yaml
+same    controllers_no-arm_no-ee.yaml
+same    controllers_no-arm_allegro-hand.yaml
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -21,3 +21,2 @@
+               - head_2_joint
+        -
+           gripper_left_controller:
+        @@ -27,18 +26,3 @@
+             joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        +      - gripper_left_left_finger_joint
+           gripper_right_controller:
+        @@ -48,18 +32,4 @@
+             joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+        +      - gripper_right_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -21,3 +21,2 @@
+               - head_2_joint
+        -
+           gripper_left_controller:
+        @@ -27,39 +26,4 @@
+             joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+        +      - gripper_left_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -21,3 +21,2 @@
+               - head_2_joint
+        -
+           gripper_left_controller:
+        @@ -27,39 +26,4 @@
+             joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+        +      - gripper_left_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -21,3 +21,2 @@
+               - head_2_joint
+        -
+           gripper_left_controller:
+        @@ -27,18 +26,4 @@
+             joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        +      - gripper_left_left_finger_joint
+        +
+           gripper_right_controller:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -21,24 +21,2 @@
+               - head_2_joint
+        -
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+           gripper_right_controller:
+        @@ -48,18 +26,4 @@
+             joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+        +      - gripper_right_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -22,44 +22,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -22,44 +22,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -22,23 +22,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+           gripper_right_controller:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -21,24 +21,2 @@
+               - head_2_joint
+        -
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+           gripper_right_controller:
+        @@ -48,18 +26,4 @@
+             joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+        +      - gripper_right_left_finger_joint
+        +
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -22,44 +22,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -22,44 +22,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -22,23 +22,2 @@
+         
+        -  gripper_left_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_left_finger_1_rotatory_joint
+        -      - gripper_left_finger_1_flexor_1_joint
+        -      - gripper_left_finger_1_flexor_2_joint
+        -      - gripper_left_finger_1_flexor_3_joint
+        -      - gripper_left_finger_2_rotatory_joint
+        -      - gripper_left_finger_2_flexor_1_joint
+        -      - gripper_left_finger_2_flexor_2_joint
+        -      - gripper_left_finger_2_flexor_3_joint
+        -      - gripper_left_finger_3_rotatory_joint
+        -      - gripper_left_finger_3_flexor_1_joint
+        -      - gripper_left_finger_3_flexor_2_joint
+        -      - gripper_left_finger_3_flexor_3_joint
+        -      - gripper_left_thumb_rotatory_joint
+        -      - gripper_left_thumb_flexor_1_joint
+        -      - gripper_left_thumb_flexor_2_joint
+        -      - gripper_left_thumb_flexor_3_joint
+           gripper_right_controller:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -21,2 +21,8 @@
+               - head_2_joint
+        +  gripper_right_controller:
+        +    action_ns: follow_joint_trajectory
+        +    type: FollowJointTrajectory
+        +    default: true
+        +    joints:
+        +      - gripper_right_left_finger_joint
+         
+        @@ -43,23 +49,2 @@
+               - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -43,23 +43,2 @@
+               - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+DIFF    controllers_no-arm_no-arm.yaml
+        --- controllers_no-arm_no-arm.yaml (checked in)
+        +++ controllers_no-arm_no-arm.yaml (from blocks)
+        @@ -43,23 +43,2 @@
+               - gripper_left_thumb_flexor_3_joint
+        -  gripper_right_controller:
+        -    action_ns: follow_joint_trajectory
+        -    type: FollowJointTrajectory
+        -    default: true
+        -    joints:
+        -      - gripper_right_finger_1_rotatory_joint
+        -      - gripper_right_finger_1_flexor_1_joint
+        -      - gripper_right_finger_1_flexor_2_joint
+        -      - gripper_right_finger_1_flexor_3_joint
+        -      - gripper_right_finger_2_rotatory_joint
+        -      - gripper_right_finger_2_flexor_1_joint
+        -      - gripper_right_finger_2_flexor_2_joint
+        -      - gripper_right_finger_2_flexor_3_joint
+        -      - gripper_right_finger_3_rotatory_joint
+        -      - gripper_right_finger_3_flexor_1_joint
+        -      - gripper_right_finger_3_flexor_2_joint
+        -      - gripper_right_finger_3_flexor_3_joint
+        -      - gripper_right_thumb_rotatory_joint
+        -      - gripper_right_thumb_flexor_1_joint
+        -      - gripper_right_thumb_flexor_2_joint
+        -      - gripper_right_thumb_flexor_3_joint
+         trajectory_execution:
+same    controllers_no-arm_no-arm.yaml
+
+--- 24 identical, 40 differ, 0 not checked in  (64 combinations)

@@ -57,6 +57,7 @@ controllers:
   derivation: "f'{launch_value with - as _}_controller_configuration'"
 
 capabilities:
+  exclude_from_planning: []          # every joint is planned
   motions: tiago_pro_bringup/config/motions/tiago_pro_motions_allegro-hand_{side}.yaml
   grasp_service: null                 # no Grasper service equivalent
   dof: 16

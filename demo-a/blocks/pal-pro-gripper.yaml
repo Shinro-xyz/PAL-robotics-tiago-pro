@@ -33,6 +33,7 @@ description:
     - grasping_link
 
 capabilities:
+  exclude_from_planning: ["gripper_{side}_finger_joint"]  # the mimic joint
   motions: tiago_pro_bringup/config/motions/tiago_pro_motions_pal-pro-gripper_{side}.yaml
   dof: 1
   grasp_service:                       # the one EE-specific behaviour PAL has

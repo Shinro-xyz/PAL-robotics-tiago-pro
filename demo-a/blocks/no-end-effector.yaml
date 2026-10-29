@@ -39,6 +39,7 @@ controllers:
   base_only: true
 
 capabilities:
+  exclude_from_planning: []
   motions: null                       # no per-EE motion list
   dof: 0
   grasp_service: null

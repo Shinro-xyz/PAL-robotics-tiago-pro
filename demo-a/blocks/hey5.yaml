@@ -48,6 +48,7 @@ controllers:
   joints: [thumb, index, mrl]
 
 capabilities:
+  exclude_from_planning: []          # underactuated, all planned
   motions: null
   dof: 3
   grasp_service: null

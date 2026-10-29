@@ -40,6 +40,7 @@ controllers:
   names: []
 
 capabilities:
+  exclude_from_planning: []
   motions: null
   dof: null
   grasp_service: null

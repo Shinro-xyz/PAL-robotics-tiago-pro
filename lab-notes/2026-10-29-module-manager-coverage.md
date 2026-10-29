@@ -56,6 +56,20 @@ Owner: Adil · Repo state at start: `exchange/` untracked · at end: local git r
   grounded verdicts agree with the blocks (4/4). Two of my own assertions were wrong and were fixed by the
   check: quoting (`'custom'` vs `"custom"`), and — a finding — the two generators spell the empty value
   differently (`no-ee` vs `no-end-effector`), so they cannot see each other even in vocabulary.
+- **Did the first round-trip** (`tools/roundtrip_controllers.py`, rung R4's first slice): drove PAL's
+  `controllers.yaml.em` and diffed the 25 checked-in outputs. Fidelity: **24/25 byte-identical**. Driving it
+  from the blocks (and fixing the always-true condition to read `capabilities.dof`): **22 files differ, 0
+  added lines, 54 removed** — i.e. exactly the gripper controllers disappearing where no gripper exists.
+  Two findings fell out: 39 of 64 combinations collapse onto 25 filenames (a `no-arm` side drops the EE, so
+  last-write-wins), and exactly one checked-in file carries teleop-arm controllers without the
+  `_teleop-arms` suffix its own generator appends.
+- **Extended the round-trip to all four families** (`roundtrip_generators.py`): controllers 25 files
+  (fidelity 24/25; declaration 22 differ, 0 added, 54 removed), planner 50 files (**50/50 identical in both
+  modes** — the template stops naming a value and produces identical output via
+  `capabilities.exclude_from_planning`), SRDF **names only** (122 collision files need
+  `pal_moveit_config_generator`, which is not in the public image — measured), joy_teleop authored (2 files,
+  one value). The SRDF check also taught the right semantics: a block declaring `srdf: null` is *supposed*
+  to have no files, so absence is a pass.
 - **Wrote the deliverable page** `demo-a/EXHIBIT.md` (two blocks side by side, the file→field mapping, the
   counts, the budget, six gaps, the G1 decision), and corrected the provenance line it contradicted.
 
