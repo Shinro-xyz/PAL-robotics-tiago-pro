@@ -9,6 +9,9 @@ Working set for the PAL Robotics demo (TIAGo Pro public simulation). Local repos
 | `PAL Robotics demo roadmap.pdf` | the roadmap this work is measured against (21 Oct 2026) |
 | `pal-findings/` | Phase 0/1 findings, evidence and probes — see its own docs below |
 | `tiago-pro-sim/` | the navigation-launch workaround for the public image (bug report + patch + runners) |
+| `demo-a/` | Demo A: the counted Allegro change set, the end-effector block, the mapping and gaps |
+| `lab-notes/` | dated working notes, one per session; durable conclusions get promoted into `pal-findings/` |
+| `AGENTS.md` | working rules: commit protocol, evidence labels, writing conventions |
 | `bug-report-pal-tiago-pro-nav.md`, `navigation_public_sim.launch.py.diff` / `.fixed` | that bug, as reported to PAL |
 
 ## `pal-findings/`

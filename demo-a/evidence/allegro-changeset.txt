@@ -1,0 +1,85 @@
+Allegro change set - counted from public git history
+generated: 2026-10-29T16:55:39Z
+clones:    pal-findings/repos/<repo>  (pal-robotics/*, branch humble-devel)
+method:    commits = (message =~ /allegro/i) UNION (diff touches *allegro*), merges excluded;
+           churn from `git show --numstat`; files from `git show --name-only`;
+           tree from `git grep -i -c allegro` on the checked-out branch.
+
+===== tiago_pro_robot  [humble-devel]  59eff25 2026-08-17 2.5.1
+  sha       date        files       +       -  why       subject
+  2c59a11   2025-03-06      4      41       5  message   Add allegro hand as a possible end effector
+  42315c9   2025-03-06      1       1       0  message   Add dependency for allegro description
+  76dcca9   2025-03-06      2      36      15  message   Add allegro hand controller
+  90e562e   2025-03-10      1       2       2  message   Add allegro hand on moveit configuration
+  581525c   2025-03-11      9     137       0  message+path Add motion planner files with allegro
+  06d3b72   2025-04-17      4      28      36  message+path Add motion file for allegro and rebase
+  30527ee   2025-04-25      1       1       1  message   Change can bus for allegro right
+  93147e4   2025-06-17     35      63      63  +path     Adapt to changes in play_motion2
+  83dce08   2025-11-03      1      21       6  message   Fix humble tests excluding allegro hand end-effector
+  16fbd80   2025-11-17      1       2       0  message   exclude allegro-hand for testing
+  173a5a7   2025-11-18      1       7       6  message   fix test allegro hand descr
+  1196bda   2026-02-02     28     473       8  +path     add motion planning for tleeop arms
+  TOTAL                    88     812     142   (churn; a file touched by 3 commits counts 3x)
+  unique files touched: 69
+     62  tiago_pro_bringup
+      2  tiago_pro_controller_configuration
+      5  tiago_pro_description
+  tree now: 13 files mention 'allegro', 52 occurrences
+      4  tiago_pro_bringup
+      3  tiago_pro_controller_configuration
+      6  tiago_pro_description
+
+===== tiago_pro_moveit_config  [humble-devel]  fa1f975 2026-08-25 1.5.2
+  sha       date        files       +       -  why       subject
+  fa3f6c5   2025-03-19     83   10685       2  message+path Add srdf collisions for allegro hand
+  TOTAL                    83   10685       2   (churn; a file touched by 3 commits counts 3x)
+  unique files touched: 83
+     83  tiago_pro_moveit_config
+  tree now: 59 files mention 'allegro', 298 occurrences
+     59  tiago_pro_moveit_config
+
+===== tiago_pro_simulation  [humble-devel]  0fead4e 2026-08-24 1.19.0
+  sha       date        files       +       -  why       subject
+  9132ca1   2025-01-31      1       1       1  message   Açdd allegro-hand as possible end-effector
+  5660796   2025-03-06      1       1       0  message   Add allegro dependency
+  09e37de   2025-10-14      1       1       1  message   allegro hand dep released
+  0fc11ae   2025-10-28      1      29      15  message   Add condition for allegro hand on public simulation
+  356e91f   2025-10-28      1       1       1  message   Add condition for allegro_hand dependency
+  TOTAL                     5      33      18   (churn; a file touched by 3 commits counts 3x)
+  unique files touched: 2
+      2  tiago_pro_gazebo
+  tree now: 4 files mention 'allegro', 8 occurrences
+      3  tiago_pro_gazebo
+      1  tiago_pro_mujoco
+
+===== pal_sea_arm  [humble-devel]  ab41a83 2026-10-26 2.9.0
+  sha       date        files       +       -  why       subject
+  141bb8c   2024-10-04      2       0       0  +path     Adding meshes for tc
+  25f3f67   2025-03-06      4      87       2  message   Add allegro hand as end effector
+  f062f4b   2025-10-27      1       2       2  message   Add condition for allegro_hand dependencies
+  d00f833   2025-10-29      1      11       3  message   Fix humble tests excluding allegro hand end-effector
+  TOTAL                     8     100       7   (churn; a file touched by 3 commits counts 3x)
+  unique files touched: 7
+      7  pal_sea_arm_description
+  tree now: 6 files mention 'allegro', 18 occurrences
+      6  pal_sea_arm_description
+
+===== pal_sea_arm_moveit_config  [humble-devel]  d262ae8 2026-04-27 1.0.7
+  sha       date        files       +       -  why       subject
+  57114f4   2025-03-06      1      31       0  message+path Add srdf for allegro
+  03ba37e   2025-03-10      5     533       0  message+path Add coupler link on disable collision for allegro
+  TOTAL                     6     564       0   (churn; a file touched by 3 commits counts 3x)
+  unique files touched: 5
+      5  pal_sea_arm_moveit_config
+  tree now: 5 files mention 'allegro', 45 occurrences
+      5  pal_sea_arm_moveit_config
+
+===== pal_sea_arm_simulation  [humble-devel]  90bbccc 2026-06-04 1.1.2
+  no Allegro commits, no Allegro paths
+  tree now: 0 files mention 'allegro', 0 occurrences
+
+===== totals
+  feature commits            24
+  unique files touched       166
+  churn                      +12194 / -169
+  tree files / occurrences   87 / 421
