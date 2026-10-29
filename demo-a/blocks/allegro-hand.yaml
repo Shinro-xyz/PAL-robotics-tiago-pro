@@ -1,0 +1,86 @@
+# Demo A block — allegro-hand (draft v0)
+#
+# Derived from the six public repositories (humble-devel) plus what the public
+# image does NOT ship: the hand's own three packages are absent from every
+# public repo and from the Humble deb set. See
+# ../evidence/allegro-changeset.txt and
+# ../../pal-findings/ALLEGRO-provenance.md.
+# Field names are ours; nothing here is Cake's .cmdl schema.
+
+id: allegro-hand
+launch_value: allegro-hand            # string PAL passes as end_effector_*
+display: Allegro Hand
+kind: dexterous-hand
+
+description:
+  package: allegro_hand_description   # NOT public, NOT in the Humble image
+  version: null
+  robot: null
+  urdf: urdf/allegro_hand.urdf.xacro
+  ros2_control: urdf/allegro_hand.ros2_control.xacro
+  actuated_joints: 16                 # 4 fingers x 4
+  joints: 21                          # 16 revolute + 5 fixed finger joints
+  links: 22
+  mesh_references: 21
+  pal_adapter_links: 2                # coupler + tc_out, fixed, added by PAL
+
+variants:
+  side_prefix: [left, right, teleop_left, teleop_right]
+  handedness: [right, left]           # xacro reflect scale on the left arm
+
+hardware:
+  plugin_real: allegro_hand_system/AllegroHandSystem
+  plugin_gazebo: null                 # no simulation branch exists
+  plugin_mujoco: null
+  bus: can                            # can_device_name param, one per side
+  rw_rate: 200
+  reduction: 1.0
+  requires: [allegro_hand_system]     # deb not published
+
+simulation:
+  gazebo: absent                      # Phase 0: no controller, path gated
+  mujoco: absent
+  rviz: absent
+
+assets:
+  owner: pal_sea_arm_description      # the 2 adapter meshes live here
+  bytes: [159684, 252184]
+  files:
+    - path: pal_sea_arm_description/meshes/arm_tiago_pro/
+        allegro_coupler_link.STL
+    - path: pal_sea_arm_description/meshes/arm_tiago_pro/
+        allegro_tc_out_link.STL
+
+controllers:
+  package: allegro_hand_controller_configuration   # NOT public
+  names: [gripper_left_controller, gripper_right_controller]
+  derivation: "f'{launch_value with - as _}_controller_configuration'"
+
+grasp: null                           # no grasper service equivalent
+
+srdf:
+  end_effector: pal_sea_arm_moveit_config/config/srdf/end_effectors/
+    allegro-hand.srdf.xacro
+
+generation:                           # inputs, not outputs
+  collisions:
+    ft_sensors: [no-ft-sensor, rokubi, ati]
+    sides: [left, right]
+  planner: tiago_pro_bringup/config/motion_planner/motion_planner.yaml.em
+  controllers: tiago_pro_moveit_config/config/controllers/controllers.yaml.em
+
+runtime:                              # Demo B's affected set
+  modules:
+    - robot_state_publisher
+    - default_controllers
+    - move_group
+    - play_motion2
+    - joystick
+    - gripper_grasper
+
+admission:
+  requires_distro: ">= alum"          # gated in 4 package.xml files
+  simulation: none                    # CAN hardware plugin only
+  tests: excluded-from-xacro-tests-on-humble
+  menu: offered-but-unresolvable      # choices list advertises it, nothing
+                                      # else can resolve it

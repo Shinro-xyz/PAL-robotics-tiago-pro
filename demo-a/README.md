@@ -11,6 +11,77 @@ Status: **counting done, block drafted (v0), mapping in progress.** Evidence in
 
 ---
 
+## 0. The flow
+
+Today: the value is re-decided in ten packages, then expanded into 89 generated files.
+
+```text
+TODAY - one string, ten packages re-deciding it, 89 generated files downstream
+
+    end_effector_left / end_effector_right         (a string in robot_info)
+                       |
+      +----------------+------------------+----------------+
+      |                |                  |                |
+      choices: x2      regen_em_file.py   gripper_grasper  4 x package.xml
+      (menu lists)     (its own list)     == 'pal-pro-...' exec_depend conds
+      |                |                  |                |
+      +--[ 10 packages / 28 files, none of them able to see the others ]--+
+                       |
+                       v
+61 collision SRDFs + 18 planner configs + motions + 2 STLs + 3 vendor pkgs
+                       |
+                       v
+ros2 launch --> 19 processes (9 one-shot): no set, no check, no record
+```
+
+With the block: one declaration, two consumers, one transaction.
+
+```text
+WITH THE BLOCK - one declaration, two consumers, one transaction
+
+  blocks/allegro-hand.yaml      <- the only place the hand is described
+    identity, description, hardware, assets, controllers,
+    capabilities, generation, runtime.modules, admission
+  |
+  +---------+-------------------------------+
+  |         |                               |
+  |         v Demo A (G1 scope)             v Demo B (item 4)
+  |         PAL's files, generated            descriptors: provides/requires
+  |           - 61 collision SRDFs            ee.description   ee.srdf
+  |           - 18 planner configs            ee.controllers   ee.motions
+  |           - menu, deps, guards: O(1)      ee.grasp_service
+  |                                         |
+  |                                         v
+  |                                           Plan bindings + closure (Cake)
+  |                                           membership by ChangePolicy
+  |                                         |
+  |                                         v
+  |                                           affected set = these 6 slots
+  |                                         |
+  |                                         v
+  +-- witnesses, never touched:               quiesce -> activate -> checks
+      twist_mux, twist_marker,                controllers? TF? MoveIt?
+      joystick_relay, add_analyzer          |
+                                            v fail -> ABORTED
+                                              old Plan back, record names
+                                              the failed check
+                                              pass -> COMMITTED
+                                              one epoch, one record
+```
+
+The change budget, as measured.
+
+```text
+ADDING A FIFTH END EFFECTOR
+
+  today   28 file edits in 10 packages  +  3 vendor packages to create
+  after    1 block file                 +  the same 3 vendor packages
+           0 edits in the 10 packages
+           O(1) dispatch sites, written once, never per end effector
+```
+
+---
+
 ## 1. The count
 
 Six public repositories, `humble-devel`, cloned at `../pal-findings/repos/`. Commits = message matches
@@ -75,53 +146,71 @@ the union of those kinds, per end effector — the files become outputs.
 
 ```text
   block(allegro-hand)
-  ├── identity        the launch value PAL already uses: "allegro-hand"
-  ├── description     package + urdf + ros2_control xacro + joint set (21 joints, 22 links)
-  ├── hardware        plugin allegro_hand_system/AllegroHandSystem, CAN device param, rw_rate 200,
-  │                   per-side instance (left/right/teleop_left/teleop_right)
-  ├── assets          2 STL adapters, owned by pal_sea_arm_description
-  ├── controller      <ee>_controller_configuration package (derived from the value),
-  │                   2 controllers gripper_{left,right}_controller
-  ├── srdf            end-effector srdf + the collision-matrix seed it produces
-  ├── generation      the inputs that expand into 61 collision files + 18 planner configs
-  └── admission       what makes this value illegal on a target: $PAL_DISTRO >= alum,
-                      no Gazebo controller, excluded from humble xacro tests
+|
++-- identity      the launch value PAL already uses: "allegro-hand"
++-- description   package + urdf + ros2_control xacro + joint set
+|                 (21 joints, 22 links per hand)
++-- hardware      plugin allegro_hand_system/AllegroHandSystem, CAN device
+|                 param, rw_rate 200, one instance per side (left, right,
+|                 teleop_left, teleop_right)
++-- assets        2 STL adapters, owned by pal_sea_arm_description
++-- controller    <ee>_controller_configuration (derived from the value),
+|                 2 controllers gripper_{left,right}_controller
++-- srdf          end-effector srdf + the collision-matrix seed it produces
++-- generation    the inputs that expand into 61 collision files + 18
+|                 planner configs
++-- admission     what makes this value illegal on a target:
+                  $PAL_DISTRO >= alum, no Gazebo controller, excluded
+                  from humble xacro tests
 ```
 
-Draft (`blocks/allegro-hand.yaml`, v0 — field names are ours, not Cake's `.cmdl`):
+Both blocks are drafted from these six kinds and live in `blocks/`:
 
-```yaml
-id: allegro-hand
-launch_value: allegro-hand            # the string in robot_info / end_effector_*
-display: Allegro Hand
-description:
-  package: allegro_hand_description                       # not public
-  urdf: urdf/allegro_hand.urdf.xacro
-  ros2_control: urdf/allegro_hand.ros2_control.xacro
-  joints: 21                          # 16 DoF over 21 joints, plus 2 fixed PAL adapters
-hardware:
-  plugin: allegro_hand_system/AllegroHandSystem
-  bus: {kind: can, param: can_device_name}                # one per side
-  rw_rate: 200
-assets:
-  - pal_sea_arm_description/meshes/arm_tiago_pro/allegro_coupler_link.STL
-  - pal_sea_arm_description/meshes/arm_tiago_pro/allegro_tc_out_link.STL
-controllers:
-  package: "{launch_value_underscored}_controller_configuration"   # PAL derives this name itself
-  names: [gripper_left_controller, gripper_right_controller]
-srdf:
-  end_effector: config/srdf/end_effectors/allegro-hand.srdf.xacro
-generation:                            # inputs, not outputs
-  collisions: {ft_sensors: [no-ft-sensor, rokubi, ati], sides: [left, right]}
-  planner: tiago_pro_bringup/config/motion_planner/motion_planner.yaml.em
-  controllers: tiago_pro_moveit_config/config/controllers/controllers.yaml.em
-runtime:                               # Demo B's affected set, declared not guessed
-  modules: [robot_state_publisher, default_controllers, move_group, play_motion2, joystick, gripper_grasper]
-admission:
-  requires_distro: ">= alum"           # 3 packages are exec_depend-gated in 4 package.xml files
-  simulation: none                     # CAN hardware plugin; no Gazebo controller exists
-  tests: excluded-from-xacro-tests-on-humble
-```
+- `blocks/allegro-hand.yaml` — a hand: 21 joints / 22 links, 16 actuated, CAN plugin, no simulation
+  branch, 2 PAL adapter meshes, 3 packages that are **not public**.
+- `blocks/pal-pro-gripper.yaml` — a parallel gripper: 1 actuated prismatic joint + 1 mimic, three plugin
+  branches (`RobotControl`, `GazeboSystem`, `MujocoSystem`), 6 meshes, `tool_changer` variant, a grasper
+  wrapper service, 3 packages that **ship as Humble debs** (`pal_pro_gripper_{description,
+  controller_configuration,wrapper}` 1.11.4, content copied to `../pal-findings/share/`).
+
+---
+
+## 2b. Both end effectors, measured the same way
+
+Same rule for both (`tools/compare_end_effectors.py` → `evidence/ee-comparison.txt`): a token family per
+value, content matches only, split into declarations / generated / release notes.
+
+| Value | Declaration files | Decl. lines | Generated files (content) | Files named for it | …of which generated |
+| --- | --- | --- | --- | --- | --- |
+| `pal-pro-gripper` | 31 | 81 | 59 | 98 | 79 |
+| `allegro-hand` | 19 | 62 | 61 | 93 | 79 |
+| `no-end-effector` | 19 | 66 | 97 | 95 | 80 |
+| `custom` | 14 | 26 | 0 | 31 | 18 |
+
+**The surprise, and the honest reading:** the Allegro is *cheaper* in declarations than the default
+gripper — 19 files against 31 — and that is not good news. It is missing from the places that would have to
+admit it: `pal_sea_arm_simulation` declares it nowhere (0 files), the gripper has both a Gazebo and a MuJoCo
+branch while the hand has neither, and `pal_sea_arm_moveit_config` carries no non-collision Allegro
+declaration. **The missing edits are the bug**, not the saving. A block makes that visible: the block has an
+`admission` field, and the Allegro's says `simulation: none`.
+
+Structural comparison, from the two blocks:
+
+| | `pal-pro-gripper` | `allegro-hand` |
+| --- | --- | --- |
+| own packages | 3, published as Humble debs (1.11.4) | 3, **not published anywhere public** |
+| DOF | 1 prismatic + 1 mimic | 16 actuated, 21 joints, 22 links |
+| hardware plugin | `robot_control/RobotControl` | `allegro_hand_system/AllegroHandSystem` |
+| simulation | Gazebo **and** MuJoCo, selected by `sim_type` | none — CAN only |
+| assets | 6 meshes + rviz show | 2 PAL adapter STLs; the hand's 21 meshes are not public |
+| controllers | `${EE_SIDE_PREFIX}_controller` (JTC, 1 joint) | `gripper_{left,right}_controller` |
+| grasp service | `pal_pro_gripper_wrapper` (`$grasper_srv`) | none |
+| variants | `tool_changer` × 4 side prefixes | left/right reflect × 4 side prefixes |
+| admission | any distro, sim works | `>= alum`, **no sim path**, excluded from xacro tests |
+
+Both are registered through the same 19–31 declaration files, and both expand into the same two generated
+families (61 collision SRDFs, 18 planner configs). So the block is not an Allegro special case — it is the
+shape both end effectors already have, written down once.
 
 ---
 
@@ -170,8 +259,13 @@ admission:
 
 ## 5. Next
 
-1. Draft the second block (`pal-pro-gripper`) from the same six kinds, and diff the two — the diff is the
-   demo's exhibit.
-2. Fill rows 10 and 13–15 by reading those files end to end (currently from grep context).
-3. Decide the output form for the mapping (one table per block, or one table with a column per block).
-4. Feed G1 back into the roadmap: it is a Demo A gap that also justifies Demo B's pre-flight refusal.
+1. **The exhibit itself:** render the two blocks as one page for Thomas — the six kinds as rows, the two end
+   effectors as columns, and the 19–31 declaration files listed beneath. That page is Demo A.
+2. Fill mapping rows 10 and 13–15 by reading those files end to end (currently from grep context), and add
+   the pro-gripper versions of every row.
+3. **A third block that must fail:** `custom` (14 declaration files, 0 generated, no package, no SRDF) — the
+   block's `admission` should refuse it by name, the same way it refuses `allegro-hand` on Humble. That is
+   the pre-flight demo in Demo A clothing.
+4. Feed G1 back into the roadmap: the launch menu is a Demo A gap that also justifies Demo B's refusal.
+5. Correct `../pal-findings/ALLEGRO-provenance.md`: the "zero commits mentioning allegro" line belongs to
+   `pal_sea_arm_simulation`, not `pal_sea_arm` (measured: 3 allegro commits + the adapter meshes commit).

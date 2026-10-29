@@ -32,6 +32,12 @@ Owner: Adil · Repo state at start: `exchange/` untracked · at end: local git r
 - **Counted the Allegro change set** (roadmap action #8a) with `demo-a/tools/count_allegro_changeset.py`;
   output in `demo-a/evidence/allegro-changeset.txt`. Wrote `demo-a/README.md`: the count, the class split,
   the block draft, the file→field mapping and five gaps.
+- **Investigated the PAL Pro Gripper's own packages**, which the public image ships as Humble debs
+  (`pal_pro_gripper_{description,controller_configuration,wrapper}` 1.11.4) while the Allegro's three
+  equivalents are absent everywhere. Copied their content to `pal-findings/share/pal_pro_gripper_*/`.
+- **Measured all four launch values the same way** (`demo-a/tools/compare_end_effectors.py` →
+  `demo-a/evidence/ee-comparison.txt`) and wrote both blocks (`demo-a/blocks/{allegro-hand,
+  pal-pro-gripper}.yaml`).
 
 ## Found
 
@@ -57,6 +63,18 @@ plus 50 checked-in `motion_planner_*.yaml` expanded from one `.em` template (gen
 (CAKE-UPD-008 / §13.4: rollback is "a new ordinary transaction selecting a previously admitted
 Plan/capsule/configuration set").
 
+**The two end effectors cost about the same, and the cheaper one is the broken one.** Declaration files:
+`pal-pro-gripper` 31 / 81 lines, `allegro-hand` 19 / 62, `no-end-effector` 19 / 66, `custom` 14 / 26.
+Generated content files: 59–61 for the two real end effectors. The Allegro is *cheaper* only because it is
+missing from the places that would have to admit it — `pal_sea_arm_simulation` declares it nowhere, the
+gripper has Gazebo **and** MuJoCo branches while the hand has neither. The missing edits are the bug.
+
+**The gripper's package is sim-aware; the hand's is hardware-only.** `pal_pro_gripper_description` selects
+`robot_control/RobotControl` / `gazebo_ros2_control/GazeboSystem` / `mujoco_ros2_control/MujocoSystem` by
+`use_sim_time` + `sim_type`, and carries 6 meshes, an rviz show config, and a grasper wrapper service. The
+Allegro's `allegro_hand_system/AllegroHandSystem` is CAN-only, its 21 meshes are not public, and PAL ships
+2 adapter STLs. That asymmetry — not complexity — is why one is demoable in the public image and one is not.
+
 ## Changed
 
 - Roadmap risk row *"Module Manager already restarts exactly the affected modules"* → confirmed **half**-true;
@@ -70,7 +88,8 @@ Plan/capsule/configuration set").
 
 ## Next
 
-1. **Demo A** — the second block (`pal-pro-gripper`), then diff the two blocks: the diff is the exhibit.
+1. **Demo A** — turn the two blocks into the one-page exhibit for Thomas (six kinds as rows, two end
+   effectors as columns), and add the third block that must be refused: `custom`.
 2. **Demo A** — finish the mapping rows read from grep context (motions, `default_controllers.launch.py`,
    the two `test_xacro.py`), and decide the output form (one table per block, or one with a block column).
 3. **Demo A** — two corrections to carry forward: `ALLEGRO-provenance.md` says `pal_sea_arm` has zero

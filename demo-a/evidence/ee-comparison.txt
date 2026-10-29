@@ -1,0 +1,41 @@
+End-effector cost matrix - six public repositories, humble-devel, full history
+generated: 2026-10-29T17:15:06Z
+method:    per value and token family, files whose CONTENT matches: `git grep -i -c <token>`;
+           decl = those files outside the generated sets and not a CHANGELOG;
+           generated = content files under config/srdf/disable_collisions/ or config/motion_planner/;
+           named = files whose PATH matches the family, and how many of those are generated.
+
+===== pal-pro-gripper   (content tokens: pal-pro-gripper, pal_pro_gripper)
+  tiago_pro_robot            decl  11 /   37 occ   generated   1   notes  2   named  22 (gen  18)
+  tiago_pro_moveit_config    decl   3 /    7 occ   generated  55   notes  0   named  66 (gen  57)
+  tiago_pro_simulation       decl   3 /    3 occ   generated   0   notes  0   named   0 (gen   0)
+  pal_sea_arm                decl   9 /   28 occ   generated   0   notes  1   named   1 (gen   0)
+  pal_sea_arm_moveit_config  decl   2 /    3 occ   generated   3   notes  0   named   7 (gen   4)
+  pal_sea_arm_simulation     decl   3 /    3 occ   generated   0   notes  0   named   2 (gen   0)
+  TOTAL                      decl  31 /   81 occ   generated  59   notes  3   named  98 (gen  79)
+
+===== allegro-hand   (content tokens: allegro)
+  tiago_pro_robot            decl  10 /   40 occ   generated   0   notes  3   named  20 (gen  18)
+  tiago_pro_moveit_config    decl   1 /    4 occ   generated  57   notes  1   named  66 (gen  57)
+  tiago_pro_simulation       decl   3 /    3 occ   generated   0   notes  1   named   0 (gen   0)
+  pal_sea_arm                decl   5 /   15 occ   generated   0   notes  1   named   2 (gen   0)
+  pal_sea_arm_moveit_config  decl   0 /    0 occ   generated   4   notes  1   named   5 (gen   4)
+  TOTAL                      decl  19 /   62 occ   generated  61   notes  7   named  93 (gen  79)
+
+===== no-end-effector   (content tokens: no-end-effector, no-ee)
+  tiago_pro_robot            decl   8 /   29 occ   generated   0   notes  0   named  18 (gen  18)
+  tiago_pro_moveit_config    decl   2 /   13 occ   generated  90   notes  0   named  66 (gen  57)
+  pal_sea_arm                decl   5 /    7 occ   generated   0   notes  2   named   0 (gen   0)
+  pal_sea_arm_moveit_config  decl   4 /   17 occ   generated   7   notes  1   named   9 (gen   5)
+  pal_sea_arm_simulation     decl   0 /    0 occ   generated   0   notes  0   named   2 (gen   0)
+  TOTAL                      decl  19 /   66 occ   generated  97   notes  3   named  95 (gen  80)
+
+===== custom   (content tokens: custom)
+  tiago_pro_robot            decl   4 /   10 occ   generated   0   notes  0   named  18 (gen  18)
+  tiago_pro_moveit_config    decl   1 /    1 occ   generated   0   notes  0   named   9 (gen   0)
+  tiago_pro_simulation       decl   1 /    1 occ   generated   0   notes  0   named   0 (gen   0)
+  pal_sea_arm                decl   6 /   12 occ   generated   0   notes  1   named   0 (gen   0)
+  pal_sea_arm_moveit_config  decl   1 /    1 occ   generated   0   notes  0   named   2 (gen   0)
+  pal_sea_arm_simulation     decl   1 /    1 occ   generated   0   notes  0   named   2 (gen   0)
+  TOTAL                      decl  14 /   26 occ   generated   0   notes  1   named  31 (gen  18)
+

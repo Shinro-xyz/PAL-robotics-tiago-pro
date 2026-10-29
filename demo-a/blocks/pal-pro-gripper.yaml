@@ -1,0 +1,94 @@
+# Demo A block — pal-pro-gripper (draft v0)
+#
+# Derived from the packages the public image ships:
+#   ros-humble-pal-pro-gripper-description 1.11.4
+#   ros-humble-pal-pro-gripper-controller-configuration 1.11.4
+#   ros-humble-pal-pro-gripper-wrapper 1.11.4
+# content copied to pal-findings/share/pal_pro_gripper_*/ for reference.
+# Field names are ours; nothing here is Cake's .cmdl schema.
+
+id: pal-pro-gripper
+launch_value: pal-pro-gripper          # the string PAL passes as end_effector_*
+display: PAL Pro Gripper
+kind: parallel-gripper
+
+description:
+  package: pal_pro_gripper_description
+  version: 1.11.4
+  robot: robots/pal_pro_gripper.urdf.xacro
+  urdf: urdf/gripper.urdf.xacro
+  ros2_control: urdf/gripper.ros2_control.xacro
+  transmission: urdf/gripper.transmission.xacro
+  properties: urdf/gripper.properties.xacro
+  actuated_joints: 1                   # prismatic finger, 0 .. 0.07938 m
+  mimic_joints: 1                      # right mimics left, factor 0.22
+  links:                               # {side} = left | right
+    - base_link
+    - base_finger_{side}_link
+    - inner_finger_{side}_link
+    - outer_finger_{side}_link
+    - fingertip_{side}_link
+    - screw_{side}_link
+    - grasping_link
+
+variants:                              # sub-dimensions already branched on
+  tool_changer: [true, false]          # base_link_tc.stl / base_link_ntc.stl
+  side_prefix: [left, right, teleop_left, teleop_right]
+
+hardware:
+  # one ros2_control <system>, plugin chosen at xacro time
+  plugin_real: robot_control/RobotControl
+  plugin_gazebo: gazebo_ros2_control/GazeboSystem
+  plugin_mujoco: mujoco_ros2_control/MujocoSystem
+  selection: "use_sim_time && sim_type"
+
+simulation:
+  gazebo: supported                    # gazebo/gazebo.urdf.xacro
+  mujoco: supported                    # mj_tags.xacro + mujoco_scenes worlds
+  rviz: config/show.rviz + launch/show.launch.py (standalone)
+
+assets:                                # 6 meshes, all shipped in the deb
+  - meshes/base_link_tc.stl
+  - meshes/base_link_ntc.stl
+  - meshes/fingertip.stl
+  - meshes/inner_finger.stl
+  - meshes/outer_finger.stl
+  - meshes/screw.stl
+
+controllers:
+  package: pal_pro_gripper_controller_configuration
+  names: ["${EE_SIDE_PREFIX}_controller"]   # JointTrajectoryController
+  extra: [joint_state_broadcaster, gazebo_controller_manager_cfg]
+  substitution: "EE_SIDE_PREFIX -> left|right"   # their templating
+
+grasp:
+  package: pal_pro_gripper_wrapper
+  node: "${EE_SIDE_PREFIX}_grasper_srv"          # Grasper service
+  open_value: [0.07938]
+  close_value: [0.0]
+  opening_time: 0.5
+  closing_time: 1.5
+  max_position_error: 0.003
+
+srdf:
+  end_effector: config/srdf/end_effectors/pal-pro-gripper.srdf.xacro
+
+generation:                             # inputs, not outputs
+  collisions: {ft_sensors: [no-ft-sensor, rokubi, ati], sides: [left, right],
+               tool_changer: [true, false]}
+  planner: tiago_pro_bringup/config/motion_planner/motion_planner.yaml.em
+  controllers: tiago_pro_moveit_config/config/controllers/controllers.yaml.em
+
+runtime:                                # Demo B's affected set
+  modules:
+    - robot_state_publisher
+    - default_controllers
+    - move_group
+    - play_motion2
+    - joystick
+    - gripper_grasper
+
+admission:
+  requires_distro: any                  # ships on humble as debs
+  simulation: gazebo + mujoco           # both available in the public image
+  evidence: Phase 0 — 7 controllers active, no orphans, survived the window
