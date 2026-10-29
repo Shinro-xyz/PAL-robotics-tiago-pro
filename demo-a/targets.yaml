@@ -1,0 +1,33 @@
+# Targets a block can be admitted on, and what each target can satisfy.
+#
+# A target is only listed as grounded when we can read its package set from an
+# artefact. Everything else is `unresolved`: the tool then reports the block's
+# own claim as a claim, not as a verdict.
+
+targets:
+  humble_public_sim:
+    distro: humble
+    simulation: gazebo
+    packages_from: demo-a/evidence/image-packages.txt
+    grounded: measured
+    note: >-
+      palrobotics/public-simulation-humble-public, 46 ros-humble-pal*/tiago*
+      packages, read 29 Oct 2026.
+
+  humble_real_robot:
+    distro: humble
+    simulation: none
+    packages: unresolved
+    grounded: unverified
+    note: >-
+      No public source for the real robot's installed deb set; PAL OS ships
+      packages under /opt/pal/$PAL_DISTRO, which we cannot read.
+
+  alum_real_robot:
+    distro: alum
+    simulation: none
+    packages: unresolved
+    grounded: unverified
+    note: >-
+      The Allegro's own packages are documented as working on alum; we cannot
+      read that image, so the block's claim stays a claim.

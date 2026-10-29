@@ -50,6 +50,10 @@ def run_check(check: dict, base: dict[str, str]) -> tuple[bool, str]:
     if kind == "file_exists":
         return os.path.isfile(path), "exists" if os.path.isfile(path) else "missing"
 
+    if kind == "file_absent":
+        exists = os.path.isfile(path)
+        return not exists, "absent" if not exists else "PRESENT"
+
     if kind == "count_files":
         found = glob.glob(os.path.join(path, check["glob"]))
         want = int(check["value"])

@@ -1,0 +1,92 @@
+# Assertions for blocks/custom.yaml — the refusal case.
+#
+# A refusal is worth nothing unless its reason is checkable. Every assertion
+# here is a reason: the value is offered, enumerated twice, and implemented
+# nowhere.
+
+block: custom
+
+base:
+  robot: pal-findings/repos/tiago_pro_robot
+  arm: pal-findings/repos/pal_sea_arm
+  arm_moveit: pal-findings/repos/pal_sea_arm_moveit_config
+  arm_desc: pal-findings/repos/pal_sea_arm/pal_sea_arm_description
+  repos: pal-findings/repos
+
+checks:
+  - claim: "the launch menu offers the value"
+    kind: contains
+    path: "{robot}/tiago_pro_description/config/tiago_pro_configuration.yaml"
+    value: "custom"
+
+  - claim: "the description xacro accepts the value (valid-values list)"
+    kind: contains
+    path: "{robot}/tiago_pro_description/robots/tiago_pro.urdf.xacro"
+    value: "'custom'"
+
+  - claim: "the TIAGo generator enumerates it (blind list #2)"
+    kind: contains
+    path: "{robot}/tiago_pro_bringup/scripts/regen_em_file.py"
+    value: '"custom"'
+
+  - claim: "the SEA-arm generator enumerates it (blind list #3)"
+    kind: contains
+    path: "{arm}/pal_sea_arm_bringup/scripts/regen_em_file.py"
+    value: '"custom"'
+
+  # The two lists do not even agree on the vocabulary: TIAGo writes
+  # "no-end-effector", the SEA arm writes "no-ee". Same fact, two spellings,
+  # in two generators that cannot see each other.
+  - claim: "the SEA-arm list spells the empty value no-ee"
+    kind: contains
+    path: "{arm}/pal_sea_arm_bringup/scripts/regen_em_file.py"
+    value: '"no-ee"'
+
+  - claim: "the TIAGo list spells it no-end-effector"
+    kind: contains
+    path: "{robot}/tiago_pro_bringup/scripts/regen_em_file.py"
+    value: '"no-end-effector"'
+
+
+  - claim: "both custom branches exist in the SEA-arm xacro"
+    kind: count_matches
+    path: "{arm_desc}/urdf/end_effector/end_effector.urdf.xacro"
+    regex: '<!--\s*<xacro:if value="\$\{type == .custom.'
+    value: 2
+
+  - claim: "and both are commented out (no active branch)"
+    kind: count_matches
+    path: "{arm_desc}/urdf/end_effector/end_effector.urdf.xacro"
+    regex: '^\s*<xacro:if value="\$\{type == .custom.'
+    value: 0
+
+  - claim: "the package it names is in no public repository"
+    kind: dir_absent
+    path: "{repos}"
+    glob: "custom_ee_description"
+
+  - claim: "nor is the dual-arm variant"
+    kind: dir_absent
+    path: "{repos}"
+    glob: "custom_dual_ee_description"
+
+  - claim: "nor the controller package the launch would look for"
+    kind: dir_absent
+    path: "{repos}"
+    glob: "custom_controller_configuration"
+
+  - claim: "no end-effector srdf ships for the value"
+    kind: file_absent
+    path: "{arm_moveit}/config/srdf/end_effectors/custom.srdf.xacro"
+
+  - claim: "no per-side motion list exists"
+    kind: count_files
+    path: "{robot}/tiago_pro_bringup/config/motions"
+    glob: "*custom*.yaml"
+    value: 0
+
+  - claim: "no per-EE joy_teleop params exist"
+    kind: count_files
+    path: "{robot}/tiago_pro_bringup/params/joy_teleop/end_effectors"
+    glob: "*custom*.yaml"
+    value: 0

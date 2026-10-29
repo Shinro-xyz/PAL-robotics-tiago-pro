@@ -32,6 +32,36 @@
   PASS  the hand's controller package is in no public repository
         0 found                      dir_absent: {repos}
 
+===== custom  (14 assertions)
+  PASS  the launch menu offers the value
+        found                        contains: {robot}/tiago_pro_description/config/tiago_pro_configuration.yaml
+  PASS  the description xacro accepts the value (valid-values list)
+        found                        contains: {robot}/tiago_pro_description/robots/tiago_pro.urdf.xacro
+  PASS  the TIAGo generator enumerates it (blind list #2)
+        found                        contains: {robot}/tiago_pro_bringup/scripts/regen_em_file.py
+  PASS  the SEA-arm generator enumerates it (blind list #3)
+        found                        contains: {arm}/pal_sea_arm_bringup/scripts/regen_em_file.py
+  PASS  the SEA-arm list spells the empty value no-ee
+        found                        contains: {arm}/pal_sea_arm_bringup/scripts/regen_em_file.py
+  PASS  the TIAGo list spells it no-end-effector
+        found                        contains: {robot}/tiago_pro_bringup/scripts/regen_em_file.py
+  PASS  both custom branches exist in the SEA-arm xacro
+        2 (want 2)                   count_matches: {arm_desc}/urdf/end_effector/end_effector.urdf.xacro
+  PASS  and both are commented out (no active branch)
+        0 (want 0)                   count_matches: {arm_desc}/urdf/end_effector/end_effector.urdf.xacro
+  PASS  the package it names is in no public repository
+        0 found                      dir_absent: {repos}
+  PASS  nor is the dual-arm variant
+        0 found                      dir_absent: {repos}
+  PASS  nor the controller package the launch would look for
+        0 found                      dir_absent: {repos}
+  PASS  no end-effector srdf ships for the value
+        absent                       file_absent: {arm_moveit}/config/srdf/end_effectors/custom.srdf.xacro
+  PASS  no per-side motion list exists
+        0 (want 0)                   count_files: {robot}/tiago_pro_bringup/config/motions
+  PASS  no per-EE joy_teleop params exist
+        0 (want 0)                   count_files: {robot}/tiago_pro_bringup/params/joy_teleop/end_effectors
+
 ===== pal-pro-gripper  (21 assertions)
   PASS  real-robot plugin is RobotControl
         found                        contains: {desc}/ros2_control/ros2_control.urdf.xacro
@@ -76,4 +106,4 @@
   PASS  no end effector of this name is defined in a tiago package
         0 found                      dir_absent: pal-findings/repos
 
---- 37/37 passed, 0 failed
+--- 51/51 passed, 0 failed

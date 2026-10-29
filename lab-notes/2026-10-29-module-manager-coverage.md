@@ -43,6 +43,13 @@ Owner: Adil · Repo state at start: `exchange/` untracked · at end: local git r
   gripper, 9 / 10 for the hand — the checker found six kinds of fact the blocks were missing
   (`capabilities.grasp_service`, `capabilities.motions`, `params.joy_teleop`, `srdf.root`,
   `generation.enumerations`, `admission.requires`). After folding them in: **28 / 0** and **19 / 0**.
+- **Worked the refusal case end to end** (`custom`): 12 assertions now prove *why* it must be refused
+  (both xacro branches commented out, `custom_ee_description` in no repo, no srdf, no motions, no params),
+  and `tools/admit.py` evaluates a block against a target registry — grounded on the image's 46 PAL debs
+  (`evidence/image-packages.txt`). `custom` refuses on the public sim for two concrete reasons; the four
+  grounded verdicts agree with the blocks (4/4). Two of my own assertions were wrong and were fixed by the
+  check: quoting (`'custom'` vs `"custom"`), and — a finding — the two generators spell the empty value
+  differently (`no-ee` vs `no-end-effector`), so they cannot see each other even in vocabulary.
 - **Wrote the deliverable page** `demo-a/EXHIBIT.md` (two blocks side by side, the file→field mapping, the
   counts, the budget, six gaps, the G1 decision), and corrected the provenance line it contradicted.
 

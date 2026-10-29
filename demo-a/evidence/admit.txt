@@ -1,0 +1,28 @@
+Pre-flight admission - the executable form of the `admission` field
+
+===== allegro-hand
+  humble_public_sim  REFUSE       block claims refuse   agree
+      - distro: needs >= alum, target is humble
+      - simulation: no gazebo branch declared
+      - packages: absent on target -> allegro_hand_description, allegro_hand_controller_configuration, allegro_hand_system
+  humble_real_robot  UNVERIFIED   block claims refuse; target package set unresolved
+  alum_real_robot    UNVERIFIED   block claims accept; target package set unresolved
+
+===== custom
+  humble_public_sim  REFUSE       block claims refuse   agree
+      - simulation: no gazebo branch declared
+      - packages: absent on target -> custom_ee_description
+  humble_real_robot  UNVERIFIED   block claims refuse; target package set unresolved
+  alum_real_robot    UNVERIFIED   block claims (unstated); target package set unresolved
+
+===== no-end-effector
+  humble_public_sim  ACCEPT       block claims accept   agree
+  humble_real_robot  UNVERIFIED   block claims accept; target package set unresolved
+  alum_real_robot    UNVERIFIED   block claims (unstated); target package set unresolved
+
+===== pal-pro-gripper
+  humble_public_sim  ACCEPT       block claims accept   agree
+  humble_real_robot  UNVERIFIED   block claims accept; target package set unresolved
+  alum_real_robot    UNVERIFIED   block claims (unstated); target package set unresolved
+
+--- 4 grounded evaluations, 0 disagreement(s)
