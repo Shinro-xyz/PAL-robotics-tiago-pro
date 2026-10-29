@@ -1,0 +1,15 @@
+### probe end_effector=allegro-hand tag=ee-allegro-hand uptime=40s domain=42
+image="Ubuntu 22.04.5 LTS" ROS_DISTRO=humble
+tiago_pro_gazebo=1.14.1-1jammy.20260219.063242
+date=2026-10-26T15:48:55Z
+cmd=ros2 launch tiago_pro_gazebo tiago_pro_gazebo.launch.py world_name:=empty is_public_sim:=True navigation:=False rviz:=False gzclient:=False moveit:=True tuck_arm:=False end_effector_right:=allegro-hand end_effector_left:=allegro-hand
+exited_rc=1
+alive_at_sample=no
+sampling=skipped_launch_dead
+verdict=died_before_sample
+controllers_active=0
+errors_pre_shutdown=1
+deaths_pre_shutdown=0
+orphans_at_sample=gzserver x1 move_group x1 python3 x2 sh x4 
+forced_kill=no
+shutdown_lines=0

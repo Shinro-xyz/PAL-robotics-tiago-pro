@@ -1,0 +1,72 @@
+[INFO] [1793030301.179228317] [tf2_echo]: Waiting for transform base_footprint ->  arm_right_7_link: Invalid frame ID "base_footprint" passed to canTransform argument target_frame - frame does not exist
+At time 84.787000000
+- Translation: [0.839, -0.441, 0.386]
+- Rotation: in Quaternion (xyzw) [0.846, -0.148, 0.504, 0.090]
+- Rotation: in RPY (radian) [3.136, -1.074, -0.342]
+- Rotation: in RPY (degree) [179.664, -61.519, -19.619]
+- Matrix:
+  0.449 -0.341  0.826  0.839
+ -0.160 -0.940 -0.301 -0.441
+  0.879  0.003 -0.477  0.386
+  0.000  0.000  0.000  1.000
+At time 85.747000000
+- Translation: [0.839, -0.441, 0.386]
+- Rotation: in Quaternion (xyzw) [0.846, -0.148, 0.504, 0.090]
+- Rotation: in RPY (radian) [3.136, -1.074, -0.342]
+- Rotation: in RPY (degree) [179.664, -61.519, -19.619]
+- Matrix:
+  0.449 -0.341  0.826  0.839
+ -0.160 -0.940 -0.301 -0.441
+  0.879  0.003 -0.477  0.386
+  0.000  0.000  0.000  1.000
+At time 86.707000000
+- Translation: [0.839, -0.441, 0.386]
+- Rotation: in Quaternion (xyzw) [0.846, -0.148, 0.504, 0.090]
+- Rotation: in RPY (radian) [3.136, -1.074, -0.342]
+- Rotation: in RPY (degree) [179.664, -61.519, -19.619]
+- Matrix:
+  0.449 -0.341  0.826  0.839
+ -0.160 -0.940 -0.301 -0.441
+  0.879  0.003 -0.477  0.386
+  0.000  0.000  0.000  1.000
+At time 87.727000000
+- Translation: [0.839, -0.441, 0.386]
+- Rotation: in Quaternion (xyzw) [0.846, -0.148, 0.504, 0.090]
+- Rotation: in RPY (radian) [3.136, -1.074, -0.342]
+- Rotation: in RPY (degree) [179.664, -61.519, -19.619]
+- Matrix:
+  0.449 -0.341  0.826  0.839
+ -0.160 -0.940 -0.301 -0.441
+  0.879  0.003 -0.477  0.386
+  0.000  0.000  0.000  1.000
+At time 88.687000000
+- Translation: [0.839, -0.441, 0.386]
+- Rotation: in Quaternion (xyzw) [0.846, -0.148, 0.504, 0.090]
+- Rotation: in RPY (radian) [3.136, -1.074, -0.342]
+- Rotation: in RPY (degree) [179.664, -61.519, -19.619]
+- Matrix:
+  0.449 -0.341  0.826  0.839
+ -0.160 -0.940 -0.301 -0.441
+  0.879  0.003 -0.477  0.386
+  0.000  0.000  0.000  1.000
+At time 89.647000000
+- Translation: [0.839, -0.441, 0.386]
+- Rotation: in Quaternion (xyzw) [0.846, -0.148, 0.504, 0.090]
+- Rotation: in RPY (radian) [3.136, -1.074, -0.342]
+- Rotation: in RPY (degree) [179.664, -61.519, -19.619]
+- Matrix:
+  0.449 -0.341  0.826  0.839
+ -0.160 -0.940 -0.301 -0.441
+  0.879  0.003 -0.477  0.386
+  0.000  0.000  0.000  1.000
+At time 90.547000000
+- Translation: [0.839, -0.441, 0.386]
+- Rotation: in Quaternion (xyzw) [0.846, -0.148, 0.504, 0.090]
+- Rotation: in RPY (radian) [3.136, -1.074, -0.342]
+- Rotation: in RPY (degree) [179.664, -61.519, -19.619]
+- Matrix:
+  0.449 -0.341  0.826  0.839
+ -0.160 -0.940 -0.301 -0.441
+  0.879  0.003 -0.477  0.386
+  0.000  0.000  0.000  1.000
+[INFO] [1793030308.946049662] [rclcpp]: signal_handler(SIGINT/SIGTERM)

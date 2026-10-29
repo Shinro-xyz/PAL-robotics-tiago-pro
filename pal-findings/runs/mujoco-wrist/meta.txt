@@ -1,0 +1,20 @@
+### mujoco wrist-model transposition — probe metadata
+source   = pal-robotics/tiago_pro_simulation, branch humble-devel
+file     = tiago_pro_mujoco/launch/tiago_pro_mujoco.launch.py
+retrieved= 2026-10-26
+verbatim = upstream/tiago_pro_mujoco.launch.py.txt  (bytes unmodified; renamed only so host linters skip ROS imports)
+sha256   = 117ec35b9b61ec2150bade7e20f290a6022666874fb16adb0ba21c798252b987
+
+Not installed in the public image: `tiago_pro_mujoco` is absent from
+palrobotics/public-simulation-humble-public (no deb, no share dir), and so is its
+runtime dependency `mujoco_ros2_control`. The launch file therefore cannot be run
+end-to-end there. It CAN be executed as a description: generate_launch_description()
+only needs omni_base_description (present) and constructs Node objects without
+resolving their packages, so probe-mujoco-args.py runs in the image unmodified.
+ros2: n/a
+xacro: 
+image: PRETTY_NAME="Ubuntu 22.04.5 LTS"
+
+filed 2026-10-26 as pal-robotics/tiago_pro_simulation#6
+  https://github.com/pal-robotics/tiago_pro_simulation/issues/6
+  body as filed: issue-body.md

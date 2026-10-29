@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Run probe-mujoco-args.py against a launch_pal older than the launch file.
+
+Why this exists: `tiago_pro_mujoco.launch.py` on humble-devel references
+`CommonArgs.mj_initial_pose` / `mj_control` / `sim_type`, which the image's
+launch_pal (0.20.3) does not define, so the launch file cannot even be imported
+there. This wrapper adds a placeholder DeclareLaunchArgument for any of those
+names that is missing, then delegates to the probe unchanged.
+
+Scope of the compensation, stated plainly: it supplies *missing attribute names*
+only. It does not touch the launch file, the arguments it forwards, or any of
+the wrist-model lines under test.
+
+Kept as *.py.txt so host linters, which have no ROS installation, do not treat
+it as source. Python runs it regardless of the extension.
+
+Usage:  python3 probe-mujoco-args-compat.py.txt <tiago_pro_mujoco.launch.py>
+"""
+
+import runpy
+import sys
+
+import launch_pal.robot_arguments as ra
+from launch.actions import DeclareLaunchArgument
+
+PLACEHOLDERS = ("sim_type", "mj_control", "mj_initial_pose")
+
+
+def patch_missing_common_args() -> list[str]:
+    added = []
+    for name in PLACEHOLDERS:
+        if not hasattr(ra.CommonArgs, name):
+            setattr(ra.CommonArgs, name, DeclareLaunchArgument(name, default_value=""))
+            added.append(name)
+    return added
+
+
+if __name__ == "__main__":
+    added = patch_missing_common_args()
+    print(f"compat shim: added missing CommonArgs entries {added or 'none'}")
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: probe-mujoco-args-compat.py.txt <launch file>")
+    sys.argv = ["probe-mujoco-args.py", sys.argv[1]]
+    runpy.run_path("/work/probe-mujoco-args.py", run_name="__main__")

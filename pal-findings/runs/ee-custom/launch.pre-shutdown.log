@@ -1,0 +1,15 @@
+[INFO] [launch]: All log files can be found below /home/user/.ros/log/2026-10-26-15-45-34-096989-d8277a4adb74-36
+[INFO] [launch]: Default logging verbosity is set to INFO
+[WARN] [1793029534.269684045] [rcl]: Found remap rule 'world_name:=empty'. This syntax is deprecated. Use '--ros-args --remap world_name:=empty' instead.
+[WARN] [1793029534.269745578] [rcl]: Found remap rule 'is_public_sim:=True'. This syntax is deprecated. Use '--ros-args --remap is_public_sim:=True' instead.
+[WARN] [1793029534.269751877] [rcl]: Found remap rule 'navigation:=False'. This syntax is deprecated. Use '--ros-args --remap navigation:=False' instead.
+[WARN] [1793029534.269755087] [rcl]: Found remap rule 'rviz:=False'. This syntax is deprecated. Use '--ros-args --remap rviz:=False' instead.
+[WARN] [1793029534.269759990] [rcl]: Found remap rule 'gzclient:=False'. This syntax is deprecated. Use '--ros-args --remap gzclient:=False' instead.
+[WARN] [1793029534.269762688] [rcl]: Found remap rule 'moveit:=True'. This syntax is deprecated. Use '--ros-args --remap moveit:=True' instead.
+[WARN] [1793029534.269765549] [rcl]: Found remap rule 'tuck_arm:=False'. This syntax is deprecated. Use '--ros-args --remap tuck_arm:=False' instead.
+[WARN] [1793029534.269768761] [rcl]: Found remap rule 'end_effector_right:=custom'. This syntax is deprecated. Use '--ros-args --remap end_effector_right:=custom' instead.
+[WARN] [1793029534.269771641] [rcl]: Found remap rule 'end_effector_left:=custom'. This syntax is deprecated. Use '--ros-args --remap end_effector_left:=custom' instead.
+Private gazebo world package not found.
+WARNING:root:[33;21mCannot infer URDF from `/opt/ros/humble/share/tiago_pro_moveit_config`. -- using config/tiago_pro.urdf[0m
+WARNING:root:[33;21mCannot infer SRDF from `/opt/ros/humble/share/tiago_pro_moveit_config`. -- using config/tiago_pro.srdf[0m
+[ERROR] [launch]: Caught exception in launch (see debug for traceback): No such file or directory: /opt/ros/humble/share/pal_sea_arm_moveit_config/config/srdf/end_effectors/custom.srdf.xacro [Errno 2] No such file or directory: '/opt/ros/humble/share/pal_sea_arm_moveit_config/config/srdf/end_effectors/custom.srdf.xacro'

@@ -1,0 +1,10 @@
+### wrist_model_* -> arm side mapping, from tiago_pro.urdf.xacro
+source: /opt/ros/humble/share/tiago_pro_description/robots/tiago_pro.urdf.xacro (image 1.14.1)
+
+expansion arguments               arm_left          arm_right
+left:=straight right:=spherical   straight-wrist    spherical-wrist
+left:=spherical right:=straight   spherical-wrist   straight-wrist
+
+diff between the two expansions: 132 lines
+differences are mesh paths (straight-wrist/arm_5_link.stl vs spherical-wrist/...),
+link inertias and joint origins -- i.e. a different physical arm, not a rename.

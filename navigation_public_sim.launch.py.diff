@@ -1,0 +1,113 @@
+--- /tmp/shipped_nav.py	2026-10-22 14:22:36.000000000 -0400
++++ /tmp/navigation_public_sim.launch.py	2026-10-22 14:26:14.155184345 -0400
+@@ -23,11 +23,15 @@
+ from launch_ros.substitutions import FindPackageShare
+ from launch_pal.robot_arguments import CommonArgs
+ from launch_pal.arg_utils import LaunchArgumentsBase
+-from launch_pal.include_utils import include_scoped_launch_py_description
++from tiago_pro_description.launch_arguments import TiagoProArgs
++from launch_pal.include_utils import include_launch_py_description
+ 
+ 
+ @dataclass(frozen=True)
+ class LaunchArguments(LaunchArgumentsBase):
++    # NOTE: base_type is used to build the 2dnav params path below; it must be
++    # declared here or LaunchConfiguration('base_type') raises SubstitutionFailure.
++    base_type: DeclareLaunchArgument = TiagoProArgs.base_type
+     world_name: DeclareLaunchArgument = CommonArgs.world_name
+     slam: DeclareLaunchArgument = CommonArgs.slam
+     use_sim_time: DeclareLaunchArgument = CommonArgs.use_sim_time
+@@ -50,61 +54,65 @@
+ def declare_actions(
+     launch_description: LaunchDescription, launch_args: LaunchArguments
+ ):
++    # NOTE: uses the non-scoped include on purpose. include_scoped_launch_py_description
++    # wraps the include in GroupAction(forwarding=False), which clears the scope and
++    # lifts nested LaunchConfigurations (here: base_type) into the reset dictionary,
++    # where they are evaluated after the clear and fail as self-references.
+     public_nav_params = PathJoinSubstitution([
+-        FindPackageShare(PythonExpression(["'", LaunchConfiguration('base_type'), "'_2dnav"])),
++        FindPackageShare(PythonExpression(["'", LaunchConfiguration('base_type'), "_2dnav'"])),
+         'config',
+         'nav_public_sim.yaml',
+     ])
+ 
+     # Navigation
+-    navigation = include_scoped_launch_py_description(
+-        pkg_name='nav2_bringup',
+-        paths=['launch', 'navigation_launch.py'],
+-        launch_arguments={
+-            'params_file': public_nav_params,
+-            'use_sim_time': LaunchConfiguration('use_sim_time'),
+-        },
++    navigation = include_launch_py_description(
++        'nav2_bringup',
++        ['launch', 'navigation_launch.py'],
++        launch_arguments=[
++            ('params_file', public_nav_params),
++            ('use_sim_time', LaunchConfiguration('use_sim_time')),
++        ],
+     )
+ 
+     launch_description.add_action(navigation)
+ 
+     # Localization
+-    localization = include_scoped_launch_py_description(
+-        pkg_name='nav2_bringup',
+-        paths=['launch', 'localization_launch.py'],
+-        launch_arguments={
+-            'params_file': public_nav_params,
+-            'map': PathJoinSubstitution([
++    localization = include_launch_py_description(
++        'nav2_bringup',
++        ['launch', 'localization_launch.py'],
++        launch_arguments=[
++            ('params_file', public_nav_params),
++            ('map', PathJoinSubstitution([
+                 get_package_share_directory('pal_maps'),
+                 'maps',
+                 LaunchConfiguration('world_name'),
+                 'map.yaml'
+-            ]),
+-            'use_sim_time': LaunchConfiguration('use_sim_time'),
+-            'world_name': LaunchConfiguration('world_name'),
+-        },
++            ])),
++            ('use_sim_time', LaunchConfiguration('use_sim_time')),
++            ('world_name', LaunchConfiguration('world_name')),
++        ],
+         condition=UnlessCondition(LaunchConfiguration('slam')),
+     )
+ 
+     launch_description.add_action(localization)
+ 
+     # SLAM
+-    slam = include_scoped_launch_py_description(
+-        pkg_name='nav2_bringup',
+-        paths=['launch', 'slam_launch.py'],
+-        launch_arguments={
+-            'params_file': public_nav_params,
+-            'use_sim_time': LaunchConfiguration('use_sim_time'),
+-        },
++    slam = include_launch_py_description(
++        'nav2_bringup',
++        ['launch', 'slam_launch.py'],
++        launch_arguments=[
++            ('params_file', public_nav_params),
++            ('use_sim_time', LaunchConfiguration('use_sim_time')),
++        ],
+         condition=IfCondition(LaunchConfiguration('slam')),
+     )
+ 
+     launch_description.add_action(slam)
+ 
+     # RViz
+-    rviz = include_scoped_launch_py_description(
+-        pkg_name='nav2_bringup',
+-        paths=['launch', 'rviz_launch.py'],
++    rviz = include_launch_py_description(
++        'nav2_bringup',
++        ['launch', 'rviz_launch.py'],
+         condition=IfCondition(LaunchConfiguration('rviz')),
+     )
+ 

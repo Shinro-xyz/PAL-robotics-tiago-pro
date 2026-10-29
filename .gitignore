@@ -1,0 +1,8 @@
+# Shallow clones of the public PAL repos (pal_sea_arm, pal_sea_arm_moveit_config,
+# pal_sea_arm_simulation, tiago_pro_robot). Nested git repos, re-clonable; the
+# findings cite them by path so they stay on disk, just untracked.
+/pal-findings/repos/
+
+# Bytecode left behind by probing upstream launch files
+__pycache__/
+*.pyc
