@@ -1,0 +1,16 @@
+Parity - what the declaration says vs what the image did
+
+| value | block says (humble_public_sim) | measured 26 Oct | agree |
+| --- | --- | --- | --- |
+| `pal-pro-gripper` | accept | survived_window -> accept | yes |
+| `no-end-effector` | accept | survived_window -> accept | yes |
+| `custom` | refuse | died_before_sample -> refuse | yes |
+| `allegro-hand` | refuse | died_before_sample -> refuse | yes |
+
+Measured detail (from runs/ee-*/meta.txt):
+  pal-pro-gripper    controllers= 7  orphans=none                         errors_pre_shutdown=0
+  no-end-effector    controllers= 5  orphans=?                            errors_pre_shutdown=0
+  custom             controllers= 0  orphans=gzserver x1                  errors_pre_shutdown=1
+  allegro-hand       controllers= 0  orphans=gzserver x1 move_group x1 python3 x2 sh x4 errors_pre_shutdown=1
+
+--- 4/4 agree

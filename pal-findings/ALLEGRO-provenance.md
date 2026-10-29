@@ -90,8 +90,11 @@ wrong. The full change-set universe for the Allegro is publicly cloneable:
 What is *not* public anywhere is the Allegro's own packages — `allegro_hand_description`,
 `allegro_hand_controller_configuration`, `allegro_hand_system`. Verified: `pal_sea_arm` contains only
 the two adapter STLs (`allegro_coupler_link.STL`, `allegro_tc_out_link.STL`) and a
-`$(find allegro_hand_description)` reference, and its history has **zero** commits mentioning allegro.
-`tiago_pro_robot` likewise references the package only under the `$PAL_DISTRO >= alum` condition.
+`$(find allegro_hand_description)` reference. **Correction (29 Oct, measured):** an earlier version of this
+line said `pal_sea_arm`'s history has zero commits mentioning allegro. It has four — `25f3f67`, `f062f4b`,
+`d00f833` and `141bb8c` (the adapter meshes) — touching 7 files. The repository with zero allegro commits is
+`pal_sea_arm_simulation`; see `demo-a/evidence/allegro-changeset.txt`. `tiago_pro_robot` likewise
+references the package only under the `$PAL_DISTRO >= alum` condition.
 
 So the precise statement is: **PAL's integration surface is open source; the Allegro's own packages
 come from their private `alum` build farm and are published nowhere.** That distinction matters — it

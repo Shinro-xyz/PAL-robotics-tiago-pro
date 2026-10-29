@@ -38,6 +38,13 @@ Owner: Adil · Repo state at start: `exchange/` untracked · at end: local git r
 - **Measured all four launch values the same way** (`demo-a/tools/compare_end_effectors.py` →
   `demo-a/evidence/ee-comparison.txt`) and wrote both blocks (`demo-a/blocks/{allegro-hand,
   pal-pro-gripper}.yaml`).
+- **Made the coverage mechanical** (`demo-a/tools/check_coverage.py` → `demo-a/evidence/coverage.txt`):
+  every declaration file must map to a block field that exists. First run: 10 covered / 18 gaps for the
+  gripper, 9 / 10 for the hand — the checker found six kinds of fact the blocks were missing
+  (`capabilities.grasp_service`, `capabilities.motions`, `params.joy_teleop`, `srdf.root`,
+  `generation.enumerations`, `admission.requires`). After folding them in: **28 / 0** and **19 / 0**.
+- **Wrote the deliverable page** `demo-a/EXHIBIT.md` (two blocks side by side, the file→field mapping, the
+  counts, the budget, six gaps, the G1 decision), and corrected the provenance line it contradicted.
 
 ## Found
 
@@ -88,8 +95,8 @@ Allegro's `allegro_hand_system/AllegroHandSystem` is CAN-only, its 21 meshes are
 
 ## Next
 
-1. **Demo A** — turn the two blocks into the one-page exhibit for Thomas (six kinds as rows, two end
-   effectors as columns), and add the third block that must be refused: `custom`.
+1. **Demo A** — the exhibit page is written (`demo-a/EXHIBIT.md`); next is the third block that must be
+   refused: `custom` (14 declaration files, nothing behind them).
 2. **Demo A** — finish the mapping rows read from grep context (motions, `default_controllers.launch.py`,
    the two `test_xacro.py`), and decide the output form (one table per block, or one with a block column).
 3. **Demo A** — two corrections to carry forward: `ALLEGRO-provenance.md` says `pal_sea_arm` has zero

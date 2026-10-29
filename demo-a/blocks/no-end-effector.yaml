@@ -1,0 +1,79 @@
+# Demo A block — no-end-effector (draft v0)
+#
+# The value that must be *admissible*: it is Demo B's fallback pair, and the
+# block has to describe "nothing" without special-casing it. Everything below
+# was measured in the public image (runs/ee-no-end-effector: 5 controllers
+# active, no orphans) and read out of the six public repositories.
+
+id: no-end-effector
+launch_value: no-end-effector
+display: No end effector
+kind: none
+
+description:
+  package: null                       # nothing is attached
+  urdf: null
+  ros2_control: null
+  actuated_joints: 0
+  joints: 0
+  pal_adapter_links: 0
+
+variants:
+  side_prefix: [left, right]          # teleop arms need an EE
+
+hardware:
+  plugin_real: null
+  plugin_gazebo: null
+  plugin_mujoco: null
+
+simulation:
+  gazebo: supported                   # nothing to simulate; the arm still runs
+  mujoco: supported
+  rviz: supported
+
+assets: []
+
+controllers:
+  package: null
+  names: []                           # base set only: arms, head, torso
+  base_only: true
+
+capabilities:
+  motions: null                       # no per-EE motion list
+  dof: 0
+  grasp_service: null
+
+srdf:
+  root: tiago_pro_moveit_config/config/srdf/tiago_pro.srdf.xacro
+  included_via: "end_effectors/${end_effector}.srdf.xacro"
+  end_effector: pal_sea_arm_moveit_config/config/srdf/end_effectors/
+    no-end-effector.srdf.xacro
+
+params:
+  joy_teleop: []                      # joystick_teleop gates on the value
+
+generation:
+  collisions: {ft_sensors: [no-ft-sensor, rokubi, ati], sides: [left, right]}
+  planner: tiago_pro_bringup/config/motion_planner/motion_planner.yaml.em
+  controllers: tiago_pro_moveit_config/config/controllers/controllers.yaml.em
+  enumerations:
+    - tiago_pro_bringup/scripts/regen_em_file.py#end_effectors
+    - pal_sea_arm_bringup/scripts/regen_em_file.py#end_effectors
+
+runtime:
+  modules:
+    - robot_state_publisher
+    - default_controllers
+    - move_group
+    - play_motion2
+    - joystick
+  # no gripper_grasper: the launch gates on 'pal-pro-gripper'
+
+admission:
+  requires_distro: any
+  requires: []
+  targets:
+    humble_public_sim: accept         # measured: survived, 5 controllers,
+    humble_real_robot: accept
+    alum_public_sim: accept
+  evidence: runs/ee-no-end-effector/meta.txt

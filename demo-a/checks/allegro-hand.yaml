@@ -1,0 +1,101 @@
+# Assertions for blocks/allegro-hand.yaml
+# Half of these are absence claims: the point of the block is that the value is
+# declared but cannot be satisfied on Humble. Absence is checked, not assumed.
+
+block: allegro-hand
+
+base:
+  robot: pal-findings/repos/tiago_pro_robot
+  ctrl: pal-findings/repos/tiago_pro_robot/tiago_pro_controller_configuration
+  moveit: pal-findings/repos/tiago_pro_moveit_config
+  sim: pal-findings/repos/tiago_pro_simulation
+  arm: pal-findings/repos/pal_sea_arm
+  arm_moveit: pal-findings/repos/pal_sea_arm_moveit_config
+  repos: pal-findings/repos
+
+checks:
+  - claim: "hardware plugin is the CAN-only AllegroHandSystem"
+    kind: contains
+    path: "{robot}/tiago_pro_description/ros2_control/ros2_control.urdf.xacro"
+    value: "allegro_hand_system/AllegroHandSystem"
+
+  - claim: "the value is tested 12x in the ros2_control dispatch"
+    kind: count_matches
+    path: "{robot}/tiago_pro_description/ros2_control/ros2_control.urdf.xacro"
+    regex: "== 'allegro-hand'"
+    value: 12
+
+  - claim: "the launch menu offers the value"
+    kind: contains
+    path: "{robot}/tiago_pro_description/config/tiago_pro_configuration.yaml"
+    value: "allegro-hand"
+
+  - claim: "a dependent package is gated on >= alum"
+    kind: contains
+    path: "{robot}/tiago_pro_description/package.xml"
+    value: "allegro_hand_description"
+
+  - claim: "the gate is the PAL_DISTRO condition, not a plain depend"
+    kind: contains
+    path: "{robot}/tiago_pro_description/package.xml"
+    value: "PAL_DISTRO >= alum"
+
+  - claim: "the xacro test excludes this value on humble"
+    kind: contains
+    path: "{robot}/tiago_pro_description/test/test_xacro.py"
+    value: "allegro-hand"
+
+  - claim: "the end-effector srdf ships"
+    kind: file_exists
+    path: "{arm_moveit}/config/srdf/end_effectors/allegro-hand.srdf.xacro"
+
+  - claim: "the two PAL adapter meshes ship"
+    kind: count_files
+    path: "{arm}/pal_sea_arm_description/meshes/arm_tiago_pro"
+    glob: "allegro*.STL"
+    value: 2
+
+  # Correction (29 Oct): an earlier assertion here read "the SRDF root does NOT
+  # include it", checked as an absence of a literal. The root is generic --
+  # `end_effectors/${end_effector}.srdf.xacro` -- so the absence was vacuous and
+  # the claim was false. Both values are included the same way.
+  - claim: "the SRDF root includes the value generically (a substitution)"
+    kind: contains
+    path: "{moveit}/config/srdf/tiago_pro.srdf.xacro"
+    value: "end_effectors/${end_effector}.srdf.xacro"
+
+  - claim: "no per-EE joy_teleop params exist"
+    kind: count_files
+    path: "{robot}/tiago_pro_bringup/params/joy_teleop/end_effectors"
+    glob: "*allegro*.yaml"
+    value: 0
+
+  - claim: "no grasp service is launched for it"
+    kind: absent
+    path: "{robot}/tiago_pro_bringup/launch/gripper_grasper.launch.py"
+    value: "allegro"
+
+  - claim: "the gazebo launch adds the model path"
+    kind: contains
+    path: "{sim}/tiago_pro_gazebo/launch/tiago_pro_gazebo.launch.py"
+    value: "allegro_hand_description"
+
+  - claim: "the controller launch has a libhand special case"
+    kind: contains
+    path: "{ctrl}/launch/default_controllers.launch.py"
+    value: "allegro_hand_controller_libhand.launch.py"
+
+  - claim: "the hand's own package is in no public repository"
+    kind: dir_absent
+    path: "{repos}"
+    glob: "allegro_hand_description"
+
+  - claim: "the hand's system plugin package is in no public repository"
+    kind: dir_absent
+    path: "{repos}"
+    glob: "allegro_hand_system"
+
+  - claim: "the hand's controller package is in no public repository"
+    kind: dir_absent
+    path: "{repos}"
+    glob: "allegro_hand_controller_configuration"

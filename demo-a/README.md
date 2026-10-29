@@ -6,8 +6,9 @@
 > lines. One block per end effector covers every entry, and any gap is listed.
 > — *PAL Robotics demo roadmap*, Demo A
 
-Status: **counting done, block drafted (v0), mapping in progress.** Evidence in
-`evidence/allegro-changeset.txt`, produced by `tools/count_allegro_changeset.py`.
+Status: **counting done, both blocks drafted, coverage mechanical (0 unmapped files).**
+The deliverable page for PAL is **`EXHIBIT.md`**; this file is the working record.
+Evidence: `evidence/allegro-changeset.txt`, `evidence/ee-comparison.txt`, `evidence/coverage.txt`.
 
 ---
 

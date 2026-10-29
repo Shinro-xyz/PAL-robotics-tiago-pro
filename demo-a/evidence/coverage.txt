@@ -1,0 +1,106 @@
+Demo A coverage check - does one block carry every declaration file?
+generated: 2026-10-29T18:22:58Z
+rule: every declaration file PAL maintains must map to a block field that exists;
+      files that map to nothing, or to a field the block lacks, are gaps.
+
+===== pal-pro-gripper  (block: demo-a/blocks/pal-pro-gripper.yaml)
+  tiago_pro_robot
+    ok   generation.enumerations tiago_pro_bringup/CMakeLists.txt
+    ok   capabilities.grasp_service tiago_pro_bringup/launch/gripper_grasper.launch.py
+    ok   admission.requires   tiago_pro_bringup/package.xml
+    ok   params.joy_teleop    tiago_pro_bringup/params/joy_teleop/end_effectors/10_joy_teleop_pal_pro_gripper_left.yaml
+    ok   params.joy_teleop    tiago_pro_bringup/params/joy_teleop/end_effectors/10_joy_teleop_pal_pro_gripper_right.yaml
+    ok   generation.enumerations tiago_pro_bringup/scripts/regen_em_file.py
+    ok   admission.requires   tiago_pro_controller_configuration/package.xml
+    ok   id                   tiago_pro_description/config/tiago_pro_configuration.yaml
+    ok   description.urdf     tiago_pro_description/robots/tiago_pro.urdf.xacro
+    ok   hardware             tiago_pro_description/ros2_control/ros2_control.urdf.xacro
+    ok   description.urdf     tiago_pro_description/tiago_pro_description/tiago_pro_launch_utils.py
+  tiago_pro_moveit_config
+    ok   generation           .setup_assistant
+    ok   generation.controllers config/controllers/controllers.yaml.em
+    ok   srdf.root            config/srdf/tiago_pro.srdf.xacro
+  tiago_pro_simulation
+    ok   admission.simulation tiago_pro_gazebo/launch/tiago_pro_gazebo.launch.py
+    ok   admission.requires   tiago_pro_gazebo/package.xml
+    ok   admission.requires   tiago_pro_mujoco/package.xml
+  pal_sea_arm
+    ok   generation.enumerations pal_sea_arm_bringup/scripts/regen_em_file.py
+    ok   admission.requires   pal_sea_arm_controller_configuration/package.xml
+    ok   id                   pal_sea_arm_description/config/pal_sea_arm_configuration.yaml
+    ok   admission.requires   pal_sea_arm_description/package.xml
+    ok   description.urdf     pal_sea_arm_description/robots/pal_sea_arm.urdf.xacro
+    ok   hardware             pal_sea_arm_description/ros2_control/ros2_control.urdf.xacro
+    ok   description.urdf     pal_sea_arm_description/urdf/end_effector/end_effector.urdf.xacro
+    ok   description.urdf     pal_sea_arm_description/urdf/end_effector/humanoid/pal_pro_gripper.urdf.xacro
+    ok   description.urdf     pal_sea_arm_description/urdf/end_effector/humanoid/ros2_control.urdf.xacro
+  pal_sea_arm_moveit_config
+    ok   generation.controllers config/controllers/controllers.yaml.em
+    ok   srdf.root            config/srdf/pal_sea_arm.srdf.xacro
+  -- answered 28 (0 of them "nothing"), gaps 0
+
+===== allegro-hand  (block: demo-a/blocks/allegro-hand.yaml)
+  tiago_pro_robot
+    ok   capabilities.motions tiago_pro_bringup/config/motions/tiago_pro_motions_allegro-hand_left.yaml
+    ok   capabilities.motions tiago_pro_bringup/config/motions/tiago_pro_motions_allegro-hand_right.yaml
+    ok   generation.enumerations tiago_pro_bringup/scripts/regen_em_file.py
+    ok   controllers          tiago_pro_controller_configuration/launch/default_controllers.launch.py
+    ok   admission.requires   tiago_pro_controller_configuration/package.xml
+    ok   id                   tiago_pro_description/config/tiago_pro_configuration.yaml
+    ok   admission.requires   tiago_pro_description/package.xml
+    ok   description.urdf     tiago_pro_description/robots/tiago_pro.urdf.xacro
+    ok   hardware             tiago_pro_description/ros2_control/ros2_control.urdf.xacro
+    ok   admission.tests      tiago_pro_description/test/test_xacro.py
+  tiago_pro_moveit_config
+    ok   generation.controllers config/controllers/controllers.yaml.em
+  tiago_pro_simulation
+    ok   admission.simulation tiago_pro_gazebo/launch/tiago_pro_gazebo.launch.py
+    ok   admission.requires   tiago_pro_gazebo/package.xml
+    ok   admission.requires   tiago_pro_mujoco/package.xml
+  pal_sea_arm
+    ok   id                   pal_sea_arm_description/config/pal_sea_arm_configuration.yaml
+    ok   admission.requires   pal_sea_arm_description/package.xml
+    ok   description.urdf     pal_sea_arm_description/robots/pal_sea_arm.urdf.xacro
+    ok   admission.tests      pal_sea_arm_description/test/test_xacro.py
+    ok   description.urdf     pal_sea_arm_description/urdf/end_effector/end_effector.urdf.xacro
+  -- answered 19 (0 of them "nothing"), gaps 0
+
+===== no-end-effector  (block: demo-a/blocks/no-end-effector.yaml)
+  tiago_pro_robot
+    ok   params.joy_teleop    tiago_pro_bringup/launch/joystick_teleop.launch.py
+    null capabilities.motions tiago_pro_bringup/launch/tiago_pro_play_motion2.launch.py
+    ok   generation.enumerations tiago_pro_bringup/scripts/regen_em_file.py
+    ok   controllers          tiago_pro_controller_configuration/launch/default_controllers.launch.py
+    ok   id                   tiago_pro_description/config/tiago_pro_configuration.yaml
+    null description.urdf     tiago_pro_description/robots/tiago_pro.urdf.xacro
+    ok   hardware             tiago_pro_description/ros2_control/ros2_control.urdf.xacro
+    null description.urdf     tiago_pro_description/tiago_pro_description/tiago_pro_launch_utils.py
+  tiago_pro_moveit_config
+    ok   generation.collisions config/srdf/scripts/update.sh
+    ok   srdf.root            config/srdf/tiago_pro.srdf.xacro
+  pal_sea_arm
+    ok   generation.enumerations pal_sea_arm_bringup/scripts/regen_em_file.py
+    ok   controllers          pal_sea_arm_controller_configuration/launch/default_controllers.launch.py
+    ok   id                   pal_sea_arm_description/config/pal_sea_arm_configuration.yaml
+    null description.urdf     pal_sea_arm_description/robots/pal_sea_arm.urdf.xacro
+    ok   hardware             pal_sea_arm_description/ros2_control/ros2_control.urdf.xacro
+  pal_sea_arm_moveit_config
+    ok   srdf.end_effector    config/srdf/end_effectors/no-end-effector.srdf.xacro
+    ok   srdf.root            config/srdf/pal_sea_arm.srdf.xacro
+    ok   generation.collisions config/srdf/scripts/update.sh
+    ok   runtime.modules      launch/move_group.launch.py
+  -- answered 19 (4 of them "nothing"), gaps 0
+
+===== custom  (block: demo-a/blocks/custom.yaml)
+  tiago_pro_robot
+    ok   generation.enumerations tiago_pro_bringup/scripts/regen_em_file.py
+    ok   id                   tiago_pro_description/config/tiago_pro_configuration.yaml
+    null description.urdf     tiago_pro_description/robots/tiago_pro.urdf.xacro
+  pal_sea_arm
+    ok   generation.enumerations pal_sea_arm_bringup/scripts/regen_em_file.py
+    ok   id                   pal_sea_arm_description/config/pal_sea_arm_configuration.yaml
+    null description.urdf     pal_sea_arm_description/robots/pal_sea_arm.urdf.xacro
+    null description.urdf     pal_sea_arm_description/urdf/end_effector/end_effector.urdf.xacro
+    null description.urdf     pal_sea_arm_description/urdf/end_effector/grasping_frames.xacro
+  -- answered 8 (4 of them "nothing"), gaps 0
+

@@ -1,0 +1,122 @@
+# Assertions for blocks/pal-pro-gripper.yaml
+# Every claim the block makes, checked against the artefact that carries it.
+# Kinds: contains | absent | file_exists | count_files | count_matches |
+#        dir_absent. Paths use {alias} prefixes declared under `base:`,
+#        resolved from the repository root.
+
+block: pal-pro-gripper
+
+base:
+  desc: pal-findings/share/pal_pro_gripper_description
+  ctrl: pal-findings/share/pal_pro_gripper_controller_configuration
+  wrap: pal-findings/share/pal_pro_gripper_wrapper
+  robot: pal-findings/repos/tiago_pro_robot
+  moveit: pal-findings/repos/tiago_pro_moveit_config
+  arm_moveit: pal-findings/repos/pal_sea_arm_moveit_config
+
+checks:
+  - claim: "real-robot plugin is RobotControl"
+    kind: contains
+    path: "{desc}/ros2_control/ros2_control.urdf.xacro"
+    value: "robot_control/RobotControl"
+
+  - claim: "gazebo branch selects GazeboSystem"
+    kind: contains
+    path: "{desc}/ros2_control/ros2_control.urdf.xacro"
+    value: "gazebo_ros2_control/GazeboSystem"
+
+  - claim: "mujoco branch selects MujocoSystem"
+    kind: contains
+    path: "{desc}/ros2_control/ros2_control.urdf.xacro"
+    value: "mujoco_ros2_control/MujocoSystem"
+
+  - claim: "gazebo support file exists"
+    kind: file_exists
+    path: "{desc}/gazebo/gazebo.urdf.xacro"
+
+  - claim: "mujoco support file exists"
+    kind: file_exists
+    path: "{desc}/mujoco/mj_tags.xacro"
+
+  - claim: "exactly 6 meshes ship"
+    kind: count_files
+    path: "{desc}/meshes"
+    glob: "*.stl"
+    value: 6
+
+  - claim: "one actuated prismatic finger joint"
+    kind: count_matches
+    path: "{desc}/urdf/gripper.urdf.xacro"
+    regex: 'type="prismatic"'
+    value: 1
+
+  - claim: "the right finger mimics the left"
+    kind: contains
+    path: "{desc}/urdf/gripper.urdf.xacro"
+    value: 'multiplier="0.22"'
+
+  - claim: "finger travel is 0.07938 m"
+    kind: contains
+    path: "{desc}/urdf/gripper.urdf.xacro"
+    value: 'upper="0.07938"'
+
+  - claim: "controller is ${EE_SIDE_PREFIX}_controller"
+    kind: contains
+    path: "{ctrl}/config/gripper_controller.yaml"
+    value: "${EE_SIDE_PREFIX}_controller"
+
+  - claim: "controller is a JointTrajectoryController"
+    kind: contains
+    path: "{ctrl}/config/gripper_controller.yaml"
+    value: "joint_trajectory_controller/JointTrajectoryController"
+
+  - claim: "grasp node is ${EE_SIDE_PREFIX}_grasper_srv"
+    kind: contains
+    path: "{wrap}/config/gripper.yaml"
+    value: "${EE_SIDE_PREFIX}_grasper_srv"
+
+  - claim: "open value is 0.07938"
+    kind: contains
+    path: "{wrap}/config/gripper.yaml"
+    value: "open_value: [0.07938]"
+
+  - claim: "end-effector srdf exists for this value"
+    kind: file_exists
+    path: "{arm_moveit}/config/srdf/end_effectors/pal-pro-gripper.srdf.xacro"
+
+  - claim: "the SRDF root includes the value generically (a substitution)"
+    kind: contains
+    path: "{moveit}/config/srdf/tiago_pro.srdf.xacro"
+    value: "end_effectors/${end_effector}.srdf.xacro"
+
+  - claim: "the launch menu offers the value"
+    kind: contains
+    path: "{robot}/tiago_pro_description/config/tiago_pro_configuration.yaml"
+    value: "pal-pro-gripper"
+
+  - claim: "per-EE joy_teleop params exist (left, right)"
+    kind: count_files
+    path: "{robot}/tiago_pro_bringup/params/joy_teleop/end_effectors"
+    glob: "*pal_pro_gripper*.yaml"
+    value: 2
+
+  - claim: "gripper_grasper hard-codes this value"
+    kind: contains
+    path: "{robot}/tiago_pro_bringup/launch/gripper_grasper.launch.py"
+    value: "'pal-pro-gripper'"
+
+  - claim: "the generator keeps a second blind list"
+    kind: contains
+    path: "{robot}/tiago_pro_bringup/scripts/regen_em_file.py"
+    value: "pal-pro-gripper"
+
+  - claim: "per-side motion lists exist"
+    kind: count_files
+    path: "{robot}/tiago_pro_bringup/config/motions"
+    glob: "*pal-pro-gripper*.yaml"
+    value: 2
+
+  - claim: "no end effector of this name is defined in a tiago package"
+    kind: dir_absent
+    path: "pal-findings/repos"
+    glob: "pal_pro_gripper_description"

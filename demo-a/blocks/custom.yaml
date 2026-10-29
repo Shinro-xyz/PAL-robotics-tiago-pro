@@ -1,0 +1,70 @@
+# Demo A block — custom (draft v0)
+#
+# The refusal case. `custom` is offered by PAL's launch menu, enumerated by both
+# generators, and **has no implementation**: the branches in
+# `pal_sea_arm_description/urdf/end_effector/end_effector.urdf.xacro` are
+# commented out, and they point at `custom_ee_description` /
+# `custom_dual_ee_description`, which are in no public repository.
+#
+# The block exists so the refusal is *declared* rather than discovered: the
+# cheapest demonstration of the pre-flight rule. The value stays in the menu
+# only because nothing reconciles the menu with reality.
+
+id: custom
+launch_value: custom
+display: Custom end effector (user supplied)
+kind: custom
+
+description:
+  package: custom_ee_description            # not public; xacro branch off
+  urdf: null
+  ros2_control: null
+  actuated_joints: null
+  joints: null
+
+hardware:
+  plugin_real: null
+  plugin_gazebo: null
+  plugin_mujoco: null
+  requires_user_supply: true                 # the user must bring the package
+
+simulation:
+  gazebo: absent
+  mujoco: absent
+  rviz: absent
+
+assets: []
+
+controllers:
+  package: null
+  names: []
+
+capabilities:
+  motions: null
+  dof: null
+  grasp_service: null
+
+srdf:
+  root: tiago_pro_moveit_config/config/srdf/tiago_pro.srdf.xacro
+  included_via: "end_effectors/${end_effector}.srdf.xacro"
+  end_effector: null                         # no custom srdf ships
+
+generation:
+  collisions: {ft_sensors: [no-ft-sensor, rokubi, ati], sides: [left, right]}
+  enumerations:
+    - tiago_pro_bringup/scripts/regen_em_file.py#end_effectors
+    - pal_sea_arm_bringup/scripts/regen_em_file.py#end_effectors
+
+runtime:
+  modules: []                                # nothing can be started for it
+
+admission:
+  requires_distro: any
+  requires: [custom_ee_description]
+  targets:
+    humble_public_sim: refuse                # measured: died, 1 orphan
+    humble_real_robot: refuse
+    alum_public_sim: refuse
+  reason: "package absent, xacro branch commented out, no srdf, no controllers"
+  menu: offered-but-unresolvable
+  evidence: runs/ee-custom/meta.txt

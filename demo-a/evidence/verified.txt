@@ -1,0 +1,79 @@
+===== allegro-hand  (16 assertions)
+  PASS  hardware plugin is the CAN-only AllegroHandSystem
+        found                        contains: {robot}/tiago_pro_description/ros2_control/ros2_control.urdf.xacro
+  PASS  the value is tested 12x in the ros2_control dispatch
+        12 (want 12)                 count_matches: {robot}/tiago_pro_description/ros2_control/ros2_control.urdf.xacro
+  PASS  the launch menu offers the value
+        found                        contains: {robot}/tiago_pro_description/config/tiago_pro_configuration.yaml
+  PASS  a dependent package is gated on >= alum
+        found                        contains: {robot}/tiago_pro_description/package.xml
+  PASS  the gate is the PAL_DISTRO condition, not a plain depend
+        found                        contains: {robot}/tiago_pro_description/package.xml
+  PASS  the xacro test excludes this value on humble
+        found                        contains: {robot}/tiago_pro_description/test/test_xacro.py
+  PASS  the end-effector srdf ships
+        exists                       file_exists: {arm_moveit}/config/srdf/end_effectors/allegro-hand.srdf.xacro
+  PASS  the two PAL adapter meshes ship
+        2 (want 2)                   count_files: {arm}/pal_sea_arm_description/meshes/arm_tiago_pro
+  PASS  the SRDF root includes the value generically (a substitution)
+        found                        contains: {moveit}/config/srdf/tiago_pro.srdf.xacro
+  PASS  no per-EE joy_teleop params exist
+        0 (want 0)                   count_files: {robot}/tiago_pro_bringup/params/joy_teleop/end_effectors
+  PASS  no grasp service is launched for it
+        absent                       absent: {robot}/tiago_pro_bringup/launch/gripper_grasper.launch.py
+  PASS  the gazebo launch adds the model path
+        found                        contains: {sim}/tiago_pro_gazebo/launch/tiago_pro_gazebo.launch.py
+  PASS  the controller launch has a libhand special case
+        found                        contains: {ctrl}/launch/default_controllers.launch.py
+  PASS  the hand's own package is in no public repository
+        0 found                      dir_absent: {repos}
+  PASS  the hand's system plugin package is in no public repository
+        0 found                      dir_absent: {repos}
+  PASS  the hand's controller package is in no public repository
+        0 found                      dir_absent: {repos}
+
+===== pal-pro-gripper  (21 assertions)
+  PASS  real-robot plugin is RobotControl
+        found                        contains: {desc}/ros2_control/ros2_control.urdf.xacro
+  PASS  gazebo branch selects GazeboSystem
+        found                        contains: {desc}/ros2_control/ros2_control.urdf.xacro
+  PASS  mujoco branch selects MujocoSystem
+        found                        contains: {desc}/ros2_control/ros2_control.urdf.xacro
+  PASS  gazebo support file exists
+        exists                       file_exists: {desc}/gazebo/gazebo.urdf.xacro
+  PASS  mujoco support file exists
+        exists                       file_exists: {desc}/mujoco/mj_tags.xacro
+  PASS  exactly 6 meshes ship
+        6 (want 6)                   count_files: {desc}/meshes
+  PASS  one actuated prismatic finger joint
+        1 (want 1)                   count_matches: {desc}/urdf/gripper.urdf.xacro
+  PASS  the right finger mimics the left
+        found                        contains: {desc}/urdf/gripper.urdf.xacro
+  PASS  finger travel is 0.07938 m
+        found                        contains: {desc}/urdf/gripper.urdf.xacro
+  PASS  controller is ${EE_SIDE_PREFIX}_controller
+        found                        contains: {ctrl}/config/gripper_controller.yaml
+  PASS  controller is a JointTrajectoryController
+        found                        contains: {ctrl}/config/gripper_controller.yaml
+  PASS  grasp node is ${EE_SIDE_PREFIX}_grasper_srv
+        found                        contains: {wrap}/config/gripper.yaml
+  PASS  open value is 0.07938
+        found                        contains: {wrap}/config/gripper.yaml
+  PASS  end-effector srdf exists for this value
+        exists                       file_exists: {arm_moveit}/config/srdf/end_effectors/pal-pro-gripper.srdf.xacro
+  PASS  the SRDF root includes the value generically (a substitution)
+        found                        contains: {moveit}/config/srdf/tiago_pro.srdf.xacro
+  PASS  the launch menu offers the value
+        found                        contains: {robot}/tiago_pro_description/config/tiago_pro_configuration.yaml
+  PASS  per-EE joy_teleop params exist (left, right)
+        2 (want 2)                   count_files: {robot}/tiago_pro_bringup/params/joy_teleop/end_effectors
+  PASS  gripper_grasper hard-codes this value
+        found                        contains: {robot}/tiago_pro_bringup/launch/gripper_grasper.launch.py
+  PASS  the generator keeps a second blind list
+        found                        contains: {robot}/tiago_pro_bringup/scripts/regen_em_file.py
+  PASS  per-side motion lists exist
+        2 (want 2)                   count_files: {robot}/tiago_pro_bringup/config/motions
+  PASS  no end effector of this name is defined in a tiago package
+        0 found                      dir_absent: pal-findings/repos
+
+--- 37/37 passed, 0 failed

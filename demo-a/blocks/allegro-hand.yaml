@@ -56,9 +56,14 @@ controllers:
   names: [gripper_left_controller, gripper_right_controller]
   derivation: "f'{launch_value with - as _}_controller_configuration'"
 
-grasp: null                           # no grasper service equivalent
+capabilities:
+  motions: tiago_pro_bringup/config/motions/tiago_pro_motions_allegro-hand_{side}.yaml
+  grasp_service: null                 # no Grasper service equivalent
+  dof: 16
 
 srdf:
+  root: tiago_pro_moveit_config/config/srdf/tiago_pro.srdf.xacro
+  included_via: "end_effectors/${end_effector}.srdf.xacro"   # generic
   end_effector: pal_sea_arm_moveit_config/config/srdf/end_effectors/
     allegro-hand.srdf.xacro
 
@@ -68,6 +73,9 @@ generation:                           # inputs, not outputs
     sides: [left, right]
   planner: tiago_pro_bringup/config/motion_planner/motion_planner.yaml.em
   controllers: tiago_pro_moveit_config/config/controllers/controllers.yaml.em
+  enumerations:                       # the blind lists the block replaces
+    - tiago_pro_bringup/scripts/regen_em_file.py#end_effectors
+    - pal_sea_arm_bringup/scripts/regen_em_file.py#end_effectors
 
 runtime:                              # Demo B's affected set
   modules:
@@ -80,6 +88,16 @@ runtime:                              # Demo B's affected set
 
 admission:
   requires_distro: ">= alum"          # gated in 4 package.xml files
+  targets:                            # verdict per target, before anything runs
+    humble_public_sim: refuse         # no sim plugin, packages absent
+    humble_real_robot: refuse         # same packages, gated on >= alum
+    alum_real_robot: accept           # PAL doc; [unverified] on our side
+  requires:                           # deb packages the value needs
+    - allegro_hand_description
+    - allegro_hand_controller_configuration
+    - allegro_hand_system
+  requires_srdf_root: false           # absent from tiago_pro.srdf.xacro
+  joy_teleop_params: false            # no per-EE joy_teleop file exists
   simulation: none                    # CAN hardware plugin only
   tests: excluded-from-xacro-tests-on-humble
   menu: offered-but-unresolvable      # choices list advertises it, nothing
