@@ -1,0 +1,85 @@
+# Demo A block — hey5 (draft v0) — the fifth value
+#
+# Not in TIAGo Pro's launch menu, and named by no package in any of the six
+# public repositories (checked: `absent_in_tree` in checks/hey5.yaml). Its
+# artifacts do ship in the public image as debs, which makes it the mirror
+# image of allegro-hand: the hand with the packages and no dispatch, versus the
+# hand with the dispatch and no packages.
+#
+# Everything below was read out of pal-findings/share/pal_hey5_* (docker cp from
+# ros-humble-pal-hey5-description / -controller-configuration).
+
+id: hey5
+launch_value: hey5                    # [unverified] no PAL package names it
+display: PAL Hey5 hand
+kind: dexterous-hand
+
+description:
+  package: pal_hey5_description
+  robot: robots/pal_hey5_test.urdf.xacro
+  urdf: urdf/pal_hey5_hand.urdf.xacro
+  ros2_control: urdf/pal_hey5.ros2_control.xacro
+  transmission: urdf/pal_hey5.transmission.xacro
+  commanded_joints: 3                 # thumb, index, mrl (middle+ring+little)
+  passive_joints: 4                   # underactuated, driven in Gazebo
+  meshes: 6
+
+variants:
+  side_prefix: [left, right]
+
+hardware:
+  plugin_real: null                   # no hardware plugin ships in this package
+  plugin_gazebo: gazebo_underactuated_finger  # 5 libgazebo_*finger.so
+  plugin_mujoco: null
+  bus: null
+
+simulation:
+  gazebo: supported                   # gazebo/gazebo.urdf.xacro
+  mujoco: absent
+  rviz: supported                     # config/two_hands.rviz
+
+assets:
+  owner: pal_hey5_description
+  files: 6 STL (palm + 5 finger segments)
+
+controllers:
+  package: pal_hey5_controller_configuration
+  names: ["${EE_SIDE_PREFIX}_controller"]   # JTC over the 3 commanded joints
+  joints: [thumb, index, mrl]
+
+capabilities:
+  motions: null
+  dof: 3
+  grasp_service: null
+
+srdf:
+  root: tiago_pro_moveit_config/config/srdf/tiago_pro.srdf.xacro
+  included_via: "end_effectors/${end_effector}.srdf.xacro"
+  end_effector: null                  # no hey5 srdf anywhere: move_group fails
+
+generation:
+  collisions: null                    # not in either generator's list
+  enumerations: []
+
+runtime:
+  modules: []                         # nothing to swap: it cannot be admitted
+
+admission:
+  requires_distro: any
+  requires:
+    - pal_hey5_description
+    - pal_hey5_controller_configuration
+  targets:
+    humble_public_sim: refuse         # artifacts present, but no dispatch
+    humble_real_robot: refuse
+    alum_public_sim: refuse
+  reason: >-
+    packages ship, but no PAL package in these repositories names the value:
+    the launch menu offers four values and this is not one of them, and no
+    hey5 srdf exists for the SRDF root to include.
+  menu: absent
+  fail_mode: refused_at_declaration   # before any process starts; 0 orphans
+  fail_mode_menu_patched: >-          # measured 29 Oct by mounting a menu that
+    refused_after_gazebo_started      # contains the value; next wall is the srdf
+  evidence: pal-findings/runs/live-hey5/meta.txt
+  evidence_menu_patched: pal-findings/runs/patched-hey5/meta.txt

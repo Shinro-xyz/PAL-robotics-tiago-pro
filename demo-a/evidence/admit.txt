@@ -15,6 +15,12 @@ Pre-flight admission - the executable form of the `admission` field
   humble_real_robot  UNVERIFIED   block claims refuse; target package set unresolved
   alum_real_robot    UNVERIFIED   block claims (unstated); target package set unresolved
 
+===== hey5
+  humble_public_sim  REFUSE       block claims refuse   agree
+      - menu: the host's launch argument does not accept this value (refused at declaration, 0 processes)
+  humble_real_robot  UNVERIFIED   block claims refuse; target package set unresolved
+  alum_real_robot    UNVERIFIED   block claims (unstated); target package set unresolved
+
 ===== no-end-effector
   humble_public_sim  ACCEPT       block claims accept   agree
   humble_real_robot  UNVERIFIED   block claims accept; target package set unresolved
@@ -25,4 +31,5 @@ Pre-flight admission - the executable form of the `admission` field
   humble_real_robot  UNVERIFIED   block claims accept; target package set unresolved
   alum_real_robot    UNVERIFIED   block claims (unstated); target package set unresolved
 
---- 4 grounded evaluations, 0 disagreement(s)
+menu: matches source
+--- 5 grounded evaluations, 0 disagreement(s)

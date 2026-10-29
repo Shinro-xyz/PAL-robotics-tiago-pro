@@ -33,11 +33,16 @@ case "$UPTIME" in ''|*[!0-9]*) echo "ERROR: uptime must be an integer, got '$UPT
 VALID_EE="pal-pro-gripper no-end-effector custom allegro-hand"
 case " $VALID_EE " in
     *" $EE "*) ;;
-    *)  echo "ERROR: '$EE' is not an end-effector value." >&2
+    *)  if [ "${ALLOW_UNKNOWN_EE:-0}" = "1" ]; then
+            echo "WARNING: '$EE' is not a value PAL\'s menu offers; running it anyway" >&2
+        else
+            echo "ERROR: '$EE' is not an end-effector value." >&2
         echo "       valid: $VALID_EE" >&2
-        echo "       usage: ./test-ee.sh <ee_value> <tag> [uptime_seconds] [ros_domain_id]" >&2
-        case " $VALID_EE " in *" $TAG "*) echo "       note: arguments look SWAPPED -- '$TAG' is a value, '$EE' looks like a tag." >&2 ;; esac
-        exit 2 ;;
+            echo "       usage: ./test-ee.sh <ee_value> <tag> [uptime_seconds] [ros_domain_id]" >&2
+            echo "       (ALLOW_UNKNOWN_EE=1 overrides this guard)" >&2
+            case " $VALID_EE " in *" $TAG "*) echo "       note: arguments look SWAPPED -- '$TAG' is a value, '$EE' looks like a tag." >&2 ;; esac
+            exit 2
+        fi ;;
 esac
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -51,6 +56,24 @@ if [ ! -f /opt/ros/humble/setup.bash ]; then
         echo "ERROR: no ROS 2 here and no docker on PATH." >&2
         echo "       run this on the host (with docker) or inside the PAL container." >&2
         exit 1; }
+    PATCH_ARGS=()
+    if [ -n "${PATCH_CHOICES:-}" ]; then
+        mkdir -p "$HERE/.patch"
+        python3 - "$HERE/tiago_pro_configuration.yaml" \
+                   "$HERE/.patch/tiago_pro_configuration.yaml" "$PATCH_CHOICES" <<'PYHOST'
+import sys
+src, dst, value = sys.argv[1], sys.argv[2], sys.argv[3]
+text = open(src).read()
+needle = "choices: ['pal-pro-gripper', 'custom', 'no-end-effector', 'allegro-hand']"
+if needle not in text:
+    sys.exit("choices line not found in the host copy")
+open(dst, "w").write(text.replace(needle, needle.replace("]", f", '{value}']")))
+print(f"patched {text.count(needle)} choice list(s) -> added '{value}'")
+PYHOST
+        PATCH_ARGS+=(-v "$HERE/.patch/tiago_pro_configuration.yaml:/opt/ros/humble/share/tiago_pro_description/config/tiago_pro_configuration.yaml:ro")
+        echo ">>> overriding the installed launch menu read-only (value: $PATCH_CHOICES)"
+    fi
+
     name="pal_ee_$(printf '%s' "$TAG" | tr -c 'A-Za-z0-9_.-' '_')"
     docker rm -f "$name" >/dev/null 2>&1 || true
     echo ">>> $IMAGE  (container $name)"
@@ -59,6 +82,9 @@ if [ ! -f /opt/ros/humble/setup.bash ]; then
         -v "$HERE:$CTR_PATH" \
         -w "$CTR_PATH" \
         -e BLOCK_VERDICT="${BLOCK_VERDICT:-}" \
+        -e ALLOW_UNKNOWN_EE="${ALLOW_UNKNOWN_EE:-0}" \
+        -e PATCH_CHOICES="${PATCH_CHOICES:-}" \
+        "${PATCH_ARGS[@]}" \
         "$IMAGE" bash "$CTR_PATH/$(basename "${BASH_SOURCE[0]}")" \
             "$EE" "$TAG" "$UPTIME" "$DOMAIN"
 fi
@@ -76,6 +102,7 @@ mkdir -p "$OUT" || { echo "ERROR: cannot write $OUT" >&2; exit 1; }
     echo "image=$(grep -m1 PRETTY_NAME /etc/os-release | cut -d= -f2-) ROS_DISTRO=${ROS_DISTRO:-?}"
     echo "tiago_pro_gazebo=$(dpkg-query -W -f='${Version}' ros-humble-tiago-pro-gazebo 2>/dev/null || echo '?')"
     echo "date=$(date -u +%FT%TZ)"
+    echo "menu_offers_value=$(case " $VALID_EE " in *" $EE "*) echo yes;; *) echo no;; esac)"
     echo "cmd=ros2 launch tiago_pro_gazebo tiago_pro_gazebo.launch.py world_name:=empty is_public_sim:=True navigation:=False rviz:=False gzclient:=False moveit:=True tuck_arm:=False end_effector_right:=$EE end_effector_left:=$EE"
 } > "$OUT/meta.txt"
 
@@ -86,6 +113,22 @@ clean () { sed 's/\x1b\[[0-9;]*m//g' "$1" 2>/dev/null; }
 # reaches the whole tree (ros2 launch, gazebo, controllers, move_group...).
 # Signalling only the ros2 launch PID leaves the tree running -- that is what
 # `timeout` was quietly doing for us before.
+# ---- optional: the value was mounted into the host's launch menu, read-only.
+# The container user cannot write /opt/ros/humble (PermissionError, measured), so
+# the patch is a bind mount built on the host; this block only verifies it landed
+# and keeps the patched file with the evidence. Image and container untouched.
+CONF=/opt/ros/humble/share/tiago_pro_description/config/tiago_pro_configuration.yaml
+PATCHED=not_requested
+if [ -n "${PATCH_CHOICES:-}" ]; then
+    if grep -q "'$PATCH_CHOICES'" "$CONF" 2>/dev/null; then
+        PATCHED=mounted
+        cp "$CONF" "$OUT/tiago_pro_configuration.patched.yaml" 2>/dev/null || true
+    else
+        PATCHED=FAILED_NOT_MOUNTED
+    fi
+    echo "patch_target=$CONF"
+fi
+
 setsid ros2 launch tiago_pro_gazebo tiago_pro_gazebo.launch.py \
     world_name:=empty is_public_sim:=True navigation:=False rviz:=False gzclient:=False \
     moveit:=True tuck_arm:=False \
@@ -189,6 +232,7 @@ esac
     echo "moveit_node_seconds=$NODE"
     echo "controllers_seconds=$CTRL"
     echo "block_verdict=${BLOCK_VERDICT:-not_recorded}"
+    echo "choices_patched=${PATCHED}"
     echo "controllers_active=$(clean "$OUT/controllers.txt" | grep -c active)"
     echo "errors_pre_shutdown=$(clean "$OUT/launch.pre-shutdown.log" | grep -E '\[ERROR\]|Caught exception in launch' | wc -l)"
     echo "deaths_pre_shutdown=$(clean "$OUT/launch.pre-shutdown.log" | grep -c 'process has died')"

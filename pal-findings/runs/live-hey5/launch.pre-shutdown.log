@@ -1,0 +1,4 @@
+[INFO] [launch]: All log files can be found below /home/user/.ros/log/2026-10-29-21-02-21-571728-660d78c960b6-37
+[INFO] [launch]: Default logging verbosity is set to INFO
+[ERROR] [launch.actions.declare_launch_argument]: Argument "end_effector_right" provided value "hey5" is not valid. Valid options are: ['pal-pro-gripper', 'custom', 'no-end-effector', 'allegro-hand']
+[ERROR] [launch]: Caught exception in launch (see debug for traceback): Argument "end_effector_right" provided value "hey5" is not valid. Valid options are: ['pal-pro-gripper', 'custom', 'no-end-effector', 'allegro-hand']

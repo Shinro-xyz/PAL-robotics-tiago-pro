@@ -1,28 +1,64 @@
 Live loop - block verdict, then the run in PAL's own container
 
 Order of events per row: admit.py decides (no process started), then the
-unmodified tiago_pro_gazebo launch runs in palrobotics/public-simulation-humble-public.
+unmodified tiago_pro_gazebo launch runs in
+palrobotics/public-simulation-humble-public.
 
-| value | block verdict | outcome | move_group up | controllers up | active | orphans |
-| --- | --- | --- | --- | --- | --- | --- |
-| `pal-pro-gripper` | ACCEPT | survived_window | 6 s | 8 s | 7 | python3 x1 |
-| `no-end-effector` | ACCEPT | survived_window | 6 s | 7 s | 5 | python3 x1 |
-| `allegro-hand` | REFUSE | died_before_sample | never s | never s | 0 | gzserver x1 move_group x1 python3 x3 sh x4 |
-| `custom` | REFUSE | died_before_sample | never s | never s | 0 | gzserver x1 python3 x1 |
+| value | in menu | block verdict | outcome | move_group up | controllers up | active | orphans |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `pal-pro-gripper` | yes | ACCEPT | survived_window | 6 | 8 | 7 | python3 x1 |
+| `no-end-effector` | yes | ACCEPT | survived_window | 6 | 7 | 5 | python3 x1 |
+| `custom` | yes | REFUSE | died_before_sample | never | never | 0 | gzserver x1 python3 x1 |
+| `allegro-hand` | yes | REFUSE | died_before_sample | never | never | 0 | gzserver x1 move_group x1 python3 x3 sh x4 |
+| `hey5` | no | REFUSE | died_before_sample | never | never | 0 | python3 x1 |
 
 Refusal reasons, as PAL's own launch printed them:
 
+  hey5          Argument "end_effector_right" provided value "hey5" is not valid.
+                Valid options are: [pal-pro-gripper, custom, no-end-effector,
+                allegro-hand]  --  refused at declaration, 0 orphans
   allegro-hand  package 'allegro_hand_controller_configuration' not found
-                -> the block's admission.requires lists exactly that package
+                --  refused after Gazebo started, 8 orphans
   custom        No such file: .../end_effectors/custom.srdf.xacro
-                -> checks/custom.yaml asserts that file is absent
+                --  refused after Gazebo started, 2 orphans
 
-Read this with two caveats:
+WHAT THE FIFTH VALUE TAUGHT US
 
-1. 'MoveIt up' is `ros2 node list` showing /move_group and >=5 active controllers.
-   It is NOT a planning check. `ros2 lifecycle get /move_group` is unusable in this
-   image: move_group is a plain node, so it answers 'Node not found' while seven
-   controllers are active (measured). A real plan is the next increment.
-2. A `python3 x1` orphan appears in all four runs, including the accepted ones, where
-   Phase 0 recorded none. Cause unverified; it is a delta between the two probes,
-   not a property of the swap.
+PAL does have an admission check, and it is fail-fast: the launch argument's
+choices list rejects an unknown string before any process starts. It asks
+"is this string in my list?", not "can the artifacts satisfy it?" -- and the
+two values the list does admit are the two that fail late and leave debris.
+The list is right about the mechanism and wrong about reality: hey5 ships
+(description + controller config + Gazebo plugins) and is not in the menu;
+allegro-hand is in the menu and ships nothing.
+
+Our own admission model was missing exactly that rule. admit.py said ACCEPT
+for hey5 (packages present, Gazebo branch declared) until it was given the
+host's own menu to read; it now takes the choices list from
+products/tiago_pro.yaml, verifies it against the product's YAML, and refuses
+with the right reason. 5/5 grounded verdicts agree.
+
+REMOVING THE GATE (29 Oct, read-only menu override, image untouched)
+
+With the host's choices list patched to include hey5 -- verified inside the
+container (choices_patched=mounted, 2 lists, patched file kept with the run) --
+the launch gets past the argument check and fails at the NEXT wall:
+
+  No such file or directory: /opt/ros/humble/share/pal_sea_arm_moveit_config/
+    config/srdf/end_effectors/hey5.srdf.xacro
+
+after Gazebo has started: orphans = gzserver x1, python3 x1.
+
+So the two failure modes, in the order the declaration predicts them:
+
+  menu rejects the value   -> 0 processes, 0 orphan
+  menu admits it            -> Gazebo starts, then the srdf include raises, 1 orphan
+
+That is the whole argument for pre-flight in one pair of runs: the menu list is
+not a protection, it is the only thing standing between an unsatisfiable value
+and a half-started robot -- and it protects two of the four values it admits
+from nothing at all (custom, allegro-hand: 2 and 8 orphans).
+
+Caveats unchanged: 'MoveIt up' = /move_group node + >=5 active controllers,
+not a planning check; and a `python3 x1` orphan appears in every run since
+the probe changed, including the accepted ones, cause unverified.

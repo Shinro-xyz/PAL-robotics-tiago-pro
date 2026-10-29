@@ -25,6 +25,7 @@ except ImportError:  # Debian ships PyYAML outside the venv's sys.path
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLOCKS = os.path.join(ROOT, "demo-a", "blocks")
 TARGETS = os.path.join(ROOT, "demo-a", "targets.yaml")
+PRODUCT = os.path.join(ROOT, "demo-a", "products", "tiago_pro.yaml")
 
 
 def load_yaml(path: str) -> dict:
@@ -60,10 +61,42 @@ def distro_ok(requires: str, target_distro: str) -> bool:
     return True
 
 
-def evaluate(block: dict, target: dict, available: set[str] | None) -> tuple[str, list[str]]:
+def menu_of(product: dict) -> tuple[set[str] | None, str]:
+    """The host's own menu, read from its YAML -- not copied by hand."""
+    menu = product.get("menu") or {}
+    source = menu.get("source")
+    repos_root = product.get("repos_root", "")
+    if not source:
+        return None, "no menu source"
+    try:
+        with open(os.path.join(ROOT, repos_root, source), encoding="utf8") as fh:
+            data = yaml.safe_load(fh) or {}
+    except OSError:
+        return None, f"cannot read {source}"
+    choices = (data.get(menu.get("key", "")) or {}).get("choices")
+    if not choices:
+        return None, f"no choices for {menu.get('key')}"
+    declared = set(menu.get("values") or [])
+    if set(choices) != declared:
+        return set(choices), f"manifest drifts from source (source has {sorted(choices)})"
+    return set(choices), "matches source"
+
+
+def evaluate(
+    block: dict, target: dict, available: set[str] | None, menu: set[str] | None
+) -> tuple[str, list[str]]:
     """(verdict, reasons_that_fail). verdict is adopt/refuse/unknown."""
     admission = block.get("admission") or {}
     reasons: list[str] = []
+    value = block.get("launch_value") or block.get("id")
+
+    # A value the host does not dispatch is refused before any process starts,
+    # which is a different (and much cheaper) failure than a missing package.
+    if menu is not None and value not in menu:
+        reasons.append(
+            "menu: the host's launch argument does not accept this value "
+            "(refused at declaration, 0 processes)"
+        )
 
     if not distro_ok(admission.get("requires_distro", "any"), target.get("distro", "")):
         reasons.append(
@@ -93,6 +126,8 @@ def main() -> None:
     out_path = args[0] if args else None
 
     targets = load_yaml(TARGETS).get("targets") or {}
+    product = load_yaml(PRODUCT)
+    menu, menu_note = menu_of(product)
     lines: list[str] = []
     disagreements = grounded = 0
 
@@ -125,7 +160,7 @@ def main() -> None:
                 )
                 continue
             grounded += 1
-            verdict, reasons = evaluate(block, target, available)
+            verdict, reasons = evaluate(block, target, available, menu)
             agree = verdict == claim
             if not agree:
                 disagreements += 1
@@ -137,6 +172,7 @@ def main() -> None:
                 lines.append(f"      - {reason}")
         lines.append("")
 
+    lines.append(f"menu: {menu_note}")
     lines.append(f"--- {grounded} grounded evaluations, {disagreements} disagreement(s)")
     text = "\n".join(lines) + "\n"
 

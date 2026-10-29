@@ -1,0 +1,15 @@
+[INFO] [launch]: All log files can be found below /home/user/.ros/log/2026-10-29-21-09-19-656423-2319a508c2bc-39
+[INFO] [launch]: Default logging verbosity is set to INFO
+[WARN] [1793308159.860947605] [rcl]: Found remap rule 'world_name:=empty'. This syntax is deprecated. Use '--ros-args --remap world_name:=empty' instead.
+[WARN] [1793308159.860998980] [rcl]: Found remap rule 'is_public_sim:=True'. This syntax is deprecated. Use '--ros-args --remap is_public_sim:=True' instead.
+[WARN] [1793308159.861005640] [rcl]: Found remap rule 'navigation:=False'. This syntax is deprecated. Use '--ros-args --remap navigation:=False' instead.
+[WARN] [1793308159.861010551] [rcl]: Found remap rule 'rviz:=False'. This syntax is deprecated. Use '--ros-args --remap rviz:=False' instead.
+[WARN] [1793308159.861014516] [rcl]: Found remap rule 'gzclient:=False'. This syntax is deprecated. Use '--ros-args --remap gzclient:=False' instead.
+[WARN] [1793308159.861019319] [rcl]: Found remap rule 'moveit:=True'. This syntax is deprecated. Use '--ros-args --remap moveit:=True' instead.
+[WARN] [1793308159.861024332] [rcl]: Found remap rule 'tuck_arm:=False'. This syntax is deprecated. Use '--ros-args --remap tuck_arm:=False' instead.
+[WARN] [1793308159.861028333] [rcl]: Found remap rule 'end_effector_right:=hey5'. This syntax is deprecated. Use '--ros-args --remap end_effector_right:=hey5' instead.
+[WARN] [1793308159.861032534] [rcl]: Found remap rule 'end_effector_left:=hey5'. This syntax is deprecated. Use '--ros-args --remap end_effector_left:=hey5' instead.
+Private gazebo world package not found.
+WARNING:root:[33;21mCannot infer URDF from `/opt/ros/humble/share/tiago_pro_moveit_config`. -- using config/tiago_pro.urdf[0m
+WARNING:root:[33;21mCannot infer SRDF from `/opt/ros/humble/share/tiago_pro_moveit_config`. -- using config/tiago_pro.srdf[0m
+[ERROR] [launch]: Caught exception in launch (see debug for traceback): No such file or directory: /opt/ros/humble/share/pal_sea_arm_moveit_config/config/srdf/end_effectors/hey5.srdf.xacro [Errno 2] No such file or directory: '/opt/ros/humble/share/pal_sea_arm_moveit_config/config/srdf/end_effectors/hey5.srdf.xacro'

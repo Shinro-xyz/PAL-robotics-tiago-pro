@@ -5,8 +5,8 @@ Evidence: `evidence/allegro-changeset.txt`, `evidence/ee-comparison.txt`, `evide
 `evidence/verified.txt`, `evidence/parity.txt`. Plan to generalise: `PLAN.md`.
 Reproduce: `tools/{count_allegro_changeset,compare_end_effectors,check_coverage,verify_blocks,parity}.py`
 
-**Checks that currently pass:** 4 blocks answer all **74** declaration files, 0 gaps · **37/37**
-assertions against the artefacts · **4/4** parity between the blocks' verdicts and what the image did.
+**Checks that currently pass:** 5 blocks; **74** declaration files answered, 0 gaps · **61/61**
+assertions against the artefacts · **4/4** parity with measurement · **5/5** pre-flight admission.
 
 ---
 
@@ -150,15 +150,42 @@ and per-end-effector motion lists are authored data, not derivable.
 
 ---
 
+## The fifth value: what a value nobody dispatches does
+
+The menu offers four values. We added a fifth that PAL ships but never names — `hey5`, a five-finger hand
+whose description, controller configuration, six meshes and five Gazebo underactuated-finger plugins are
+installed in the public image, and which appears in **no** file of the six public repositories.
+
+| | `hey5` | `allegro-hand` | `custom` |
+| --- | --- | --- | --- |
+| artifacts on the target | **yes** (2 debs) | no | no |
+| named by the host's menu | **no** | yes | yes |
+| where it fails | launch-argument declaration | after Gazebo started | after Gazebo started |
+| **orphans left behind** | **0** | 8 | 2 |
+
+That row is the sharpest thing in this document, because it is a compliment to PAL: **the host does check
+admission, and the check is fail-fast.** `DeclareLaunchArgument(choices=[…])` rejects `hey5` before a single
+process starts — *"Argument "end_effector_right" provided value "hey5" is not valid"*. What the check asks is
+*"is this string in my list?"*, not *"can anything satisfy it?"*, and the two values the list **does** admit
+are precisely the two that fail late and leave debris.
+
+It also caught our own model: `admit.py` said ACCEPT for `hey5` (its packages are installed, its Gazebo branch
+exists) until it was given the host's own menu to read. It now takes the `choices:` list from a product
+manifest, verifies that list against the product's YAML, and refuses with the right reason — 5/5 grounded
+verdicts agree.
+
+---
+
 ## How we know any of this is true
 
 Three checks, all mechanical, all re-runnable:
 
 | Check | What it proves | Command | Result |
 | --- | --- | --- | --- |
-| `verify_blocks.py` | the block is not invented: every path, plugin, number, name and **absence** is asserted against the artefact that carries it | `python3 demo-a/tools/verify_blocks.py` | 37/37 |
-| `check_coverage.py` | nothing in PAL's tree is left unmapped: every declaration file maps to a block field | `python3 demo-a/tools/check_coverage.py` | 74 files, 0 gaps |
+| `verify_blocks.py` | the block is not invented: every path, plugin, number, name and **absence** is asserted against the artefact that carries it | `python3 demo-a/tools/verify_blocks.py` | 61/61 |
+| `check_coverage.py` | nothing in PAL's tree is left unmapped: every declaration file maps to a block field | `python3 demo-a/tools/check_coverage.py` | 74 files, 0 gaps (5th value: 0 files, as it is named nowhere) |
 | `parity.py` | the declaration predicts behaviour: block verdict vs what the image actually did | `python3 demo-a/tools/parity.py` | 4/4 |
+| `admit.py` | the verdict is computed from the target and the host's own menu, not from the block's opinion | `python3 demo-a/tools/admit.py` | 5/5 |
 
 And they are falsifiable — the mutation battery each must survive is listed in `PLAN.md`. One survived a
 draft: the SRDF-root absence claim above. That is the intended failure mode: a wrong claim fails a check
@@ -186,6 +213,8 @@ on its own at a PAL review.
 | `evidence/coverage.txt` | `tools/check_coverage.py` | every declaration file → block field, 0 gaps |
 | `evidence/verified.txt` | `tools/verify_blocks.py` | 37 assertions against the artefacts, incl. absences |
 | `evidence/parity.txt` | `tools/parity.py` | block verdict vs measured verdict, 4 values |
-| `blocks/*.yaml` | — | four declarations: gripper, hand, none, custom |
+| `blocks/*.yaml` | — | five declarations: gripper, hand, none, custom, hey5 |
+| `evidence/live-loop.txt` | the container runs | verdict, readiness, controllers, orphans per value |
+| `products/tiago_pro.yaml` | — | the host's menu, checked against the product's YAML |
 | `../pal-findings/share/pal_pro_gripper_*` | `docker cp` from the image | the Pro Gripper packages as shipped |
 | `../pal-findings/ALLEGRO-provenance.md` | Phase 0 | where Allegro support exists and where it stops |

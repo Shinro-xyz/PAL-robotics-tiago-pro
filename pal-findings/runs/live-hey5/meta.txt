@@ -1,0 +1,19 @@
+### probe end_effector=hey5 tag=live-hey5 uptime=60s domain=42
+image="Ubuntu 22.04.5 LTS" ROS_DISTRO=humble
+tiago_pro_gazebo=1.14.1-1jammy.20260219.063242
+date=2026-10-29T21:02:21Z
+menu_offers_value=no
+cmd=ros2 launch tiago_pro_gazebo tiago_pro_gazebo.launch.py world_name:=empty is_public_sim:=True navigation:=False rviz:=False gzclient:=False moveit:=True tuck_arm:=False end_effector_right:=hey5 end_effector_left:=hey5
+exited_rc=1
+alive_at_sample=no
+sampling=skipped_launch_dead
+verdict=died_before_sample
+moveit_node_seconds=never
+controllers_seconds=never
+block_verdict=REFUSE
+controllers_active=0
+errors_pre_shutdown=2
+deaths_pre_shutdown=0
+orphans_at_sample=python3 x1 
+forced_kill=no
+shutdown_lines=0

@@ -1,0 +1,18 @@
+# Product manifest — what the host itself declares, and where to check it.
+#
+# `menu.source` is repo-relative; the tool joins it with `repos_root`. The menu is
+# never copied by hand: admit.py reads the YAML and compares it with `values`, so
+# a manifest cannot silently drift from the product it describes.
+
+product: tiago-pro
+repos_root: pal-findings/repos
+
+menu:
+  source: tiago_pro_robot/tiago_pro_description/config/tiago_pro_configuration.yaml
+  key: end_effector_right
+  values: [pal-pro-gripper, custom, no-end-effector, allegro-hand]
+
+# Where a value fails, when it fails, is part of what the demo measures.
+failure_modes:
+  not_in_menu: refused at launch-argument declaration, before any process starts
+  menu_ok_packages_missing: launch proceeds, then raises; children already started

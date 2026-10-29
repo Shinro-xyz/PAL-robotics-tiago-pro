@@ -59,6 +59,21 @@ def run_check(check: dict, base: dict[str, str]) -> tuple[bool, str]:
         want = int(check["value"])
         return len(found) == want, f"{len(found)} (want {want})"
 
+    if kind == "absent_in_tree":
+        suffix = (".yaml", ".yml", ".py", ".xacro", ".xml", ".urdf", ".srdf",
+                  ".txt", ".rst", ".md", ".sh", ".em", ".toml", ".launch")
+        needle = check["value"]
+        hits = 0
+        for root, dirs, files in os.walk(path):
+            dirs[:] = [d for d in dirs if d not in {".git", "meshes", "__pycache__"}]
+            for name in files:
+                if not name.endswith(suffix):
+                    continue
+                text = read(os.path.join(root, name))
+                if text and needle in text:
+                    hits += 1
+        return hits == 0, f"{hits} file(s) name it" + ("" if not hits else "")
+
     if kind == "dir_absent":
         hits = []
         for root, dirs, _ in os.walk(path):
@@ -80,7 +95,7 @@ def run_check(check: dict, base: dict[str, str]) -> tuple[bool, str]:
         return ok, "absent" if ok else "PRESENT"
 
     if kind == "count_matches":
-        n = len(re.findall(check["regex"], text))
+        n = len(re.findall(check["regex"], text, re.MULTILINE))
         want = int(check["value"])
         return n == want, f"{n} (want {want})"
 

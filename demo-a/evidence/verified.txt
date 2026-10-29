@@ -62,6 +62,28 @@
   PASS  no per-EE joy_teleop params exist
         0 (want 0)                   count_files: {robot}/tiago_pro_bringup/params/joy_teleop/end_effectors
 
+===== hey5  (10 assertions)
+  PASS  the description package ships in the image
+        exists                       file_exists: {hey5}/urdf/pal_hey5_hand.urdf.xacro
+  PASS  so does its controller configuration
+        exists                       file_exists: {hey5_ctrl}/config/pal_hey5_controller.yaml
+  PASS  six meshes ship
+        6 (want 6)                   count_files: {hey5}/meshes
+  PASS  Gazebo drives the fingers through underactuated plugins
+        5 (want 5)                   count_matches: {hey5}/gazebo/gazebo.urdf.xacro
+  PASS  a transmission exists for the real robot
+        found                        contains: {hey5}/urdf/pal_hey5.transmission.xacro
+  PASS  no ros2_control hardware plugin ships in the package
+        absent                       absent: {hey5}/urdf/pal_hey5.ros2_control.xacro
+  PASS  the controller is the same JTC template as the gripper
+        found                        contains: {hey5_ctrl}/config/pal_hey5_controller.yaml
+  PASS  it commands three joints (thumb, index, mrl)
+        3 (want 3)                   count_matches: {hey5_ctrl}/config/pal_hey5_controller.yaml
+  PASS  no file in any public repository names the value
+        0 file(s) name it            absent_in_tree: {repos}
+  PASS  no srdf exists for the SRDF root to include
+        absent                       file_absent: {arm_moveit}/config/srdf/end_effectors/hey5.srdf.xacro
+
 ===== pal-pro-gripper  (21 assertions)
   PASS  real-robot plugin is RobotControl
         found                        contains: {desc}/ros2_control/ros2_control.urdf.xacro
@@ -106,4 +128,4 @@
   PASS  no end effector of this name is defined in a tiago package
         0 found                      dir_absent: pal-findings/repos
 
---- 51/51 passed, 0 failed
+--- 61/61 passed, 0 failed

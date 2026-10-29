@@ -44,6 +44,7 @@ VALUES = {
     "allegro-hand": ("allegro",),
     "no-end-effector": ("no-end-effector", "no-ee"),
     "custom": ("custom",),
+    "hey5": ("hey5",),   # no PAL file names it: 0 files to map, 0 gaps
 }
 
 # ordered: first match wins. Each entry is (regex on the repo-relative path, block path)

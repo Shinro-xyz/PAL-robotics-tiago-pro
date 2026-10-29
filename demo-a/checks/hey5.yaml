@@ -1,0 +1,66 @@
+# Assertions for blocks/hey5.yaml — the fifth value.
+#
+# The mirror image of allegro-hand: the artifacts ship, no package names the
+# value, and no SRDF exists for the root to include. Both halves are checked:
+# what is on disk, and what is absent everywhere.
+
+block: hey5
+
+base:
+  hey5: pal-findings/share/pal_hey5_description
+  hey5_ctrl: pal-findings/share/pal_hey5_controller_configuration
+  arm_moveit: pal-findings/repos/pal_sea_arm_moveit_config
+  repos: pal-findings/repos
+
+checks:
+  - claim: "the description package ships in the image"
+    kind: file_exists
+    path: "{hey5}/urdf/pal_hey5_hand.urdf.xacro"
+
+  - claim: "so does its controller configuration"
+    kind: file_exists
+    path: "{hey5_ctrl}/config/pal_hey5_controller.yaml"
+
+  - claim: "six meshes ship"
+    kind: count_files
+    path: "{hey5}/meshes"
+    glob: "*.stl"
+    value: 6
+
+  - claim: "Gazebo drives the fingers through underactuated plugins"
+    kind: count_matches
+    path: "{hey5}/gazebo/gazebo.urdf.xacro"
+    regex: "libgazebo_underactuated_finger\\.so"
+    value: 5
+
+  - claim: "a transmission exists for the real robot"
+    kind: contains
+    path: "{hey5}/urdf/pal_hey5.transmission.xacro"
+    value: "transmission_interface/SimpleTransmission"
+
+  - claim: "no ros2_control hardware plugin ships in the package"
+    kind: absent
+    path: "{hey5}/urdf/pal_hey5.ros2_control.xacro"
+    value: "<plugin>"
+
+  - claim: "the controller is the same JTC template as the gripper"
+    kind: contains
+    path: "{hey5_ctrl}/config/pal_hey5_controller.yaml"
+    value: "joint_trajectory_controller/JointTrajectoryController"
+
+  - claim: "it commands three joints (thumb, index, mrl)"
+    kind: count_matches
+    path: "{hey5_ctrl}/config/pal_hey5_controller.yaml"
+    regex: "\\$\\{EE_SIDE_PREFIX\\}_(thumb|index|mrl)_joint$"
+    value: 3
+
+  # The decisive absence: no package in the six public repositories names it,
+  # so no launch menu offers it and no generator enumerates it.
+  - claim: "no file in any public repository names the value"
+    kind: absent_in_tree
+    path: "{repos}"
+    value: "hey5"
+
+  - claim: "no srdf exists for the SRDF root to include"
+    kind: file_absent
+    path: "{arm_moveit}/config/srdf/end_effectors/hey5.srdf.xacro"

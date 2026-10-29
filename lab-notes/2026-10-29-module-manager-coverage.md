@@ -43,6 +43,12 @@ Owner: Adil · Repo state at start: `exchange/` untracked · at end: local git r
   gripper, 9 / 10 for the hand — the checker found six kinds of fact the blocks were missing
   (`capabilities.grasp_service`, `capabilities.motions`, `params.joy_teleop`, `srdf.root`,
   `generation.enumerations`, `admission.requires`). After folding them in: **28 / 0** and **19 / 0**.
+- **Ran a fifth value through the loop** (`hey5` — a five-finger hand whose debs *do* ship in the image and
+  which **no** file in the six public repos names). Result: PAL rejects it at launch-argument declaration,
+  before any process starts — **0 orphans** — while the two menu-admitted values that fail leave 2 and 8.
+  The host's admission is fail-fast but asks "is this string in my list?", not "can anything satisfy it".
+  Our own `admit.py` said ACCEPT for `hey5` until it was made to read the host's `choices:` list from a
+  product manifest (`demo-a/products/tiago_pro.yaml`); it now refuses with the right reason, 5/5 grounded.
 - **Worked the refusal case end to end** (`custom`): 12 assertions now prove *why* it must be refused
   (both xacro branches commented out, `custom_ee_description` in no repo, no srdf, no motions, no params),
   and `tools/admit.py` evaluates a block against a target registry — grounded on the image's 46 PAL debs
