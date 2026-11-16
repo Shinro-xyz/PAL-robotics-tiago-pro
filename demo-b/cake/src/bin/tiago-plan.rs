@@ -19,18 +19,26 @@
 //! is a **prediction**: the demo checks it against the closure the engine
 //! computes when it applies the second Plan, and a disagreement is a finding.
 //!
-//! # The three stub sets
+//! # The stub sets
 //!
 //! They exist to prove the transaction's shape before any ROS process is
 //! involved (ledger N.0):
 //!
-//! - `stub-a` / `stub-b` differ in two slots and one one-shot slot, and are
-//!   identical in the rest. The identical ones must keep their generation and
-//!   their child PID across the swap.
+//! - `stub-a` / `stub-b` differ in **one slot's environment value**, and are
+//!   identical otherwise. The identical ones must keep their generation and their
+//!   child PID across the swap; the changed one must not.
 //! - `stub-c` differs from `stub-b` in **the slot `stub-a` and `stub-b` agree
 //!   on**, so applying it must recreate a slot that the A→B swap left alone. If
 //!   the closure did not read configuration identity, that distinction would not
 //!   exist to be measured.
+//! - `stub-one`, `stub-one-b`, `stub-two` exist to bisect: `stub-one` activates,
+//!   `stub-two` is where a slot count starts to matter, and `stub-one-b` differs
+//!   from `stub-one` in one environment value only, so a refusal about
+//!   configuration content can be told apart from every other refusal.
+//!
+//! None of them carries a one-shot slot: whether a slot that spawns once and exits
+//! is a usable step needs a real helper, and that question belongs with the
+//! deployment rather than with a stub.
 //!
 //! A real set (`tiago-gripper`, `tiago-no-ee`) is built by `demo-b/build-plans.py`
 //! from `demo-b/slots.yaml`; this binary holds no ROS knowledge at all.
@@ -40,7 +48,7 @@ use std::process::ExitCode;
 
 use lekiwi_supervisor::demo;
 use tiago_demo::key::Key;
-use tiago_demo::slots::{self, BuildOptions, SlotSet, SlotSpec};
+use tiago_demo::slots::{self, BuildOptions, SlotFact, SlotSet, SlotSpec};
 
 fn main() -> ExitCode {
     match run() {
@@ -174,8 +182,8 @@ fn stub_set(name: &str) -> Result<SlotSet, String> {
         }
         other => {
             return Err(format!(
-                "unknown --set '{other}'; this binary knows stub-a, stub-b, stub-c. The TIAGo \
-                 sets are built by demo-b/build-plans.py"
+                "unknown --set '{other}'; the sets are stub-a, stub-b, stub-c, stub-one, \
+                 stub-one-b, stub-two. The TIAGo sets are built by demo-b/build-plans.py"
             ));
         }
     };
@@ -220,41 +228,32 @@ fn with_stub_child(set: &SlotSet, stub: &Path) -> SlotSet {
 fn diff(args: &[String]) -> Result<(), String> {
     let a = read_manifest(&required(args, "--a")?)?;
     let b = read_manifest(&required(args, "--b")?)?;
-
-    let mut unchanged: Vec<&str> = Vec::new();
-    let mut changed: Vec<&str> = Vec::new();
-    let mut removed: Vec<&str> = Vec::new();
-    for (name, digest) in &a {
-        match b.iter().find(|(other, _)| other == name) {
-            None => removed.push(name),
-            Some((_, other)) if other == digest => unchanged.push(name),
-            Some(_) => changed.push(name),
-        }
-    }
-    let mut added: Vec<&str> = b
-        .iter()
-        .filter(|(name, _)| !a.iter().any(|(other, _)| other == name))
-        .map(|(name, _)| name.as_str())
-        .collect();
-
-    for list in [&mut unchanged, &mut changed, &mut removed, &mut added] {
-        list.sort_unstable();
-    }
+    let diff = tiago_demo::slots::diff_facts(&a, &b);
+    // The one implementation lives in the library, so the fixture's prediction and
+    // the library's own `diff` cannot drift apart. Printing is all this mode adds.
+    let join = |names: &[String]| names.join(" ");
     for (label, list) in [
-        ("unchanged", unchanged),
-        ("changed", changed),
-        ("removed", removed),
-        ("added", added),
+        ("unchanged", &diff.unchanged),
+        ("changed", &diff.changed),
+        ("removed", &diff.removed),
+        ("added", &diff.added),
     ] {
-        println!("{label} {}", list.join(" "));
+        println!("{label} {}", join(list));
     }
     Ok(())
 }
 
-/// One manifest reduced to `(slot name, its config digest)`, in file order.
-fn read_manifest(path: &str) -> Result<Vec<(String, String)>, String> {
+/// One manifest reduced to the facts a diff compares, in file order.
+///
+/// Reads `slot.<name>.uuid` and `slot.<name>.config_digest`. `slots::build`
+/// refuses a slot name containing whitespace, so a name is one field and the
+/// `key value` split is unambiguous here.
+fn read_manifest(path: &str) -> Result<Vec<SlotFact>, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {path}: {e}"))?;
-    let mut rows = Vec::new();
+    let mut names: Vec<String> = Vec::new();
+    let mut uuids: std::collections::BTreeMap<String, [u8; 16]> = std::collections::BTreeMap::new();
+    let mut digests: std::collections::BTreeMap<String, [u8; 32]> =
+        std::collections::BTreeMap::new();
     for line in text.lines() {
         let Some((key, value)) = line.split_once(' ') else {
             continue;
@@ -265,9 +264,45 @@ fn read_manifest(path: &str) -> Result<Vec<(String, String)>, String> {
         let Some((name, field)) = rest.rsplit_once('.') else {
             continue;
         };
-        if field == "config_digest" {
-            rows.push((name.to_string(), value.to_string()));
+        match field {
+            "uuid" => {
+                uuids.insert(name.to_string(), parse_hex::<16>(value, "uuid")?);
+                names.push(name.to_string());
+            }
+            "config_digest" => {
+                digests.insert(name.to_string(), parse_hex::<32>(value, "config_digest")?);
+            }
+            _ => {}
         }
     }
-    Ok(rows)
+    let mut facts = Vec::with_capacity(names.len());
+    for name in names {
+        let uuid = uuids
+            .get(&name)
+            .copied()
+            .ok_or_else(|| format!("{path}: slot {name} carries no uuid"))?;
+        let config_digest = digests
+            .get(&name)
+            .copied()
+            .ok_or_else(|| format!("{path}: slot {name} carries no config_digest"))?;
+        facts.push(SlotFact {
+            name,
+            slot_uuid: uuid,
+            config_digest,
+        });
+    }
+    Ok(facts)
+}
+
+/// `N` bytes of lowercase hex, named in the refusal.
+fn parse_hex<const N: usize>(value: &str, field: &str) -> Result<[u8; N], String> {
+    if value.len() != N * 2 {
+        return Err(format!("{field} '{value}' is not {} hex characters", N * 2));
+    }
+    let mut out = [0u8; N];
+    for (index, byte) in out.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&value[index * 2..index * 2 + 2], 16)
+            .map_err(|_| format!("{field} '{value}' is not hexadecimal"))?;
+    }
+    Ok(out)
 }

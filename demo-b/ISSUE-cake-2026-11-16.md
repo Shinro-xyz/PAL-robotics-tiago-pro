@@ -127,7 +127,7 @@ clean, which is what made me look at the refusal rather than the machinery.
 
 The mechanism: `plan_entry.rs:592` loads each active slot's configuration from the store **once, at start**,
 into a `BTreeMap<[u8;16], Vec<u8>>`; `LiveGraph` keeps that map (`composition.rs:801`); and the incoming
-generation looks its configuration up in it (`composition.rs:1636`):
+generation looks its configuration up in it (`composition.rs:1624`):
 
 ```rust
 let Some(bytes) = self.configurations.get(&record.config_digest.bytes) else {
@@ -208,5 +208,5 @@ The transaction engine is doing what it says. It is the surface around it that i
 ---
 
 *Reproduction is a crate in the PAL working set, `demo-b/cake`, driven by `tests/fixture-swap.sh`; the run
-outputs for both findings are under `work/bisect-*`, `work/probe2/` and `work/manual/`. Happy to hand over
+outputs for both findings are committed under `demo-b/evidence/`. Happy to hand over
 the whole directory or turn either finding into a failing test in your tree — say which you prefer.*

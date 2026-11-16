@@ -69,6 +69,15 @@ fn main() {
         flags.extend(read_rustflags(&payload.join("rustflags-aarch64.txt")));
     }
 
+    // **The resolved target, forwarded when it is not the host.** Their build
+    // script learned this the hard way (T067): a nested build with no `--target`
+    // builds for the HOST, so a cross build would embed an x86-64 payload in an
+    // aarch64 binary and produce a capsule that cannot load on the target. The
+    // forward is conditional for the same reason theirs is: passing a host triple
+    // puts cargo in cross mode and moves the module's bytes on a path with no
+    // reason to move.
+    let forwarded = target != host;
+
     let cargo = env::var("CARGO").expect("cargo sets it");
     let mut cmd = Command::new(cargo);
     cmd.current_dir(&payload)
@@ -78,6 +87,9 @@ fn main() {
         .arg("--target-dir")
         .arg(&target_dir)
         .env("CARGO_ENCODED_RUSTFLAGS", flags.join("\x1f"));
+    if forwarded {
+        cmd.arg("--target").arg(&target);
+    }
     for name in POISONED {
         if name != "CARGO_ENCODED_RUSTFLAGS" {
             cmd.env_remove(name);
@@ -92,7 +104,14 @@ fn main() {
          difference from upstream"
     );
 
-    let so = target_dir
+    // `--target` moves cargo's output one directory down, so the path is derived
+    // from the same condition the build was given rather than written twice.
+    let profile_root = if forwarded {
+        target_dir.join(&target)
+    } else {
+        target_dir.clone()
+    };
+    let so = profile_root
         .join("release")
         .join("liblekiwi_supervisor_capsule.so");
     assert!(
@@ -101,7 +120,6 @@ fn main() {
         so.display()
     );
     println!("cargo:rustc-env=CAKE_TIAGO_PAYLOAD={}", so.display());
-    let _ = (host, Path::new(""));
 }
 
 /// One rustc argument per line, `#` comments and blank lines ignored, joined by

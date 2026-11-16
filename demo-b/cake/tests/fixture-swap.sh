@@ -19,6 +19,15 @@
 # NOT prove: that a real ROS node can be the child (N.2), what a stop costs
 # (N.3), or that the health predicate means anything (N.4).
 #
+# EXIT CODES
+#   0   every property held
+#   1   a property failed (a real failure — read the FAIL line)
+#   3   BLOCKED BY UPSTREAM: every property up to `apply-plan B` held, and the
+#       transaction aborted because a running resident cannot ingest configuration
+#       it did not start with (../FINDING-configuration-not-held.md, shinro-cake#47).
+#       Not a regression and not a pass; the script names it and stops, so a caller
+#       can tell the documented block apart from a break.
+#
 # usage: ./tests/fixture-swap.sh
 #
 # Evidence -> work/fixture-swap/: manifests, predictions, resident config and
@@ -38,6 +47,17 @@ for required in "$PLAN_BIN" "$RESIDENT" "$PROBE"; do
         exit 1
     fi
 done
+
+# The copied binaries are identified by a tracked file; verify it rather than
+# leaving it write-only. A rebuilt Cake checkout that was never re-copied shows up
+# here as a hash mismatch instead of as a mysterious runtime difference.
+if [ -f "$CRATE/bin/sha256.txt" ]; then
+    if ! ( cd "$CRATE/bin" && sha256sum -c sha256.txt >/dev/null 2>&1 ); then
+        ( cd "$CRATE/bin" && sha256sum -c sha256.txt ) >&2 || true
+        echo "ERROR: the copied binaries do not match bin/sha256.txt — re-run ./generate.sh" >&2
+        exit 1
+    fi
+fi
 
 rm -rf "$WORK"; mkdir -p "$WORK/probe"
 VERDICTS="$WORK/verdict.txt"
@@ -167,8 +187,12 @@ gens() {
     sed -nE 's/^slot .*generation=([0-9]+).* name=([^ ]+) .*$/\2 \1/p' "$WORK/probe/list-slots.out"
 }
 # The live child of one slot, found by the tag its configuration gives it: every
-# stub child carries its slot's name as its last argument.
-child_of() { pgrep -f "stub-child.sh [0-9]+ [0-9]+ [0-9]+ $1\$" 2>/dev/null | head -1 || true; }
+# stub child carries a tag as its last argument, and the tag is the slot's name
+# for an unchanged slot but `<name>-<variant>` for a changed one (`end-effector-b`,
+# `keeper-c`). So the pattern is a PREFIX match: an end anchor here would silently
+# never match the very slots the swap is supposed to move, and the assertions that
+# depend on them could never pass.
+child_of() { pgrep -f "stub-child.sh [0-9]+ [0-9]+ [0-9]+ $1" 2>/dev/null | head -1 || true; }
 snapshot() {
     local gens_file="$1" children_file="$2"
     gens > "$gens_file"
@@ -192,6 +216,25 @@ probe preview-update --payload "$(preview_payload_of "$PLAN_B")"
 say ""
 say "--- apply-plan B"
 probe apply-plan --payload "$(payload_of "$PLAN_B")"
+PHASE_B="$(sed -nE 's/^transaction_phase (.*)$/\1/p' "$WORK/probe/apply-plan.out")"
+
+if [ "$PHASE_B" != "COMPLETED" ]; then
+    # The documented state of the world: the resident cannot ingest configuration it
+    # did not start with (FINDING-configuration-not-held.md, shinro-cake#47). Every
+    # assertion up to here held — admission, activation, the closure in the preview —
+    # so this is not a regression and not a pass either. Exit 3 says so to a caller.
+    say ""
+    say "==== BLOCKED BY UPSTREAM ===="
+    say "apply-plan B answered transaction_phase $PHASE_B, not COMPLETED."
+    say "The resident cannot stage configuration it did not start with, so an"
+    say "end-effector swap cannot commit on this build. See"
+    say "../FINDING-configuration-not-held.md and shinro-cake#47."
+    say ""
+    say "Everything before this point passed:"
+    cat "$VERDICTS"
+    verdict blocked "apply-plan-$PHASE_B-upstream-configuration-staging"
+    exit 3
+fi
 
 say ""
 say "--- state after the swap"
@@ -233,18 +276,23 @@ check_move() {
     esac
 }
 
+# `tiago-plan diff` prints one line per list with every name on it
+# (`unchanged keeper witness`), so each loop reads fields 2..NF. Reading `$2` alone
+# checked only the first slot of each list — the control slot `witness` was never
+# asserted at all — and that is exactly the silent hole this function exists to
+# avoid.
 check_pair() {
     local predicted="$1" before_gens="$2" after_gens="$3" before_children="$4" after_children="$5"
     local label="$6" slot
     while read -r slot; do
         check_move "$before_gens" "$after_gens" "$before_children" "$after_children" "$slot" moved
-    done < <(awk '$1 == "changed" {print $2}' "$predicted")
+    done < <(awk '$1 == "changed" {for (i = 2; i <= NF; i++) print $i}' "$predicted")
     while read -r slot; do
         check_move "$before_gens" "$after_gens" "$before_children" "$after_children" "$slot" kept
-    done < <(awk '$1 == "unchanged" {print $2}' "$predicted")
+    done < <(awk '$1 == "unchanged" {for (i = 2; i <= NF; i++) print $i}' "$predicted")
     while read -r slot; do
         fail "the stub sets are not meant to add or remove slots, but $label lists $slot"
-    done < <(awk '$1 == "removed" || $1 == "added" {print $2}' "$predicted")
+    done < <(awk '$1 == "removed" || $1 == "added" {for (i = 2; i <= NF; i++) print $i}' "$predicted")
 }
 
 check_pair "$WORK/predicted-a-b.txt" "$WORK/gens-a.txt" "$WORK/gens-b.txt" \
@@ -269,10 +317,12 @@ verdict witness "unchanged-across-both-swaps gen $C_WITNESS"
 # --- 7. the record: the active Plan is the one applied ---------------------
 probe get-active-plan > /dev/null
 ACTIVE_DIGEST="$(field "$WORK/probe/get-active-plan.out" plan_digest)"
-EXPECTED_C="$(
-    { head -c 40 -- "$PLAN_C"; head -c 32 /dev/zero; tail -c +73 -- "$PLAN_C"; } \
-        | sha256sum | cut -d' ' -f1
-)"
+# The digest the builder read back out of the artifact it wrote, through the
+# engine's own reader. This used to be spliced in shell at fixed byte offsets
+# (`head -c 40`, 32 zeros, `tail -c +73`), which coupled a demo assertion to the
+# artifact's header layout; the question here is only "is the resident running the
+# Plan we built", and the builder is the one that knows.
+EXPECTED_C="$(field "$WORK/manifest-stub-c.txt" plan_digest)"
 [ "$ACTIVE_DIGEST" = "$EXPECTED_C" ] \
     || fail "the active plan is $ACTIVE_DIGEST, the artifact digest is $EXPECTED_C"
 verdict active-plan "is-plan-c $ACTIVE_DIGEST"

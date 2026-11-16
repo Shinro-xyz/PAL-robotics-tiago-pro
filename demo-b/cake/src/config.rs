@@ -12,8 +12,27 @@
 //! Plans gets an identical digest and the closure leaves it alone; a slot whose
 //! child is told a different end effector gets a different digest and is
 //! recreated. Nothing here decides which slots change — that is
-//! `cake_runtime`'s closure reading these blobs. This module's job is to make
-//! "the same slot, the same meaning" produce the same bytes and nothing else.
+//! `cake_runtime`'s closure reading these blobs.
+//!
+//! # The identity is deployment-local, and that is not a defect to hide
+//!
+//! The blob also carries the child's `working_directory`, an **absolute host
+//! path** the module `chdir`s to before `exec`. The schema refuses an empty one
+//! (`wire::decode` returns `ConfigRefusal::Malformed`), so it cannot be left out,
+//! and two builds of the same slot into **different output directories** therefore
+//! carry different digests even though the slot means the same thing.
+//!
+//! What follows, stated so nobody is surprised by it:
+//!
+//! - Two Plans that are meant to be compared — the two sides of a swap — must be
+//!   built into the **same** deployment root. `tests/fixture-swap.sh` does.
+//! - "Unchanged" is a statement about one deployment, not about a slot's meaning
+//!   in the abstract. `tests/plan.rs` pins both halves: same root agrees, a
+//!   different root differs.
+//!
+//! The alternative — deriving a path from the deployment root at run time — would
+//! need an import the ABI does not offer a module, so the dependency is written
+//! down here rather than engineered around.
 
 use cake_descriptor::source::{ConfigEncoding, ConfigSchema};
 use cake_runtime::config::schema_id_of;
@@ -78,9 +97,15 @@ pub fn resource_name() -> &'static str {
     lekiwi_supervisor::pack::RESOURCE_NAME
 }
 
-/// The resource handle the configuration carries for the slot's data directory.
+/// The resource handle the configuration carries for a slot's data directory.
+///
+/// One value for every slot, because the handle names the **resource**
+/// (`supervisor-log`, the one the capsule's descriptor declares) and the
+/// per-slot variation is in the directory the resource map derives from the
+/// slot's own identity — see [`relative_data_directory`]. Taking a slot here
+/// would promise a per-slot value this function does not compute.
 #[must_use]
-pub fn data_directory_handle(_slot: &SlotSpec) -> u64 {
+pub fn data_directory_handle() -> u64 {
     resources::resource_handle(resource_name())
 }
 
@@ -113,7 +138,7 @@ pub fn encode(slot: &SlotSpec, working_directory: &std::path::Path) -> Vec<u8> {
         // No control bit: every slot in a deployment gets the parent-death
         // signal, and no slot's data directory is pushed outside the grant.
         flags: 0,
-        data_directory_handle: data_directory_handle(slot),
+        data_directory_handle: data_directory_handle(),
         restart_backoff_ns: RESTART_BACKOFF_NS,
         terminate_deadline_ns: slot.terminate_deadline_ns.unwrap_or(TERMINATE_DEADLINE_NS),
         log_byte_bound: LOG_BYTE_BOUND,

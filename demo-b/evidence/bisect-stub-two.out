@@ -1,0 +1,4 @@
+plan-resident: journal at start format version 1, records read 0, torn tail none, journal created, next sequence 1
+plan-resident: durable start fresh install, no committed record to recover
+plan-resident: plan candidate failure bindings_published=0 creates=2 destroys=2 double_destroys=0 ports_read=2 reason=port-refused stage=publish_pointers
+plan-resident: ready pid=665104

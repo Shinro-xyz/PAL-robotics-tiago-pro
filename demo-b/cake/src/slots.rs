@@ -20,18 +20,19 @@
 //!   both have a slot called `rsp` name the *same* identity, which is what makes
 //!   "unchanged" a thing the closure can observe rather than a thing the author
 //!   asserts.
-//! - **`implementation_id` and `capsule_digest` come from one capsule.** Every
-//!   slot runs the supervisor payload, so every slot carries the same
-//!   implementation and the same content identity; only `config_digest` differs.
-//!   A swap therefore changes configurations, never code — CAKE-UPD-002's
-//!   "immutable configuration creates a new generation" applies per slot, and the
-//!   slots whose configuration did not change keep their generation and their
-//!   child process.
+//! - **Every slot carries the same `implementation_id` and its own capsule.** The
+//!   payload is the same module in each; the capsule differs by `build_id`
+//!   because one capsule cannot back two slots in a resident (see
+//!   `crate::capsule`). A capsule's identity is derived from the slot's **name**,
+//!   so the same slot has the same capsule in two Plans and a swap changes
+//!   configurations, never code — CAKE-UPD-002's "immutable configuration creates
+//!   a new generation" applies per slot, and the slots whose configuration did not
+//!   change keep their generation and their child process.
 //! - **the store is content-addressed and shared by the two Plans.** Building B
 //!   beside A must not re-admit A's objects under new identities, or the closure
 //!   would see a store difference where there is none.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use cake_artifact;
 use cake_capsule::DOMAIN_IMPLEMENTATION;
@@ -129,6 +130,14 @@ pub struct Staged {
     pub store_root: PathBuf,
     /// The Plan artifact the resident configuration's `plan_artifact` names.
     pub plan_artifact: PathBuf,
+    /// The artifact's own content digest, read back out of the bytes this build
+    /// wrote through the engine's own reader (`PlanArtifact::read`).
+    ///
+    /// Exposed so a caller can decide "is the resident running the Plan I built"
+    /// without re-implementing the artifact's header layout. The shell fixture
+    /// used to splice 40 bytes, 32 zeros and the tail to recompute this, which
+    /// coupled a demo assertion to a wire layout it has no business knowing.
+    pub plan_digest: [u8; 32],
     /// Per slot: its identity, its capsule's identity and its configuration's.
     /// Two Plans compared field by field is the whole of "which slots changed" —
     /// and because the capsule identity is derived from the slot's name, an
@@ -164,6 +173,7 @@ impl Staged {
                 "plan_artifact".into(),
                 self.plan_artifact.display().to_string(),
             ),
+            ("plan_digest".into(), hex(&self.plan_digest)),
             ("public_key".into(), hex(&self.public_key)),
             ("slots".into(), self.slots.len().to_string()),
         ];
@@ -243,6 +253,16 @@ pub fn build(options: &BuildOptions, set: &SlotSet, key: &Key) -> Result<Staged,
         if slot.argv.is_empty() {
             return Err(format!("slot '{}' names no child command", slot.name));
         }
+        // A name with whitespace cannot be read back out of a manifest line
+        // (`key value`, and the key carries the name) and would vanish from every
+        // diff silently, so it is refused where it is cheap to refuse.
+        if slot.name.chars().any(char::is_whitespace) {
+            return Err(format!(
+                "slot name '{}' contains whitespace; a slot name must survive being written into \
+                 a 'slot.<name>.<field> value' manifest line",
+                slot.name
+            ));
+        }
         if seen.contains(&slot.name.as_str()) {
             return Err(format!(
                 "slot '{}' appears twice in '{}'",
@@ -252,9 +272,24 @@ pub fn build(options: &BuildOptions, set: &SlotSet, key: &Key) -> Result<Staged,
         seen.push(&slot.name);
     }
 
-    let plans_dir = options.out_dir.join("plans");
-    let artifacts_dir = options.out_dir.join("artifacts");
-    for dir in [&plans_dir, &artifacts_dir, &options.child_cwd_root] {
+    // Canonical first: a caller's relative `--out-dir` would otherwise be baked
+    // into the signed configuration as a relative `working_directory` and into
+    // the manifest as a relative `store_root`, which the resident resolves
+    // against ITS working directory. Measured: `--out-dir ../../x` produced a
+    // manifest the resident refused with "must be an absolute path".
+    std::fs::create_dir_all(&options.out_dir)
+        .map_err(|e| format!("cannot create {}: {e}", options.out_dir.display()))?;
+    let out_dir = std::fs::canonicalize(&options.out_dir).map_err(|e| {
+        format!(
+            "cannot resolve the absolute path of {}: {e}",
+            options.out_dir.display()
+        )
+    })?;
+    let child_cwd_root = out_dir.join("child-cwd");
+
+    let plans_dir = out_dir.join("plans");
+    let artifacts_dir = out_dir.join("artifacts");
+    for dir in [&plans_dir, &artifacts_dir, &child_cwd_root] {
         std::fs::create_dir_all(dir)
             .map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     }
@@ -264,7 +299,7 @@ pub fn build(options: &BuildOptions, set: &SlotSet, key: &Key) -> Result<Staged,
     // slots — the payload refuses a second live instance — so the capsule set is
     // as wide as the slot set. See [`crate::capsule`].
     let profile = pack::profile();
-    let store = Store::open(&options.out_dir.join("state-root"))
+    let store = Store::open(&out_dir.join("state-root"))
         .map_err(|e| format!("cannot open the store: {e}"))?;
 
     let implementation_id = cake_artifact::id128(DOMAIN_IMPLEMENTATION, wire::IMPLEMENTATION_NAME);
@@ -304,7 +339,7 @@ pub fn build(options: &BuildOptions, set: &SlotSet, key: &Key) -> Result<Staged,
             )
         })?;
 
-        let cwd = options.child_cwd_root.join(&slot.name);
+        let cwd = child_cwd_root.join(&slot.name);
         std::fs::create_dir_all(&cwd)
             .map_err(|e| format!("cannot create {}: {e}", cwd.display()))?;
         let config_bytes = config::encode(slot, &cwd);
@@ -359,40 +394,74 @@ pub fn build(options: &BuildOptions, set: &SlotSet, key: &Key) -> Result<Staged,
     let artifact = plan
         .compile()
         .map_err(|e| format!("the Plan for '{}' does not compile: {e}", set.name))?;
+    let plan_digest = cake_plan::PlanArtifact::read(&artifact)
+        .map_err(|e| format!("the Plan for '{}' does not read back: {e}", set.name))?
+        .digest();
     let plan_artifact = plans_dir.join(format!("{}.cakepln", set.name));
     std::fs::write(&plan_artifact, &artifact)
         .map_err(|e| format!("cannot write {}: {e}", plan_artifact.display()))?;
 
     Ok(Staged {
-        store_root: options.out_dir.join("state-root"),
+        store_root: out_dir.join("state-root"),
         plan_artifact,
+        plan_digest,
         slots: staged_slots,
         public_key: *key.public_key(),
     })
 }
 
-/// Two stagings compared slot by slot: which slots are identical, which changed,
-/// which are only in one. This is the *prediction* the demo checks the engine
-/// against — the engine computes its own answer, and the demo asserts the two
-/// agree instead of assuming they do.
+/// The facts a diff compares: a slot's identity and the two digests that decide
+/// whether it moves.
+///
+/// A named type rather than a tuple so the two producers — a [`Staged`] build and
+/// a manifest file — cannot disagree about field order, and so there is one diff
+/// implementation ([`diff_facts`]) instead of one per producer. It was two, and the
+/// fixture asserted against the untested one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SlotFact {
+    pub name: String,
+    pub slot_uuid: [u8; 16],
+    pub config_digest: [u8; 32],
+}
+
+impl Staged {
+    /// This build's facts, in slot order.
+    #[must_use]
+    pub fn facts(&self) -> Vec<SlotFact> {
+        self.slots
+            .iter()
+            .map(|slot| SlotFact {
+                name: slot.name.clone(),
+                slot_uuid: slot.slot_uuid,
+                config_digest: slot.config_digest,
+            })
+            .collect()
+    }
+}
+
+/// Compare two sets of facts slot by slot: which slots are identical, which
+/// changed, which are only in one.
+///
+/// The one implementation. [`diff`] feeds it from two builds; `tiago-plan diff`
+/// feeds it from two manifests, because those are what a shell script has.
 #[must_use]
-pub fn diff(left: &Staged, right: &Staged) -> SlotDiff {
+pub fn diff_facts(left: &[SlotFact], right: &[SlotFact]) -> SlotDiff {
     let mut unchanged = Vec::new();
     let mut changed = Vec::new();
     let mut removed = Vec::new();
     let mut added = Vec::new();
-    for slot in &left.slots {
-        match right.slots.iter().find(|s| s.slot_uuid == slot.slot_uuid) {
-            None => removed.push(slot.name.clone()),
-            Some(other) if other.config_digest == slot.config_digest => {
-                unchanged.push(slot.name.clone())
+    for fact in left {
+        match right.iter().find(|other| other.slot_uuid == fact.slot_uuid) {
+            None => removed.push(fact.name.clone()),
+            Some(other) if other.config_digest == fact.config_digest => {
+                unchanged.push(fact.name.clone())
             }
-            Some(_) => changed.push(slot.name.clone()),
+            Some(_) => changed.push(fact.name.clone()),
         }
     }
-    for slot in &right.slots {
-        if !left.slots.iter().any(|s| s.slot_uuid == slot.slot_uuid) {
-            added.push(slot.name.clone());
+    for fact in right {
+        if !left.iter().any(|other| other.slot_uuid == fact.slot_uuid) {
+            added.push(fact.name.clone());
         }
     }
     SlotDiff {
@@ -401,6 +470,12 @@ pub fn diff(left: &Staged, right: &Staged) -> SlotDiff {
         removed,
         added,
     }
+}
+
+/// Two stagings compared. See [`diff_facts`].
+#[must_use]
+pub fn diff(left: &Staged, right: &Staged) -> SlotDiff {
+    diff_facts(&left.facts(), &right.facts())
 }
 
 /// The four lists [`diff`] produces, each sorted by the slot set's own order.
@@ -422,11 +497,4 @@ impl SlotDiff {
 
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
-}
-
-/// A path under `root`, for callers that want to name a slot's directory without
-/// knowing the store's layout.
-#[must_use]
-pub fn data_directory(root: &Path, slot: &StagedSlot) -> PathBuf {
-    root.join(&slot.relative_data_directory)
 }

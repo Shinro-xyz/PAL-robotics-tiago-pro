@@ -48,6 +48,22 @@ May touch: `README.md` only.
 
 ### Status log
 
+**2026-11-16 — the two-lane review, and what it cost.** `code-review-swarm` over `demo-b/` (mimo-v2.6-flash on
+correctness, mistral-large-4 on quality): 21 findings, no SEV1, 4 SEV2. Two of the SEV2s were the fixture's own
+assertion machinery — `check_pair` read `awk '{print $2}'` against lines that carry several names, so the
+control slot was never asserted, and `child_of` end-anchored a tag that a *changed* slot spells
+`<name>-<variant>`, so it would have failed forever on the first real swap. Both fixed and demonstrated (a
+child carrying `end-effector-b` matches the prefix pattern and not the anchored one). Also fixed: absolute
+out-dir canonicalised (the resident had refused a relative one), the duplicate `diff` collapsed onto
+`slots::diff_facts`, whitespace in slot names refused, `--target` forwarded to the nested payload build,
+`bin/sha256.txt` verified instead of write-only, the byte-spliced digest oracle replaced by `plan_digest` from
+the builder, four stale doc claims corrected, two wrong upstream citations (`composition.rs:1624`,
+`domain.rs:437`), and the evidence the findings cite now committed under `demo-b/evidence/` (it was under a
+gitignored directory, against this repo's own rule). One finding is documented rather than removed: the config
+blob carries an absolute child `working_directory` (the wire refuses an empty one), so a slot's digest is
+deployment-local — `config.rs` says so now and `tests/plan.rs` pins both halves. `cargo test` 9/9; the fixture
+still stops after `apply-plan B`, which is #47 part 2.
+
 **2026-11-16 — N.0 found TWO blockers; the second is a documented product boundary.** After the payload fork
 (decision: patch here, labelled — `demo-b/cake/payload/`), a three-slot Plan **activates**: `plan active …
 resources=3 slots=3`, three capsules, three configs, three live children, clean shutdown, all under

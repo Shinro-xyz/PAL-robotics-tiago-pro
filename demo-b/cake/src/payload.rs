@@ -18,10 +18,3 @@ static PAYLOAD: &[u8] = include_bytes!(env!("CAKE_TIAGO_PAYLOAD"));
 pub fn elf_bytes() -> Vec<u8> {
     PAYLOAD.to_vec()
 }
-
-/// The path the payload was built at, for diagnostics only. Nothing reads it at
-/// run time.
-#[must_use]
-pub fn build_path() -> &'static str {
-    env!("CAKE_TIAGO_PAYLOAD")
-}

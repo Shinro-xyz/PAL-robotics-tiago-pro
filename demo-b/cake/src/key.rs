@@ -102,7 +102,14 @@ fn read_seed(path: &Path) -> Result<[u8; 32], String> {
             continue;
         }
         let value = value.trim();
-        if value.len() != 64 || !value.bytes().all(|b| b.is_ascii_hexdigit()) {
+        // Lowercase only, which is the grammar `KEY_FIELD_SEED`'s own parser
+        // enforces for the public half: `SigningKey::from_file` rejects an
+        // uppercase digit there, so accepting one here would let a file pass one
+        // parser and fail the other for a reason neither message explains.
+        if value.len() != 64
+            || !value.bytes().all(|b| b.is_ascii_hexdigit())
+            || value.bytes().any(|b| b.is_ascii_uppercase())
+        {
             return Err(format!(
                 "the signing key file {} field '{KEY_FIELD_SEED}' is not 64 hexadecimal characters",
                 path.display()

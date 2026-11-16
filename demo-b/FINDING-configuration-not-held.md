@@ -3,7 +3,7 @@
 **Date:** 16 Nov 2026 · **Owner:** Adil · **Status:** measured, and **documented upstream as deliberate**
 **Found by:** `demo-b/cake` N.0, after the multi-instance fork unblocked the Plan
 **Companion finding:** `FINDING-n-slots-in-one-resident.md` (the payload, now forked)
-**Evidence:** `demo-b/cake/work/probe2/`, `demo-b/cake/work/manual/`, `tests/fixture-swap.sh`
+**Evidence:** `demo-b/evidence/` (resident and probe outputs, committed), `demo-b/cake/tests/fixture-swap.sh`
 **Reported upstream:** [shinro-cake#47](https://github.com/Shinro-xyz/shinro-cake/issues/47) (both findings, 16 Nov 2026)
 
 ## The claim
@@ -41,7 +41,7 @@ half-generation, and the resident stayed healthy. The machinery works; the *cont
    ```
 2. **That map is what the live graph keeps** (`LiveGraph::adopt`, `composition.rs:801`, carrying
    `configurations: BTreeMap<[u8; 32], Vec<u8>>`).
-3. **A transaction looks the candidate's configuration up in it** (`composition.rs:1636`):
+3. **A transaction looks the candidate's configuration up in it** (`composition.rs:1624`):
    ```rust
    let Some(bytes) = self.configurations.get(&record.config_digest.bytes) else {
        return Err(CompositionRefusal::ConfigurationNotHeld);

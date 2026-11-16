@@ -77,7 +77,7 @@ Date: 16 Nov 2026 · Owner: Adil · One page, current as of the last commit.
 
   measured green   N-slot builder · per-slot capsule/config/grant · admission under
                    require · 3-slot activation · clean shutdown · preview reports the
-                   closure · no-op apply commits · cargo test 6/6, offline, 12 s
+                   closure · no-op apply commits · cargo test 9/9, offline, 12 s
   measured red     any candidate that changes configuration → ABORTED (by design)
   sent upstream    shinro-cake#47 (payload handle + config staging) + microduck comment
   blocked on       1–3 engine days for config staging, or route A, or a capsule-shaped
@@ -90,15 +90,16 @@ Date: 16 Nov 2026 · Owner: Adil · One page, current as of the last commit.
 ```bash
 cd demo-b/cake
 ./generate.sh                 # CAKE_ROOT=… to override detection
-cargo test --offline          # 6 tests, no network
+cargo test --offline          # 9 tests, no network
 ./tests/fixture-swap.sh       # builds stub-a/b/c, activates three slots, applies,
                               # and asserts which slots move — currently stops at
                               # the configuration abort, which is the finding
 ```
 
-`tests/fixture-swap.sh` is expected to FAIL at `apply-plan B` today: that failure *is*
-`FINDING-configuration-not-held.md`, and it will start passing the day the engine
-stages a candidate's configuration.
+`tests/fixture-swap.sh` is expected to FAIL today, after `apply-plan B`: the apply answers
+`status ok` with `transaction_phase ABORTED`, and the script then fails at the generation
+assertion. That failure *is* `FINDING-configuration-not-held.md`, and the script will start
+passing the day the engine stages a candidate's configuration.
 
 ## The documents this page indexes
 
@@ -106,6 +107,7 @@ stages a candidate's configuration.
 | --- | --- |
 | `FINDING-n-slots-in-one-resident.md` | why one capsule cannot back two slots, and the one-line fix |
 | `FINDING-configuration-not-held.md` | why a configuration change cannot commit, and why microduck's shape does not transfer |
+| `evidence/` | the resident and probe outputs the findings cite, committed |
 | `ISSUE-cake-2026-11-16.md` | the report sent upstream as [shinro-cake#47](https://github.com/Shinro-xyz/shinro-cake/issues/47) |
 | `../ledger.md` | the plan, its status log, and the open decisions |
 | `../pal-findings/TIMING-swap-vs-relaunch.md` | criterion 4's numbers from the shell rehearsal |

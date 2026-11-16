@@ -22,7 +22,24 @@ root="${CAKE_ROOT:-}"
 if [ "${1:-}" = "--cake-root" ]; then
     root="${2:?--cake-root needs a path}"
 elif [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
-    sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    cat <<'USAGE'
+Write the two build files this crate needs, with the Cake checkout's absolute
+path substituted in, and copy the resident binaries the demo runs.
+
+  ./generate.sh [--cake-root PATH]
+
+  --cake-root PATH   the Cake workspace root; overrides $CAKE_ROOT and detection
+  CAKE_ROOT=...      same, as an environment variable
+  -h, --help         this text
+
+Detected order when neither is given: $CAKE_ROOT, a sibling shinro-cake, then the
+two layouts this box has used. A wrong guess fails here, naming what it wanted,
+rather than later inside cargo.
+
+Writes: Cargo.toml, .cargo/config.toml (both gitignored — the paths are machine
+specific), bin/{plan-resident,admin-probe} + bin/sha256.txt.
+Nothing is written to the Cake checkout.
+USAGE
     exit 0
 fi
 
@@ -57,11 +74,16 @@ if [ ! -d "$vendor/sha2" ]; then
     exit 1
 fi
 
-# The two files, from the two templates. `|` as the sed delimiter because paths
-# contain `/`; the paths themselves are the only substitutions.
-sed "s|@CAKE_ROOT@|$root|g" "$HERE/Cargo.toml.tmpl" > "$HERE/Cargo.toml"
+# The two files, from the two templates. The path is the only substitution, and it
+# is escaped first: sed reads `&` as "the whole match", `\` as an escape and `|`
+# as our delimiter, so a checkout under a directory whose name holds one of those
+# would otherwise produce a silently corrupted manifest (measured with `a&b`).
+escaped="${root//\\/\\\\}"
+escaped="${escaped//&/\\&}"
+escaped="${escaped//|/\\|}"
+sed "s|@CAKE_ROOT@|$escaped|g" "$HERE/Cargo.toml.tmpl" > "$HERE/Cargo.toml"
 mkdir -p "$HERE/.cargo"
-sed "s|@CAKE_ROOT@|$root|g" "$HERE/cargo-config.toml.tmpl" > "$HERE/.cargo/config.toml"
+sed "s|@CAKE_ROOT@|$escaped|g" "$HERE/cargo-config.toml.tmpl" > "$HERE/.cargo/config.toml"
 
 # The binaries the demo runs: copied once, never built here, identity recorded so
 # a refusal later is attributable to the copy or the capsule, not to both.

@@ -2,7 +2,7 @@
 
 **Date:** 16 Nov 2026 · **Owner:** Adil · **Status:** measured, root-caused, blocks route B as written
 **Found by:** `demo-b/cake` N.0 (the no-ROS fixture), before any ROS process was involved
-**Evidence:** `demo-b/cake/work/bisect-stub-{one,two,a}.out`, `tests/fixture-swap.sh`
+**Evidence:** `demo-b/evidence/bisect-stub-{one,two,a}.out`, `demo-b/cake/tests/fixture-swap.sh`
 **Reported upstream:** [shinro-cake#47](https://github.com/Shinro-xyz/shinro-cake/issues/47) (both findings, 16 Nov 2026)
 
 ## The claim
@@ -45,7 +45,7 @@ Two packaging variants were tried first, and both are worth recording because th
    wrote (`crates/cake-runtime/src/candidate.rs:265`), and only refuses handle 0.
 3. **Activation publishes one port per candidate, keyed by that handle** —
    `crates/cake-runtime/src/activation.rs:760` → `Candidate::activate_published` →
-   `cake-epoch/src/domain.rs:416`. The domain scans for a free entry, then this:
+   `cake-epoch/src/domain.rs:437`. The domain scans for a free entry, then this:
    ```rust
    let existing = self.port_of(instance);
    if existing == port_addr { return Ok(()); }

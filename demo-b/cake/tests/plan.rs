@@ -5,8 +5,9 @@
 //! end-to-end swap misbehaves, the cause is the environment and not the builder.
 //!
 //! 1. **A slot set builds into a Plan that names N slots**, one configuration
-//!    blob per slot, one PERSISTENCE grant per slot, and one capsule digest
-//!    shared by all of them.
+//!    blob per slot, one PERSISTENCE grant per slot, and one capsule per slot
+//!    whose digest is derived from the slot's name — so the same slot has the
+//!    same capsule in two Plans, and two slots never share one.
 //! 2. **Two sets whose slots mean the same thing produce the same
 //!    configuration**, and a set that changes one slot changes exactly one
 //!    digest. That equality is what the engine's closure reads; if it were not
@@ -219,4 +220,86 @@ fn the_one_shot_slot_carries_a_zero_restart_bound() {
         keeper.config_digest, step.config_digest,
         "a one-shot slot is not configured like a long-lived one"
     );
+}
+
+#[test]
+fn the_same_slot_in_two_plans_shares_a_deployment_root_and_therefore_a_digest() {
+    // The property the swap rests on, pinned with its boundary. Two Plans built
+    // into ONE deployment root agree on an unchanged slot's digest; that is what
+    // makes "unchanged" observable. The digest is deployment-local — the blob
+    // carries an absolute child working directory, because the schema refuses an
+    // empty one — so the second half pins the limit rather than hiding it.
+    let root = scratch("deployment-local");
+    let a = SlotSet::new("a", vec![slot("keeper", "keeper", false)]);
+    let b = SlotSet::new("b", vec![slot("keeper", "keeper", false)]);
+    let staged_a = slots::build(&BuildOptions::new(root.clone()), &a, &key()).expect("build a");
+    let staged_b =
+        slots::build(&BuildOptions::new(root.join("second")), &b, &key()).expect("build b");
+
+    let same_root =
+        slots::build(&BuildOptions::new(root.clone()), &b, &key()).expect("build b again");
+    assert_eq!(
+        staged_a.slots[0].config_digest, same_root.slots[0].config_digest,
+        "one root, one slot meaning: one digest"
+    );
+    assert_ne!(
+        staged_a.slots[0].config_digest, staged_b.slots[0].config_digest,
+        "a different deployment root carries a different child working directory, \
+         so the digest legitimately differs — see src/config.rs"
+    );
+}
+
+#[test]
+fn a_slot_name_with_whitespace_is_refused() {
+    // A name is written into `slot.<name>.<field> value` manifest lines and read
+    // back by splitting on the first space; a name with one would vanish from
+    // every diff silently, so it is refused where it is cheap to refuse.
+    let out = scratch("whitespace-name");
+    let set = SlotSet::new("spaced", vec![slot("front gripper", "fg", false)]);
+    let error = slots::build(&BuildOptions::new(out), &set, &key()).expect_err("refused");
+    assert!(
+        error.contains("contains whitespace"),
+        "the refusal names the problem: {error}"
+    );
+}
+
+#[test]
+fn a_relative_out_dir_still_produces_absolute_paths() {
+    // The resident resolves `store_root` and the child's `working_directory`
+    // against its own cwd, so a relative --out-dir must never reach the manifest
+    // or the configuration. Measured before this test existed: the resident
+    // refused the manifest with "must be an absolute path".
+    let root = scratch("relative-out");
+    let relative = pathdiff(&root);
+    let staged = slots::build(
+        &BuildOptions::new(relative.clone()),
+        &SlotSet::new("rel", vec![slot("keeper", "keeper", false)]),
+        &key(),
+    )
+    .expect("build");
+    assert!(
+        staged.store_root.is_absolute(),
+        "store root is {}",
+        staged.store_root.display()
+    );
+    assert!(staged.plan_artifact.is_absolute());
+    let manifest = staged.manifest();
+    for (key, value) in &manifest {
+        if key.ends_with("config_artifact") || key.ends_with("capsule") || key == "plan_artifact" {
+            assert!(
+                std::path::Path::new(value).is_absolute(),
+                "{key} = {value} is not absolute"
+            );
+        }
+    }
+}
+
+/// `path` made relative to the process's current directory, so the test exercises
+/// the relative spelling without depending on where the suite runs from.
+fn pathdiff(path: &std::path::Path) -> std::path::PathBuf {
+    let cwd = std::env::current_dir().expect("cwd");
+    path.strip_prefix(&cwd).map_or_else(
+        |_| path.to_path_buf(),
+        |tail| std::path::PathBuf::from(".").join(tail),
+    )
 }
