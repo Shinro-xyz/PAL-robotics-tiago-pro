@@ -10,3 +10,14 @@ __pycache__/
 # Scratch held aside from other work (a Pi extension for Cake). Not part of this
 # deliverable, not re-clonable from here; it stays on disk under `parked/`.
 /parked/
+
+# The validation fork's engine tree (Part 1.5 F.2): upstream at one pinned
+# commit, byte-identical by rule. It is NOT tracked here — its provenance is
+# FORK.md's pin plus 0001-*.patch, and `check-fork.sh --materialise` rebuilds
+# it. Keeping it untracked also keeps upstream's own files (and their lint
+# state, which is theirs to fix) out of this repo's lint surface.
+/demo-b/cake/engine-fork/shinro-cake/
+
+# Build output of the fork tree and the demo crate
+/demo-b/cake/engine-fork/shinro-cake/target/
+/demo-b/cake/target/

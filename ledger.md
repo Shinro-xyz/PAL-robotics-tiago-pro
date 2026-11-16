@@ -48,6 +48,87 @@ May touch: `README.md` only.
 
 ### Status log
 
+**2026-11-16 (late) — route 3 explored and RULED OUT by measurement; the demo's real blocker is the
+child, not the parameter.** Added a capsule-variant axis to the builder (`SlotSpec::capsule_variant`, so
+a slot can select a capsule shared by a variant instead of one derived from its own name; two slots
+selecting one variant is refused at build time) and two fixture sets, `variants-a`/`variants-b`: four
+slots, the end-effector capsule admitted at start **both ways**, the inactive variant held by a spare
+slot, and **every configuration byte-identical across the two Plans** — measured: all four
+`config_digest` values identical, only `ee` and `ee-spare` capsule digests exchanged. Applying B to the
+**unpatched** copied resident answers `transaction_phase ABORTED`, and the instrumented fork resident
+names it:
+
+```text
+DBG compose at Activating REFUSED: composition-incoming-generation-refused
+```
+
+So capsule-per-variant dies at the same bound as configuration staging. The bound is not about *what*
+changes but *who changes it*: the incoming generation of a supervisor-backed slot needs a second live
+instance of that capsule, the spare already holds the only one, and the payload refuses a second by
+design (CAKE-ABI-014). microduck escapes because its swapped modules are leaf compute modules.
+
+**The consequence, stated plainly:** on this build a slot whose child is supervised **cannot be replaced
+at all** — neither by a configuration change nor by a capsule change. The transaction machinery is fully
+demonstrable (closure, quiesce, drain, commit/abort, rollback); the *content* of a live replacement of a
+supervised child is not. The remaining routes are (2) a multi-generation payload (per-instance state;
+ours, forked, needs a CAKE-ABI-014 review) and (4) stop-then-start ordering in the engine (spec-ordering
+change; contradicts CAKE-UPD-009 as written). Both go to [#47](https://github.com/Shinro-xyz/shinro-cake/issues/47)
+as part 3. This corrects the previous entry's claim that the capsule-per-variant route "commits today".
+
+**2026-11-16 (night) — F.1–F.5 executed on branch `demo-b/engine-fork-f47`; the fix is necessary and NOT
+sufficient — a second bound found.** Pin `52d692a0`. Fork tree materialises from `FORK.md` + one patch
+(two files, 153 diff lines, 103 changed): `LiveGraph::stage_candidate_configurations` in
+`composition.rs` + one call site in `admin_ops.rs::apply_candidate` (which also serves `ReplaceSlot`).
+`check-fork.sh` proven green on an **empty** patch before the patch existed, then re-proven and
+`--materialise` rebuilds the tree in 2.4 s. `cargo test -p cake-runtime` 177/177 green in the fork
+(including the new `staging_moves_configuration_content_into_the_map_and_nothing_else`).
+`bin/plan-resident-fork` built offline in 51 s, sha256 `b13b7c40…`, recorded beside the copied upstream
+binary.
+
+**The measurement that matters.** Same fixture, same store, two residents:
+
+| resident | apply `stub-a` → `stub-b` | where it stops |
+| --- | --- | --- |
+| upstream (copied) | `ABORTED` | VALIDATED — `composition-configuration-not-held` |
+| fork | `ABORTED` | **ACTIVATING** — `composition-incoming-generation-refused` |
+
+On the fork the staging step ran (`staged=1`, one new digest read from the store and re-hashed) and
+VALIDATED passed, so **the configuration bound is genuinely opened**. The swap then meets a second,
+independent bound in the *module*: the two-generation window needs `create()` twice on one capsule, and
+the supervisor payload refuses a second live instance by design (one declared owned thread —
+`supervisor.rs` `if SUP.instance != 0 { UNAVAILABLE }`, CAKE-ABI-014 working as intended). microduck never
+meets it because its `replace-slot` moves between **different** capsules, which are different mappings.
+Full write-up: `demo-b/FINDING-two-bounds-to-a-configuration-swap.md`.
+
+Consequence for the roadmap: `#47` splits into two asks with different owners — part 2 (configuration
+staging, ours, tested, necessary-but-insufficient) and part 3 (a module may hold N generations, a
+CAKE-ABI-014 design question, not ours). The route that can be demonstrated on this build is the
+capsule-per-variant one (`#47` part 2 is not required for it), which is also why the earlier sketch of
+"EE as code" stands up: `replace-slot` among already-held capsules is exactly what commits today.
+
+**2026-11-16 (evening) — the fork's second consequence: the slot table freezes.** `executable_action`
+(`composition.rs:2295`, verbatim "ADD and REMOVE change the slot set, and this engine replaces a
+generation within a slot set the process's Plan fixed at start") refuses both `Add` and `Remove`. The
+Part 1 table's "Plan B = 6 slots, the grasper pair genuinely gone, `plan_actions`'s remove action handles
+the difference" cannot commit on ANY build of this engine. Corrected shape for the fork demo: **both
+Plans carry the same 8 slots**; on the no-EE plan, `gs1`/`gs2` Recreate to idle configs (a no-op waiter
+child instead of `gripper_grasper_srv`) — itself a config change, committable by exactly the staging fix.
+The "grasper pair is genuinely stopped" outcome is preserved; the mechanism is Recreate-to-idle, not
+Remove. N.1's plan builder and N.4's assertions inherit this.
+
+**2026-11-16 (later, after the user's confirmation) — the fork's success criterion strengthened.** The
+deliverable is not "the fixture passes"; it is "the fixture passes **and the canonical gate
+(`tests/run-all.sh`, FR-001) reaches `verdict PASS` on both trees with identical summaries**" — the
+specification/invariant claim is a diff of two deterministic lane reports, not a feeling. F.6 added;
+old F.6 renumbered F.7; F.3's scope amended to include the header/docs amendments the doc-truthfulness
+lane forces.
+
+**2026-11-16 (later) — decision point opened: build the validation fork ourselves.** Instead of waiting
+on `shinro-cake#47`, demo-b may carry a labelled local fork of the engine (`cake-runtime` only) whose
+whole deliverable is the tested patch: fixture-swap red on the upstream resident → green on the fork
+resident → patch + evidence attached to #47. The surface is verified small (see Part 1.5); the question
+"does the PAL demo run on the fork if upstream has not merged" stays a separate, later call.
+
 **2026-11-16 — the two-lane review, and what it cost.** `code-review-swarm` over `demo-b/` (mimo-v2.6-flash on
 correctness, mistral-large-4 on quality): 21 findings, no SEV1, 4 SEV2. Two of the SEV2s were the fixture's own
 assertion machinery — `check_pair` read `awk '{print $2}'` against lines that carry several names, so the
@@ -357,7 +438,140 @@ fault matrix ≥3 (stall → rollback, bad-controller → rollback, abort mid-tr
 
 ---
 
+## Part 1.5 — the validation fork: we test the #47 fix ourselves
+
+**Purpose.** Not a substitute engine — a labelled local fork whose output is the *test result*: the
+fixture-swap that is red on the upstream resident turns green on the fork resident, and the patch that
+carried it goes back to `shinro-cake#47` as tested evidence. The boundary the question matters for:
+"does the PAL session run on the fork if upstream has not ratified" stays open (open question 9).
+
+**Standing discipline (this part's own rule):** `engine-fork/` = upstream tree at one pinned commit **+
+one patch file, nothing else**. Enforced mechanically by a checker, not by promise: a fresh export of the
+pinned commit, the patch applied to the export, byte-diffed against the fork tree. Extra drift ⇒ exit 1.
+
+**Facts checked at plan time (derived, code-read):**
+
+- `LiveGraph` holds `configurations: BTreeMap<[u8;32], Vec<u8>>` keyed by **config digest**
+  (`composition.rs:689,801,823`); start-time staging key slot_uuid is re-keyed by
+  `entry.configurations_by_digest()` (`plan_entry.rs:717-725`) before `adopt` (`plan_entry.rs:1828-1835`).
+- Two lookup sites refuse from that one map: preview `composition.rs:1545`, commit `composition.rs:1624`.
+  Stage once before preview and both are served.
+- The mutating-op path that would stage from the store is `cake-runtime/src/admin_ops.rs` (`ApplyPlan`,
+  `PlanComposition::new` at `admin_ops.rs:650` → `composition.rs:2398`), and it holds `state_root`, so a
+  read-only `Store` is openable there; `Store::get` re-hashes, so staged bytes are the bytes the digest names
+  (same invariant the start path relies on, `plan_entry.rs:585-590`).
+- The patch is **config-only**: a slot's capsule digest is derived from its **name** (`slots.rs:26`,
+  `capsule.rs:44`), identical across Plans A/B, so `CapsuleNotAdmitted` never fires for the demo and the
+  capsule half of what #47 asks for stays out of this patch (it is a separate upstream ask, and op 108 is
+  a separate decision).
+
+**F.1 — Pin and record the base.**
+What changes: a `demo-b/cake/engine-fork/FORK.md` naming the upstream commit (`git -C shinro-cake rev-parse
+HEAD`), the two finding numbers it answers, and the fork rule.
+Why: every later check (`git status` clean upstream, patch applicability) measures against one sha, not
+"today's tree".
+How checked: `git -C <shinro-cake> cat-file -e <sha>` succeeds; FORK.md names it; `git -C shinro-cake
+status --porcelain` prints 0 entries.
+May touch: `demo-b/cake/engine-fork/FORK.md` only.
+
+**F.2 — Create the fork tree and the drift checker, before any code change.**
+What changes: `demo-b/cake/engine-fork/shinro-cake/` = a fresh `git archive <pinned sha> | tar -x` export;
+`engine-fork/check-fork.sh` (fresh export → apply `0001-*.patch` if present → `diff -r` vs the fork tree).`
+Why: the checker must pass on an *empty* patch first, so it is proven against the fork it guards before the
+patch exists to hide in.
+How checked: `bash demo-b/cake/engine-fork/check-fork.sh` exits 0 with an empty patch (byte-identical
+copies); `diff -r` of the fork tree vs the export is empty.
+May touch: `demo-b/cake/engine-fork/**`.
+
+**F.3 — The patch: stage candidate configurations at the mutating-op path.**
+What changes: one patch file `engine-fork/0001-stage-candidate-configs.patch`, limited to
+`crates/cake-runtime/src/composition.rs` (new method on LiveGraph, e.g.
+`stage_candidate_configurations(plan, &Store)`, plus its own header note: the capsule bound stays, the
+configuration bound is replaced by "staged from the store at the mutating-op path, re-hashed on read") and
+`crates/cake-runtime/src/admin_ops.rs`
+(stage before preview/commit lookups in the `ApplyPlan`/`PreviewUpdate` handlers, keyed by digest, only
+digests not already in the map, refusal on `Store::get` mismatch — no silent fallback). Staged configs
+persist in the map across transactions after commit (`composition.rs:2068` swaps `plan`). The header
+comment that states the old bound (`composition.rs:52-59`) is amended in the same file — the
+doc-truthfulness lane (41) would fail a stale claim otherwise; if a file under `docs/` states the bound,
+amending that file joins the patch too.
+Why: #47's own proposed fix, tested by us: before composing, the resident stages each changed slot's
+configuration from the store; nothing else moves.
+How checked: `cargo test --offline` in `engine-fork/shinro-cake/` (their whole suite green, plus one new
+unit test in the patch: a candidate naming an unstaged config now commits, and a candidate naming a
+**never-admitted capsule** still refuses `CapsuleNotAdmitted` — the capsule bound is untouched); then
+F.5's red-vs-green run and F.6's canonical gate. Scope guard: patch ≤ 4 files and ≤ ~180 lines; more
+than that = stop and reassess, not push through.
+May touch: `engine-fork/shinro-cake/crates/cake-runtime/**` (nothing else inside the fork; shinro-cake's
+own checkout never).
+
+**F.4 — Build the fork resident; keep both binaries.**
+What changes: `bin/plan-resident-fork` (built from the fork with the same 1.97.1 pin and the vendored
+deps), recorded in `bin/sha256.txt` beside the upstream-copied binary it sits next to.
+Why: the whole comparison needs *both* residents on disk; the copy property (T068) says a built-anywhere
+resident is legitimate.
+How checked: both binaries run `--version`-equivalent (the probe answers); sha256.txt names both; `git -C
+shinro-cake status` still 0 entries.
+May touch: `demo-b/cake/bin/**`, `demo-b/cake/generate.sh` (a `--engine root` flavor writing the second
+binary name).
+
+**F.5 — Flip the fixture: red on upstream, green on the fork, both asserted.**
+What changes: `tests/fixture-swap.sh` parameterized over the resident; assertions per resident: upstream →
+`transaction_phase ABORTED` with reason `composition-configuration-not-held` (the boundary, still
+documenting itself), fork → `COMPLETED`: changed slots generation 2 with new child PIDs, unchanged slots
+generation 1 same PID, clean shutdown (`barrier_violations=0`), no-op apply still commits, and A→B→A
+round-trips.
+Why: the deliverable of this whole part is the one table: same fixture, same store, two residents two
+verdicts.
+How checked: the script exits 0 over both residents; its per-resident verdict lines land in
+`demo-b/evidence/fork/` and are committed with the patch.
+May touch: `demo-b/cake/tests/fixture-swap.sh`, `demo-b/evidence/fork/**`.
+
+**F.6 — The invariant proof: the canonical gate on both trees, same host.**
+What changes: nothing in code. A run-record:
+`bash tests/run-all.sh` in the **upstream** tree first (the per-host baseline; its pinned-tool check
+refuses loudly on a missing tool — record what answered), then the identical command in
+`engine-fork/shinro-cake/`, then diff the two summaries (`evidence/gate0/gate/summary.txt` is byte-deterministic).
+This is the step the user asked for explicitly: `verdict PASS` on both, with lane names and results
+identical (toolchain, format, lint, unit, fixtures, runtime, epoch, resident, admission, admin,
+signature, race, journal, loader, doc-truthfulness, …), is the machine-readable statement that **all
+Cake specifications and invariants are preserved** by the patch. A lane that flips is a finding: it is
+reported in the #47 comment, never papered over.
+Why: the fixture (F.5) proves the swap commits; the gate proves the patch preserved everything else.
+How checked: both runs' stdout carry `verdict PASS`; `diff` of the two summary files is empty; the tool
+pin check (rustc/cargo 1.97.1, zig 0.16.0, cargo-zigbuild 0.23.0, rustfmt) reports present — if
+`cargo-zigbuild` is missing on this host the gate refuses by name and F.6 falls back to the unit +
+lane subset that does run, recorded as such (`[unverified]` on the missing-lane rows).
+May touch: `demo-b/evidence/fork/gate-{upstream,fork}*` records only; zero code.
+
+**F.7 — Ship the result upstream.**
+What changes: evidence comment on `shinro-cake#47`: the patch (byte-identical to the repo copy), the
+two-resident verdicts, and an explicit note that the capsule half (op 108) is NOT in the patch. `findings`
+doc gains a verdict line (result appended, nothing deleted).
+Why: the fork existed to make the ask testable; the ask does not land in a PR without an owner's
+ratification either way.
+How checked: the patch committed to this repo reads back identical to what the comment attached; #47 URL
+recorded in the finding.
+May touch: `demo-b/FINDING-configuration-not-held.md` (verdict line), `lab-notes/` note.
+
+Cost estimate: **1–2 engineer-days** (F.1–F.3 is most of it; F.4–F.7 are mechanical after a green F.5;
+F.6's two gate runs cost wall-clock, not design).
+
+> **Outcome (16 Nov, executed):** F.1–F.5 done on `demo-b/engine-fork-f47`. The patch is correct and the
+> fixture proves it opens the configuration bound, but the swap then stops at a second bound inside the
+> module (one live instance per capsule), so "viable" is answered **no for a configuration-only fix** —
+> see `FINDING-two-bounds-to-a-configuration-swap.md` and the status-log entry above. F.6 (the gate) is
+> the remaining item of this part.
+No ratification needed to *run* it; ratification is only needed to *merge* it (and later, to run the demo
+on it in front of PAL — open question 9).
+
 ## Open questions (carried, not solved by this plan)
+
+**Open question 9 — new, decided in Part 1.5's own terms:** if #47 has not merged by the session date,
+does the PAL demo run on the fork resident? A labelled `upstream <sha> + 1 patch` resident is defensible on
+a slide if it says so; the honest number is that the fork changes the engine's one stated boundary, so the
+demo line becomes "we tested the fix and it commits the swap" rather than "upstream committed it". Owner:
+Adil, with the patch visible. Decided when the session date is fixed, not now.
 
 1. **DECIDED: fork the payload.** `demo-b/cake/payload/` is a two-line fork of the module (handle minted
    from `ctx.slot_handle`), documented line for line, with the upstream ask written down. A three-slot Plan
