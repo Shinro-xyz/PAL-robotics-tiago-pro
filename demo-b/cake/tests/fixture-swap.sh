@@ -28,18 +28,50 @@
 #       Not a regression and not a pass; the script names it and stops, so a caller
 #       can tell the documented block apart from a break.
 #
-# usage: ./tests/fixture-swap.sh
+# usage: ./tests/fixture-swap.sh [--resident upstream|fork]
 #
-# Evidence -> work/fixture-swap/: manifests, predictions, resident config and
-# logs, probe outputs, and verdict.txt (one line per checked property).
+#   --resident upstream  the copied plan-resident (default)
+#   --resident fork      ../engine-fork/'s build of the same commit + the
+#                        configuration-staging patch (./engine-fork/FORK.md)
+#
+# The two runs are the whole deliverable of Part 1.5: same fixture, same store,
+# two residents, two verdicts. Each writes its own evidence tree.
+#
+# Evidence -> work/fixture-swap-<resident>/: manifests, predictions, resident
+# config and logs, probe outputs, and verdict.txt (one line per checked property).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CRATE="$(cd "$HERE/.." && pwd)"
-WORK="$CRATE/work/fixture-swap"
+
+RESIDENT_LABEL="upstream"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --resident)
+            RESIDENT_LABEL="${2-}"
+            shift 2
+            ;;
+        -h | --help)
+            echo "usage: ./tests/fixture-swap.sh [--resident upstream|fork]"
+            exit 0
+            ;;
+        *)
+            echo "usage: ./tests/fixture-swap.sh [--resident upstream|fork]" >&2
+            exit 1
+            ;;
+    esac
+done
+case "$RESIDENT_LABEL" in
+    upstream) RESIDENT="$CRATE/bin/plan-resident" ;;
+    fork) RESIDENT="$CRATE/bin/plan-resident-fork" ;;
+    *)
+        echo "usage: ./tests/fixture-swap.sh [--resident upstream|fork]" >&2
+        exit 1
+        ;;
+esac
+WORK="$CRATE/work/fixture-swap-$RESIDENT_LABEL"
 
 PLAN_BIN="$CRATE/target/debug/tiago-plan"
-RESIDENT="$CRATE/bin/plan-resident"
 PROBE="$CRATE/bin/admin-probe"
 for required in "$PLAN_BIN" "$RESIDENT" "$PROBE"; do
     if [ ! -x "$required" ]; then
@@ -147,7 +179,7 @@ if [ "$ready" -ne 1 ]; then
 fi
 grep -q ': plan active ' "$WORK/resident.out" || fail "the resident printed no plan-active record"
 say "resident: $(grep ': plan active ' "$WORK/resident.out" | head -1)"
-verdict admitted "plan-a-under-require-with-trusted-key"
+verdict admitted "plan-a-under-require-with-trusted-key ($RESIDENT_LABEL)"
 
 # One request per operation, each under its own operation UUID so the
 # idempotency ledger never reads one as a replay of another.
@@ -224,17 +256,32 @@ if [ "$PHASE_B" != "COMPLETED" ]; then
     # assertion up to here held — admission, activation, the closure in the preview —
     # so this is not a regression and not a pass either. Exit 3 says so to a caller.
     say ""
-    say "==== BLOCKED BY UPSTREAM ===="
+    say "==== BLOCKED BY THE ENGINE ($RESIDENT_LABEL resident) ===="
     say "apply-plan B answered transaction_phase $PHASE_B, not COMPLETED."
-    say "The resident cannot stage configuration it did not start with, so an"
-    say "end-effector swap cannot commit on this build. See"
-    say "../FINDING-configuration-not-held.md and shinro-cake#47."
+    if [ "$RESIDENT_LABEL" = "fork" ]; then
+        # With configuration staging in, VALIDATED passes and the refusal moves
+        # to ACTIVATING: the incoming generation needs a second live instance of
+        # the SAME capsule while the retiring one is still up, and the supervisor
+        # payload refuses that by design (one declared owned thread, one live
+        # instance; capsule/src/supervisor.rs, `if SUP.instance != 0`).
+        # ../FINDING-two-bounds-to-a-configuration-swap.md
+        say "The configuration bound is opened (the staging step ran, VALIDATED"
+        say "passed) and the swap now stops at the SECOND bound: a slot's incoming"
+        say "generation needs two live instances of one capsule, which this module"
+        say "refuses by design. See ../FINDING-two-bounds-to-a-configuration-swap.md."
+    else
+        say "The resident cannot stage configuration it did not start with, so an"
+        say "end-effector swap cannot commit on this build. See"
+        say "../FINDING-configuration-not-held.md and shinro-cake#47."
+    fi
     say ""
     say "Everything before this point passed:"
     cat "$VERDICTS"
-    verdict blocked "apply-plan-$PHASE_B-upstream-configuration-staging"
+    verdict blocked "apply-plan-$PHASE_B-config-staging-$RESIDENT_LABEL"
     exit 3
 fi
+
+verdict staged-configs "apply-plan-$PHASE_B-staged-from-store"
 
 say ""
 say "--- state after the swap"
@@ -341,4 +388,4 @@ say ""
 say "==== verdict ===="
 cat "$VERDICTS"
 say ""
-say "all properties held"
+say "all properties held ($RESIDENT_LABEL resident)"

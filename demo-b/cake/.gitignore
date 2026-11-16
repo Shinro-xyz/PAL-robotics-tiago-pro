@@ -12,6 +12,10 @@
 /payload/target/
 /bin/plan-resident
 /bin/admin-probe
+# The validation fork's resident (Part 1.5 F.4), built from
+# `engine-fork/0001-*.patch` — see engine-fork/FORK.md. Not carried through git
+# for the same reason as the two above; its sha256 is in bin/sha256.txt.
+/bin/plan-resident-fork
 
 # Deployment trees written by `tiago-plan build` and by the fixture-swap script.
 /work/

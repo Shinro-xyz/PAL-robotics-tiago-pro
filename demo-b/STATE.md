@@ -91,15 +91,43 @@ Date: 16 Nov 2026 · Owner: Adil · One page, current as of the last commit.
 cd demo-b/cake
 ./generate.sh                 # CAKE_ROOT=… to override detection
 cargo test --offline          # 9 tests, no network
-./tests/fixture-swap.sh       # builds stub-a/b/c, activates three slots, applies,
-                              # and asserts which slots move — currently stops at
-                              # the configuration abort, which is the finding
+./tests/fixture-swap.sh --resident upstream   # exit 3: ABORTED at VALIDATED
 ```
 
-`tests/fixture-swap.sh` is expected to FAIL today, after `apply-plan B`: the apply answers
-`status ok` with `transaction_phase ABORTED`, and the script then fails at the generation
-assertion. That failure *is* `FINDING-configuration-not-held.md`, and the script will start
-passing the day the engine stages a candidate's configuration.
+## Part 1.5 — the validation fork (branch `demo-b/engine-fork-f47`)
+
+The `#47` fix was built and tested here, not sent upstream blind. Outcome, measured:
+
+| what | result |
+| --- | --- |
+| fork tree = upstream `52d692a0` + one patch | `engine-fork/check-fork.sh` green; `--materialise` rebuilds in 2.4 s |
+| the patch | 2 files, 153 diff lines: `LiveGraph::stage_candidate_configurations` + one call site in `apply_candidate` (which also serves `ReplaceSlot`) |
+| fork's own suite | `cargo test -p cake-runtime`: **177/177** green, including the new staging test |
+| fork resident | `bin/plan-resident-fork`, sha256 `b13b7c40…`, built offline in 51 s, reproducible from the materialised tree |
+| fixture, upstream | `exit 3`, `ABORTED` at **VALIDATED** — `composition-configuration-not-held` |
+| fixture, fork | `exit 3`, `ABORTED` at **ACTIVATING** — `composition-incoming-generation-refused`, with `staged=1` and VALIDATED passing |
+| canonical gate, both trees | `run-gate.sh` × 2, 39 lanes each, `summary.txt` **byte-identical**; 32 PASS, 7 fail on both for environmental reasons named in `evidence/fork/gate-*.log` |
+
+**The finding this produced:** a configuration swap has **two** bounds. Staging opens the engine's
+(`VALIDATED` passes, measured) and the swap then meets the module's: the two-generation window needs
+`create()` twice on one capsule and the supervisor payload refuses a second live instance by design
+(CAKE-ABI-014, `if SUP.instance != 0`). Write-up with the four routes and their costs:
+`FINDING-two-bounds-to-a-configuration-swap.md`. The route that commits on this build is
+capsule-per-variant (`replace-slot` among already-held capsules — microduck's own shape), and it needs
+no engine change at all.
+
+```bash
+cd demo-b/cake
+bash engine-fork/check-fork.sh               # fork == pin + 1 patch
+bash engine-fork/check-fork.sh --materialise # rebuild the tree from the patch
+./tests/fixture-swap.sh --resident fork      # exit 3 at ACTIVATING (the second bound)
+bash engine-fork/run-gate.sh engine-fork/shinro-cake /tmp/gate.log  # 39 lanes, clean fd table
+```
+
+`tests/fixture-swap.sh` is expected to FAIL today on **both** residents, at different steps:
+on the copied upstream resident the apply aborts at VALIDATED (`configuration-not-held`), and on
+`plan-resident-fork` it aborts at ACTIVATING (`incoming-generation-refused`) after the staging step
+measuredly ran. That second failure *is* `FINDING-two-bounds-to-a-configuration-swap.md`.
 
 ## The documents this page indexes
 
@@ -107,7 +135,12 @@ passing the day the engine stages a candidate's configuration.
 | --- | --- |
 | `FINDING-n-slots-in-one-resident.md` | why one capsule cannot back two slots, and the one-line fix |
 | `FINDING-configuration-not-held.md` | why a configuration change cannot commit, and why microduck's shape does not transfer |
-| `evidence/` | the resident and probe outputs the findings cite, committed |
+| `FINDING-two-bounds-to-a-configuration-swap.md` | **what the fix uncovers**: staging is necessary and not sufficient; the module's one-live-instance guard is the second bound |
+| `cake/engine-fork/FORK.md` | the fork: pinned base, the one patch, how the tree is rebuilt and verified |
+| `cake/engine-fork/0001-stage-candidate-configs.patch` | the fix itself, as applied and tested |
+| `cake/engine-fork/run-gate.sh` | the canonical gate with a clean fd table (why that is needed is in the script) |
+| `evidence/fork/` | both gate summaries and logs, both fixture verdicts |
+| `evidence/` | the resident and probe outputs the earlier findings cite, committed |
 | `ISSUE-cake-2026-11-16.md` | the report sent upstream as [shinro-cake#47](https://github.com/Shinro-xyz/shinro-cake/issues/47) |
 | `../ledger.md` | the plan, its status log, and the open decisions |
 | `../pal-findings/TIMING-swap-vs-relaunch.md` | criterion 4's numbers from the shell rehearsal |

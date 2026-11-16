@@ -70,6 +70,17 @@ pub struct SlotSpec {
     pub terminate_deadline_ns: Option<u64>,
     /// Run once per observed child exit, whatever ended it.
     pub safe_stop_argv: Vec<String>,
+    /// Which capsule this slot selects, when that is **not** the slot's own
+    /// name.
+    ///
+    /// `None` keeps the original rule (a capsule per slot, identity derived
+    /// from the slot name), which is what makes a swap a configuration change
+    /// and never a code change. `Some(label)` names a capsule shared by the
+    /// variant, so two Plans can point one slot at two different held capsules
+    /// while every configuration stays byte-identical — the "end effector as
+    /// code" shape (`FINDING-two-bounds-to-a-configuration-swap.md`, route 3).
+    /// Two slots in one Plan must not select the same label.
+    pub capsule_variant: Option<String>,
 }
 
 impl SlotSpec {
@@ -84,6 +95,7 @@ impl SlotSpec {
             restart_bound: None,
             terminate_deadline_ns: None,
             safe_stop_argv: Vec::new(),
+            capsule_variant: None,
         }
     }
 
@@ -310,7 +322,17 @@ pub fn build(options: &BuildOptions, set: &SlotSet, key: &Key) -> Result<Staged,
     let mut staged_slots: Vec<StagedSlot> = Vec::new();
 
     for slot in &set.slots {
-        let capsule_bytes = crate::capsule::signed_capsule(&profile, &slot.name, key);
+        // A slot selects its own capsule unless it names a variant. Two slots
+        // selecting one capsule is refused by the resident (`non-multi-
+        // instance-selected-twice` for a single-instance payload), so a variant
+        // Two slots on one capsule is refused by the **resident**, not by the
+        // builder, and only when the module's descriptor says
+        // `multi_instance: false`. This demo's descriptor says `true`
+        // (`crate::capsule`), so the Plan is legal — and whether the module can
+        // actually hold two instances is the question the `shared-capsule` set
+        // exists to measure (a refusal at ACTIVATING is the module answering no).
+        let capsule_identity = slot.capsule_variant.as_deref().unwrap_or(&slot.name);
+        let capsule_bytes = crate::capsule::signed_capsule(&profile, capsule_identity, key);
         let capsule_path = artifacts_dir.join(format!("{}.{}.cakecap", set.name, slot.name));
         std::fs::write(&capsule_path, &capsule_bytes)
             .map_err(|e| format!("cannot write {}: {e}", capsule_path.display()))?;

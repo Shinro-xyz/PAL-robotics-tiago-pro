@@ -147,10 +147,59 @@ fn stub_set(name: &str) -> Result<SlotSet, String> {
         slot.env = vec![format!("SLOT_TAG={tag}")];
         slot
     };
+    // A slot that selects a capsule **shared by a variant** rather than derived
+    // from its own name. The slot keeps its own name as the child's tag, so a
+    // process table still says which slot a child belongs to; what the swap moves
+    // is the capsule.
+    let variant = |mut slot: SlotSpec, capsule: &str, tag: &str| {
+        slot.capsule_variant = Some(capsule.to_string());
+        slot.env = vec![format!("SLOT_TAG={tag}")];
+        slot
+    };
     let set = match name {
         "stub-a" => SlotSet::new(
             name,
             vec![long("keeper"), long("end-effector"), long("witness")],
+        ),
+        // Route 3's shape, in the fixture: both end effectors are **capsules**
+        // admitted at start, every configuration is byte-identical between the two
+        // Plans, and the swap only re-points slots at capsules the resident already
+        // holds. `variants-a` and `variants-b` differ in exactly two slots' capsule
+        // digests and in nothing else — no configuration changes at all.
+        //
+        // The pair exists because one capsule cannot back two slots: `ee` holds the
+        // active variant and `ee-spare` holds the other, so each capsule is selected
+        // once per Plan and the swap exchanges them.
+        "variants-a" => SlotSet::new(
+            name,
+            vec![
+                long("keeper"),
+                variant(long("ee"), "ee-gripper", "ee-active"),
+                variant(long("ee-spare"), "ee-noee", "ee-standby"),
+                long("witness"),
+            ],
+        ),
+        "variants-b" => SlotSet::new(
+            name,
+            vec![
+                long("keeper"),
+                variant(long("ee"), "ee-noee", "ee-active"),
+                variant(long("ee-spare"), "ee-gripper", "ee-standby"),
+                long("witness"),
+            ],
+        ),
+        // Two slots on **one** capsule. The Plan is legal (our descriptor declares
+        // `multi_instance: true`), which makes this the measurement of whether the
+        // module can actually hold two instances in one mapping: a refusal at
+        // start/ACTIVATING is the module answering no (`SUP.instance != 0`).
+        "shared-capsule" => SlotSet::new(
+            name,
+            vec![
+                long("keeper"),
+                variant(long("ee-a"), "ee-shared", "ee-a"),
+                variant(long("ee-b"), "ee-shared", "ee-b"),
+                long("witness"),
+            ],
         ),
         // Bisection sets, for localising a failure to a slot count. They are
         // part of the tool, not of the demo: a resident that refuses three slots
@@ -183,7 +232,8 @@ fn stub_set(name: &str) -> Result<SlotSet, String> {
         other => {
             return Err(format!(
                 "unknown --set '{other}'; the sets are stub-a, stub-b, stub-c, stub-one, \
-                 stub-one-b, stub-two. The TIAGo sets are built by demo-b/build-plans.py"
+                 stub-one-b, stub-two, variants-a, variants-b, shared-capsule. The TIAGo sets are built by \
+                 demo-b/build-plans.py"
             ));
         }
     };
