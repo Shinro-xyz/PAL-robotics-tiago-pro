@@ -1,0 +1,5 @@
+[INFO] [1793319534.403958260] [tf2_echo]: Waiting for transform base_footprint ->  gripper_right_grasping_link: Invalid frame ID "base_footprint" passed to canTransform argument target_frame - frame does not exist
+[INFO] [1793319536.386127282] [tf2_echo]: Waiting for transform base_footprint ->  gripper_right_grasping_link: Invalid frame ID "gripper_right_grasping_link" passed to canTransform argument source_frame - frame does not exist
+[INFO] [1793319538.386113723] [tf2_echo]: Waiting for transform base_footprint ->  gripper_right_grasping_link: Invalid frame ID "gripper_right_grasping_link" passed to canTransform argument source_frame - frame does not exist
+[INFO] [1793319540.386113648] [tf2_echo]: Waiting for transform base_footprint ->  gripper_right_grasping_link: Invalid frame ID "gripper_right_grasping_link" passed to canTransform argument source_frame - frame does not exist
+[INFO] [1793319542.278789162] [rclcpp]: signal_handler(SIGINT/SIGTERM)

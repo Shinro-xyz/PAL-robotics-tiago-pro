@@ -1,0 +1,20 @@
+### probe end_effector=no-end-effector tag=baseline-noee-3 uptime=110s domain=77
+image="Ubuntu 22.04.5 LTS" ROS_DISTRO=humble
+tiago_pro_gazebo=1.14.1-1jammy.20260219.063242
+date=2026-10-30T00:19:05Z
+menu_offers_value=yes
+cmd=ros2 launch tiago_pro_gazebo tiago_pro_gazebo.launch.py world_name:=empty is_public_sim:=True navigation:=False rviz:=False gzclient:=False moveit:=True tuck_arm:=False end_effector_right:=no-end-effector end_effector_left:=no-end-effector
+exited_rc=0
+alive_at_sample=yes
+sampling=done
+verdict=survived_window
+moveit_node_seconds=5
+controllers_seconds=7
+block_verdict=not_recorded
+choices_patched=not_requested
+controllers_active=5
+errors_pre_shutdown=0
+deaths_pre_shutdown=0
+orphans_at_sample=python3 x1 
+forced_kill=no
+shutdown_lines=54

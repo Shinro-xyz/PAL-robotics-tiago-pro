@@ -1,0 +1,115 @@
+command interfaces
+	[96marm_left_1_joint/effort [available] [unclaimed][0m
+	[94marm_left_1_joint/position [available] [claimed][0m
+	[96marm_left_1_joint/velocity [available] [unclaimed][0m
+	[96marm_left_2_joint/effort [available] [unclaimed][0m
+	[94marm_left_2_joint/position [available] [claimed][0m
+	[96marm_left_2_joint/velocity [available] [unclaimed][0m
+	[96marm_left_3_joint/effort [available] [unclaimed][0m
+	[94marm_left_3_joint/position [available] [claimed][0m
+	[96marm_left_3_joint/velocity [available] [unclaimed][0m
+	[96marm_left_4_joint/effort [available] [unclaimed][0m
+	[94marm_left_4_joint/position [available] [claimed][0m
+	[96marm_left_4_joint/velocity [available] [unclaimed][0m
+	[96marm_left_5_joint/effort [available] [unclaimed][0m
+	[94marm_left_5_joint/position [available] [claimed][0m
+	[96marm_left_5_joint/velocity [available] [unclaimed][0m
+	[96marm_left_6_joint/effort [available] [unclaimed][0m
+	[94marm_left_6_joint/position [available] [claimed][0m
+	[96marm_left_6_joint/velocity [available] [unclaimed][0m
+	[96marm_left_7_joint/effort [available] [unclaimed][0m
+	[94marm_left_7_joint/position [available] [claimed][0m
+	[96marm_left_7_joint/velocity [available] [unclaimed][0m
+	[96marm_right_1_joint/effort [available] [unclaimed][0m
+	[94marm_right_1_joint/position [available] [claimed][0m
+	[96marm_right_1_joint/velocity [available] [unclaimed][0m
+	[96marm_right_2_joint/effort [available] [unclaimed][0m
+	[94marm_right_2_joint/position [available] [claimed][0m
+	[96marm_right_2_joint/velocity [available] [unclaimed][0m
+	[96marm_right_3_joint/effort [available] [unclaimed][0m
+	[94marm_right_3_joint/position [available] [claimed][0m
+	[96marm_right_3_joint/velocity [available] [unclaimed][0m
+	[96marm_right_4_joint/effort [available] [unclaimed][0m
+	[94marm_right_4_joint/position [available] [claimed][0m
+	[96marm_right_4_joint/velocity [available] [unclaimed][0m
+	[96marm_right_5_joint/effort [available] [unclaimed][0m
+	[94marm_right_5_joint/position [available] [claimed][0m
+	[96marm_right_5_joint/velocity [available] [unclaimed][0m
+	[96marm_right_6_joint/effort [available] [unclaimed][0m
+	[94marm_right_6_joint/position [available] [claimed][0m
+	[96marm_right_6_joint/velocity [available] [unclaimed][0m
+	[96marm_right_7_joint/effort [available] [unclaimed][0m
+	[94marm_right_7_joint/position [available] [claimed][0m
+	[96marm_right_7_joint/velocity [available] [unclaimed][0m
+	[94mgripper_left_finger_joint/position [available] [claimed][0m
+	[94mgripper_right_finger_joint/position [available] [claimed][0m
+	[94mhead_1_joint/position [available] [claimed][0m
+	[94mhead_2_joint/position [available] [claimed][0m
+	[94mtorso_lift_joint/position [available] [claimed][0m
+	[96mtorso_lift_joint/velocity [available] [unclaimed][0m
+	[96mwheel_front_left_joint/velocity [available] [unclaimed][0m
+	[96mwheel_front_right_joint/velocity [available] [unclaimed][0m
+	[96mwheel_rear_left_joint/velocity [available] [unclaimed][0m
+	[96mwheel_rear_right_joint/velocity [available] [unclaimed][0m
+state interfaces
+	arm_left_1_joint/effort
+	arm_left_1_joint/position
+	arm_left_1_joint/velocity
+	arm_left_2_joint/effort
+	arm_left_2_joint/position
+	arm_left_2_joint/velocity
+	arm_left_3_joint/effort
+	arm_left_3_joint/position
+	arm_left_3_joint/velocity
+	arm_left_4_joint/effort
+	arm_left_4_joint/position
+	arm_left_4_joint/velocity
+	arm_left_5_joint/effort
+	arm_left_5_joint/position
+	arm_left_5_joint/velocity
+	arm_left_6_joint/effort
+	arm_left_6_joint/position
+	arm_left_6_joint/velocity
+	arm_left_7_joint/effort
+	arm_left_7_joint/position
+	arm_left_7_joint/velocity
+	arm_right_1_joint/effort
+	arm_right_1_joint/position
+	arm_right_1_joint/velocity
+	arm_right_2_joint/effort
+	arm_right_2_joint/position
+	arm_right_2_joint/velocity
+	arm_right_3_joint/effort
+	arm_right_3_joint/position
+	arm_right_3_joint/velocity
+	arm_right_4_joint/effort
+	arm_right_4_joint/position
+	arm_right_4_joint/velocity
+	arm_right_5_joint/effort
+	arm_right_5_joint/position
+	arm_right_5_joint/velocity
+	arm_right_6_joint/effort
+	arm_right_6_joint/position
+	arm_right_6_joint/velocity
+	arm_right_7_joint/effort
+	arm_right_7_joint/position
+	arm_right_7_joint/velocity
+	gripper_left_finger_joint/effort
+	gripper_left_finger_joint/position
+	gripper_left_finger_joint/velocity
+	gripper_right_finger_joint/effort
+	gripper_right_finger_joint/position
+	gripper_right_finger_joint/velocity
+	head_1_joint/effort
+	head_1_joint/position
+	head_1_joint/velocity
+	head_2_joint/effort
+	head_2_joint/position
+	head_2_joint/velocity
+	torso_lift_joint/effort
+	torso_lift_joint/position
+	torso_lift_joint/velocity
+	wheel_front_left_joint/position
+	wheel_front_right_joint/position
+	wheel_rear_left_joint/position
+	wheel_rear_right_joint/position
