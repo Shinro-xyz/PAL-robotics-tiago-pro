@@ -68,8 +68,9 @@ The image ships `ros-humble-tiago-pro-gazebo 1.14.1` (binary built 2026-02-19). 
 
 The patched file declares `base_type`, fixes the quote to `"_2dnav'"`, and uses the
 non-scoped `include_launch_py_description` with `launch_arguments` as a list of
-tuples. See `navigation_public_sim.launch.py.fixed` (diff vs shipped 1.14.1 is in
-`../navigation_public_sim.launch.py.diff`).
+tuples. See `navigation_public_sim.launch.py.fixed`, beside this file; the diff
+against the shipped 1.14.1 is `navigation_public_sim.launch.py.diff` in the same
+directory.
 
 ## Upstream status
 

@@ -6,3 +6,7 @@
 # Bytecode left behind by probing upstream launch files
 __pycache__/
 *.pyc
+
+# Scratch held aside from other work (a Pi extension for Cake). Not part of this
+# deliverable, not re-clonable from here; it stays on disk under `parked/`.
+/parked/
