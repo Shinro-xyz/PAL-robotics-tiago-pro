@@ -1,0 +1,375 @@
+[INFO] [launch]: All log files can be found below /home/user/.ros/log/2026-11-16-17-29-38-987649-172c478cdbc4-661
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [twist_relay-1]: process started with pid [670]
+[INFO] [spawner-2]: process started with pid [672]
+[INFO] [spawner-3]: process started with pid [674]
+[INFO] [spawner-4]: process started with pid [677]
+[INFO] [spawner-5]: process started with pid [680]
+[INFO] [spawner-6]: process started with pid [683]
+[INFO] [spawner-7]: process started with pid [686]
+[INFO] [spawner-8]: process started with pid [690]
+[spawner-6] [INFO] [1794850179.785927265] [spawner_arm_right_gravity_compensation_controller]: [96mSetting controller param "params_file" to "['/tmp/tmp9_wi1ugg']" for [1marm_right_gravity_compensation_controller[0m
+[spawner-6] [INFO] [1794850179.794827023] [spawner_arm_right_gravity_compensation_controller]: [96mSetting controller param "type" to "pal_controllers/GravityCompensationController" for [1marm_right_gravity_compensation_controller[0m
+[spawner-4] [INFO] [1794850179.824850284] [spawner_head_controller]: waiting for service /controller_manager/list_controllers to become available...
+[spawner-6] [FATAL] [1794850179.879734080] [spawner_arm_right_gravity_compensation_controller]: [91mFailed loading controller [1marm_right_gravity_compensation_controller[0m
+[ERROR] [spawner-6]: process has died [pid 683, exit code 1, cmd '/opt/ros/humble/lib/controller_manager/spawner arm_right_gravity_compensation_controller --controller-manager controller_manager --param-file /tmp/tmp9_wi1ugg --inactive --ros-args'].
+[spawner-4] [INFO] [1794850180.083757022] [spawner_head_controller]: [96mSetting controller param "params_file" to "['/opt/ros/humble/share/tiago_pro_head_controller_configuration/config/head_controller.yaml']" for [1mhead_controller[0m
+[spawner-4] [INFO] [1794850180.089140523] [spawner_head_controller]: [96mSetting controller param "type" to "joint_trajectory_controller/JointTrajectoryController" for [1mhead_controller[0m
+[spawner-4] [INFO] [1794850180.124786581] [spawner_head_controller]: [94mLoaded [1mhead_controller[0m
+[spawner-4] [INFO] [1794850180.164774850] [spawner_head_controller]: [92mConfigured and activated [1mhead_controller[0m
+[spawner-2] [INFO] [1794850180.222701895] [spawner_joint_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[spawner-3] [INFO] [1794850180.232062688] [spawner_torso_controller]: waiting for service /controller_manager/list_controllers to become available...
+[spawner-8] [INFO] [1794850180.232085490] [spawner_arm_left_gravity_compensation_controller]: waiting for service /controller_manager/list_controllers to become available...
+[spawner-7] [INFO] [1794850180.239143751] [spawner_arm_left_controller]: waiting for service /controller_manager/list_controllers to become available...
+[spawner-5] [INFO] [1794850180.272123531] [spawner_arm_right_controller]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [spawner-4]: process has finished cleanly [pid 677]
+[ERROR] [twist_relay-1]: process has died [pid 670, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [783]
+[spawner-7] [INFO] [1794850180.909073665] [spawner_arm_left_controller]: [96mSetting controller param "params_file" to "['/tmp/tmpxnju0477']" for [1marm_left_controller[0m
+[spawner-2] [INFO] [1794850180.911972462] [spawner_joint_state_broadcaster]: [96mSetting controller param "params_file" to "['/opt/ros/humble/share/tiago_pro_controller_configuration/config/joint_state_broadcaster.yaml']" for [1mjoint_state_broadcaster[0m
+[spawner-2] [INFO] [1794850180.918294028] [spawner_joint_state_broadcaster]: [96mSetting controller param "type" to "joint_state_broadcaster/JointStateBroadcaster" for [1mjoint_state_broadcaster[0m
+[spawner-3] [INFO] [1794850180.918640917] [spawner_torso_controller]: [96mSetting controller param "params_file" to "['/opt/ros/humble/share/tiago_pro_controller_configuration/config/torso_controller.yaml']" for [1mtorso_controller[0m
+[spawner-7] [INFO] [1794850180.918765626] [spawner_arm_left_controller]: [96mSetting controller param "type" to "joint_trajectory_controller/JointTrajectoryController" for [1marm_left_controller[0m
+[spawner-8] [INFO] [1794850180.943219199] [spawner_arm_left_gravity_compensation_controller]: [96mSetting controller param "params_file" to "['/tmp/tmpey5_g9ed']" for [1marm_left_gravity_compensation_controller[0m
+[spawner-2] [INFO] [1794850180.943289755] [spawner_joint_state_broadcaster]: [94mLoaded [1mjoint_state_broadcaster[0m
+[spawner-3] [INFO] [1794850180.993490922] [spawner_torso_controller]: [96mSetting controller param "type" to "joint_trajectory_controller/JointTrajectoryController" for [1mtorso_controller[0m
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[spawner-7] [INFO] [1794850180.993624744] [spawner_arm_left_controller]: [94mLoaded [1marm_left_controller[0m
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[spawner-8] [INFO] [1794850181.003208528] [spawner_arm_left_gravity_compensation_controller]: [96mSetting controller param "type" to "pal_controllers/GravityCompensationController" for [1marm_left_gravity_compensation_controller[0m
+[spawner-3] [INFO] [1794850181.023460001] [spawner_torso_controller]: [94mLoaded [1mtorso_controller[0m
+[spawner-8] [FATAL] [1794850181.034044799] [spawner_arm_left_gravity_compensation_controller]: [91mFailed loading controller [1marm_left_gravity_compensation_controller[0m
+[spawner-2] [INFO] [1794850181.072871458] [spawner_joint_state_broadcaster]: [92mConfigured and activated [1mjoint_state_broadcaster[0m
+[spawner-7] [INFO] [1794850181.093129462] [spawner_arm_left_controller]: [92mConfigured and activated [1marm_left_controller[0m
+[spawner-3] [INFO] [1794850181.113534080] [spawner_torso_controller]: [92mConfigured and activated [1mtorso_controller[0m
+[ERROR] [twist_relay-1]: process has died [pid 783, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [808]
+[ERROR] [spawner-8]: process has died [pid 690, exit code 1, cmd '/opt/ros/humble/lib/controller_manager/spawner arm_left_gravity_compensation_controller --controller-manager controller_manager --param-file /tmp/tmpey5_g9ed --inactive --ros-args'].
+[INFO] [spawner-2]: process has finished cleanly [pid 672]
+[INFO] [spawner-7]: process has finished cleanly [pid 686]
+[spawner-5] [INFO] [1794850181.271218147] [spawner_arm_right_controller]: [96mSetting controller param "params_file" to "['/tmp/tmp8rnn4mdt']" for [1marm_right_controller[0m
+[INFO] [spawner-3]: process has finished cleanly [pid 674]
+[spawner-5] [INFO] [1794850181.278558545] [spawner_arm_right_controller]: [96mSetting controller param "type" to "joint_trajectory_controller/JointTrajectoryController" for [1marm_right_controller[0m
+[spawner-5] [INFO] [1794850181.304251281] [spawner_arm_right_controller]: [94mLoaded [1marm_right_controller[0m
+[spawner-5] [INFO] [1794850181.343833234] [spawner_arm_right_controller]: [92mConfigured and activated [1marm_right_controller[0m
+[INFO] [spawner-5]: process has finished cleanly [pid 680]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 808, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [855]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 855, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [882]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 882, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [948]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 948, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [981]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 981, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [994]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 994, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1007]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1007, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1057]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1057, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1082]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1082, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1097]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1097, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1124]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1124, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1137]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1137, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1150]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1150, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1163]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1163, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1176]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1176, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1189]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1189, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1202]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1202, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1215]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 48, in __init__
+[twist_relay-1]     super().__init__(f'relay_field_{os.getpid()}')
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 224, in __init__
+[twist_relay-1]     self._time_source = TimeSource(node=self)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/time_source.py", line 40, in __init__
+[twist_relay-1]     self.attach_node(node)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/time_source.py", line 83, in attach_node
+[twist_relay-1]     node.declare_parameter(USE_SIM_TIME_NAME, False)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 367, in declare_parameter
+[twist_relay-1]     return self.declare_parameters('', [args], ignore_override)[0]
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 493, in declare_parameters
+[twist_relay-1]     self._set_parameters(
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 731, in _set_parameters
+[twist_relay-1]     result = self._set_parameters_atomically(
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 880, in _set_parameters_atomically
+[twist_relay-1]     self._parameter_event_publisher.publish(parameter_event)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+[twist_relay-1]     self.__publisher.publish(msg)
+[twist_relay-1] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[ERROR] [twist_relay-1]: process has died [pid 1215, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1262]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1262, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1275]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1275, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1288]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1288, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1301]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1301, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1314]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1314, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1327]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1327, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1340]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1340, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1353]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1353, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1366]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1366, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1379]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1379, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1392]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[ERROR] [twist_relay-1]: process has died [pid 1392, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [1405]

@@ -101,3 +101,33 @@ this directory mounted, so no setup is required. Passes the same launch command
 as above, holds the stack up for `uptime`, samples nodes / topics / controllers /
 hardware interfaces / robot_description / TF, then sends SIGINT and waits.
 `IMAGE=<tag>` overrides the image.
+
+
+Swap rehearsals (Demo B) — runs/{tswap,rswap}-*, runs/swap-*
+-------------------------------------------------------------
+
+Produced by `test-swap.sh`, which walks Demo B's sequence by hand: start the
+stack, stop the affected set, delete and respawn the model in place, bring the
+new end effector up, check it. `SWAP-REHEARSAL-2026-10-29.md` is the walk;
+`TIMING-swap-vs-relaunch.md` is criterion 4's numbers.
+
+  ./test-swap.sh <to_ee> <tag> [domain]        # FROM_EE defaults to pal-pro-gripper
+
+`swap-1` / `swap-2` (29 Oct) used the original spawners step, which waited on a
+launch that never exits and so includes a 120 s timeout per run. From
+`tswap-b` / `rswap-1` (16 Nov) the step ends on readiness and `meta.txt` carries
+`spawners_ready_seconds`; `swap-timing.py` keeps the two generations apart.
+
+  before/ after/            the checks and the PID set at each end of the swap
+  logs/trace.txt            human trace, UTC to the second
+  logs/stamps.txt           the same events, epoch with fractions (the clock
+                            swap-timing.py uses, so a stage is not rounded)
+  logs/{full-launch,rsp,spawn,spawners,move_group,play_motion2}.log
+  meta.txt                  from_ee, to_ee, before_stack_seconds,
+                            spawners_ready_seconds, swap_seconds,
+                            after_ready_seconds, expected_controllers_after,
+                            plan_check_rc, controllers_active_{before,after}
+
+`rswap-2` is kept because it FAILED: one controller's spawner never activated,
+the run still reached "last controller activated" inside the good range, and
+`probe-plan-check.py` returned rc=1. Timing alone would have called it healthy.

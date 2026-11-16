@@ -1,0 +1,11 @@
+[INFO] [launch]: All log files can be found below /home/user/.ros/log/2026-11-16-17-35-10-394999-cc22dba88a3c-547
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [spawn_entity.py-1]: process started with pid [548]
+[spawn_entity.py-1] [INFO] [1794850511.022479314] [spawn_entity]: Spawn Entity started
+[spawn_entity.py-1] [INFO] [1794850511.023058332] [spawn_entity]: Loading entity published on topic robot_description
+[spawn_entity.py-1] [INFO] [1794850511.025255440] [spawn_entity]: Waiting for entity xml on robot_description
+[spawn_entity.py-1] [INFO] [1794850511.041283940] [spawn_entity]: Waiting for service /spawn_entity, timeout = 30
+[spawn_entity.py-1] [INFO] [1794850511.042104260] [spawn_entity]: Waiting for service /spawn_entity
+[spawn_entity.py-1] [INFO] [1794850512.050479312] [spawn_entity]: Calling service /spawn_entity
+[spawn_entity.py-1] [INFO] [1794850512.698440414] [spawn_entity]: Spawn status: SpawnEntity: Successfully spawned entity [tiago-pro]
+[INFO] [spawn_entity.py-1]: process has finished cleanly [pid 548]

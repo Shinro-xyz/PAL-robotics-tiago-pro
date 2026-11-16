@@ -72,6 +72,12 @@ themselves activate normally inside that window. Two consequences:
 2. The swap's real critical path is therefore ~**25–30 s** with the spawners' true activation cost
    unmeasured — the only figure we have is bounded by a timeout, not by work.
 
+> **Both of those are now measured, and one of them was wrong (16 Nov 2026).** Point 1 stands. Point 2's
+> guess is superseded: with the step ended on readiness instead of on the process, `test-swap.sh`
+> reproduces the swap in **27–41 s** end to end and the controllers activate in **2.1 s** (min-of-6).
+> The critical path, the per-stage breakdown and the relaunch beside it are in
+> `TIMING-swap-vs-relaunch.md`; `swap-timing.py` re-derives the numbers from these runs.
+
 ## Module Manager: not involved, and not present
 
 The question "did the Module Manager have to be stopped and restarted?" has no referent in simulation:

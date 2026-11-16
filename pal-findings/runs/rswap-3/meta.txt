@@ -1,0 +1,13 @@
+### swap rehearsal no-end-effector -> pal-pro-gripper tag=rswap-3 domain=88
+date=2026-11-16T17:39:45Z
+image="Ubuntu 22.04.5 LTS"
+from_ee=no-end-effector
+to_ee=pal-pro-gripper
+before_stack_seconds=10
+spawners_ready_seconds=3.1
+swap_seconds=29
+after_ready_seconds=2
+expected_controllers_after=7
+plan_check_rc=0
+controllers_active_after=7
+controllers_active_before=5

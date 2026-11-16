@@ -1,0 +1,16 @@
+starting the full stack with pal-pro-gripper 1794850289.787188855
+stack up after 9s (7 controllers active) 1794850298.678243527
+before: plan check on the pal-pro-gripper link 1794850298.683010350
+stopping the affected set (rsp, move_group, play_motion2, grasper) 1794850307.769899315
+survivors after stop: gzserver=79  twist_mux=110 112 114 116  1794850312.815969103
+deleting the gazebo entity 1794850312.820943035
+robot_state_publisher with no-end-effector 1794850325.480803450
+spawning the new model from /robot_description 1794850330.488815027
+spawn rc=0 1794850333.179302683
+controller spawners with no-end-effector 1794850333.184357370
+spawners: 5/5 activated after 2.5s (launch still up: PID 666) 1794850335.731177689
+move_group with no-end-effector 1794850335.736239622
+play_motion2 with no-end-effector 1794850335.741336631
+waiting for the after-state 1794850335.746770965
+after-state reached: 2 s (5 controllers) 1794850337.979753750
+shutting down 1794850351.430996993

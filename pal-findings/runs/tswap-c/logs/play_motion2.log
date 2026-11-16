@@ -1,0 +1,58 @@
+[INFO] [launch]: All log files can be found below /home/user/.ros/log/2026-11-16-17-31-05-203046-fdc6cedb7c05-828
+[INFO] [launch]: Default logging verbosity is set to INFO
+[WARN] [1794850265.308691909] [rcl]: Found remap rule 'use_sim_time:=True'. This syntax is deprecated. Use '--ros-args --remap use_sim_time:=True' instead.
+[INFO] [play_motion2_node-1]: process started with pid [861]
+[play_motion2_node-1] Error:   Joint 'arm_teleop_left_1_joint' declared as part of group 'arm_teleop_left' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_left_2_joint' declared as part of group 'arm_teleop_left' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_left_3_joint' declared as part of group 'arm_teleop_left' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_left_4_joint' declared as part of group 'arm_teleop_left' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_left_5_joint' declared as part of group 'arm_teleop_left' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_left_6_joint' declared as part of group 'arm_teleop_left' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_left_7_joint' declared as part of group 'arm_teleop_left' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Warning: Group 'arm_teleop_left' is empty.
+[play_motion2_node-1]          at line 262 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_right_1_joint' declared as part of group 'arm_teleop_right' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_right_2_joint' declared as part of group 'arm_teleop_right' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_right_3_joint' declared as part of group 'arm_teleop_right' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_right_4_joint' declared as part of group 'arm_teleop_right' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_right_5_joint' declared as part of group 'arm_teleop_right' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_right_6_joint' declared as part of group 'arm_teleop_right' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Error:   Joint 'arm_teleop_right_7_joint' declared as part of group 'arm_teleop_right' is not known to the URDF
+[play_motion2_node-1]          at line 185 in ./src/model.cpp
+[play_motion2_node-1] Warning: Group 'arm_teleop_right' is empty.
+[play_motion2_node-1]          at line 262 in ./src/model.cpp
+[play_motion2_node-1] Warning: Link 'gripper_right_camera_link' is not known to URDF. Cannot disable/enable collisons.
+[play_motion2_node-1]          at line 594 in ./src/model.cpp
+[play_motion2_node-1] Warning: Link 'gripper_right_camera_link' is not known to URDF. Cannot disable/enable collisons.
+[play_motion2_node-1]          at line 594 in ./src/model.cpp
+[play_motion2_node-1] Warning: Link 'gripper_left_camera_link' is not known to URDF. Cannot disable/enable collisons.
+[play_motion2_node-1]          at line 594 in ./src/model.cpp
+[play_motion2_node-1] Warning: Link 'gripper_left_camera_link' is not known to URDF. Cannot disable/enable collisons.
+[play_motion2_node-1]          at line 594 in ./src/model.cpp
+[play_motion2_node-1] [INFO] [1794850265.984408795] [moveit_rdf_loader.rdf_loader]: Loaded robot model in 0.07 seconds
+[play_motion2_node-1] [INFO] [1794850265.984519968] [moveit_robot_model.robot_model]: Loading robot model 'tiago_pro'...
+[play_motion2_node-1] [INFO] [1794850265.984536168] [moveit_robot_model.robot_model]: No root/virtual joint specified in SRDF. Assuming fixed joint
+[play_motion2_node-1] [WARN] [1794850266.000188814] [moveit_robot_model.robot_model]: Link torso_fixed_column_link has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[play_motion2_node-1] [WARN] [1794850266.044684309] [moveit_robot_model.robot_model]: Link head_screen_link has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[play_motion2_node-1] [WARN] [1794850266.045129280] [moveit_robot_model.robot_model]: Group 'arm_teleop_left' must have at least one valid joint
+[play_motion2_node-1] [WARN] [1794850266.045145345] [moveit_robot_model.robot_model]: Failed to add group 'arm_teleop_left'
+[play_motion2_node-1] [WARN] [1794850266.045177580] [moveit_robot_model.robot_model]: Group 'arm_teleop_right' must have at least one valid joint
+[play_motion2_node-1] [WARN] [1794850266.045183706] [moveit_robot_model.robot_model]: Failed to add group 'arm_teleop_right'
+[play_motion2_node-1] [WARN] [1794850266.052835256] [moveit_ros.robot_model_loader]: No kinematics plugins defined. Fill and load kinematics.yaml!
+[play_motion2_node-1] [INFO] [1794850269.571805996] [move_group_interface]: Ready to take commands for planning group both_arms_torso.
+[play_motion2_node-1] [INFO] [1794850269.572681952] [play_motion2_mgr]: Play Motion 2 initialized
+[play_motion2_node-1] [INFO] [1794850280.703007185] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [play_motion2_node-1]: process has finished cleanly [pid 861]

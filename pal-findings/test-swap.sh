@@ -57,13 +57,22 @@ export RCUTILS_LOGGING_BUFFERED_STREAM=1
 export RCUTILS_COLORIZED_OUTPUT=0
 
 rm -rf "$OUT"; mkdir -p "$OUT/before" "$OUT/after" "$OUT/logs" || exit 1
-say () { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$OUT/logs/trace.txt"; }
+# Two clocks on purpose: the trace is for a human (UTC), stamps.txt is for
+# `swap-timing.py` (whole seconds with fractions, so a stage boundary is exact
+# rather than rounded down to the second).
+say () {
+    local msg="$*"
+    echo "[$(date -u +%H:%M:%S)] $msg" | tee -a "$OUT/logs/trace.txt"
+    printf '%s %s\n' "$msg" "$(date -u +%s.%N)" >> "$OUT/logs/stamps.txt"
+}
 pids () { pgrep -f "$1" | tr '\n' ' '; }
 
 {
     echo "### swap rehearsal $FROM -> $TO tag=$TAG domain=$DOMAIN"
     echo "date=$(date -u +%FT%TZ)"
     echo "image=$(grep -m1 PRETTY_NAME /etc/os-release | cut -d= -f2-)"
+    echo "from_ee=$FROM"
+    echo "to_ee=$TO"
 } > "$OUT/meta.txt"
 
 # ---- stage 1: the robot as it is ----------------------------------------
@@ -130,10 +139,36 @@ timeout 90 ros2 launch tiago_pro_gazebo robot_spawn.launch.py > "$OUT/logs/spawn
 say "spawn rc=$?"
 
 say "controller spawners with $TO"
-timeout 120 ros2 launch tiago_pro_controller_configuration default_controllers.launch.py \
+# Readiness, not exit, and not a CLI poll. Two reasons:
+#
+# 1. This launch never returns: it also starts a `twist_relay` that dies with
+#    "Wrong input topic: /mobile_base_controller/cmd_vel" and is restarted
+#    forever, so the process outlives the work (measured 29 Oct: rc=124 after a
+#    120 s timeout in both directions, with every controller already active).
+#    Waiting on the process cost the rehearsal 240 s of clock it did not spend,
+#    and made "the swap took 144 s" a statement about this script.
+# 2. Readiness is read from the spawner lines themselves -- the same line and the
+#    same stamp `timing-report.py` uses for the relaunch baseline, so the two
+#    sides of criterion 4 are measured with one instrument. A `ros2 control
+#    list_controllers` poll was tried first and is not what is kept: it adds a
+#    DDS participant every 2 s while `controller_manager` is being recreated by
+#    the model respawn. The first run with it lost torso_controller to the stall
+#    described in TIMING-swap-vs-relaunch.md -- and a later run without any
+#    polling (runs/rswap-2) lost arm_right_controller the same way, so the poll
+#    is not the cause of the stall, only one more thing inside that window.
+setsid ros2 launch tiago_pro_controller_configuration default_controllers.launch.py \
     end_effector_right:="$TO" end_effector_left:="$TO" use_sim_time:=True \
-    > "$OUT/logs/spawners.log" 2>&1
-say "spawners rc=$?"
+    > "$OUT/logs/spawners.log" 2>&1 &
+SP_PID=$!
+SPAWN_T0=$(date -u +%s.%N)
+GOT=0
+for _ in $(seq 1 240); do
+    GOT=$(grep -c "Configured and activated" "$OUT/logs/spawners.log" 2>/dev/null || true)
+    [ "${GOT:-0}" -ge "$EXPECT" ] && break
+    sleep 0.5
+done
+SPAWNERS_SECONDS=$(awk -v a="$(date -u +%s.%N)" -v b="$SPAWN_T0" 'BEGIN{printf "%.1f", a-b}')
+say "spawners: ${GOT:-0}/$EXPECT activated after ${SPAWNERS_SECONDS}s (launch still up: PID $SP_PID)"
 
 say "move_group with $TO"
 setsid ros2 launch tiago_pro_moveit_config move_group.launch.py \
@@ -178,13 +213,14 @@ cat "$OUT/after/pids.txt" | tee -a "$OUT/logs/trace.txt"
 
 # ---- stage 4: stop everything -------------------------------------------
 say "shutting down"
-for p in "$MG_PID" "$PM_PID" "$RSP_PID"; do kill -INT -"$p" 2>/dev/null; done
+for p in "$MG_PID" "$PM_PID" "$RSP_PID" "$SP_PID"; do kill -INT -"$p" 2>/dev/null; done
 kill -INT -"$LPID" 2>/dev/null
 sleep 8
 pkill -f gzserver 2>/dev/null
 
 {
     echo "before_stack_seconds=$BEFORE_SECONDS"
+    echo "spawners_ready_seconds=$SPAWNERS_SECONDS"
     echo "swap_seconds=$SWAP_SECONDS"
     echo "after_ready_seconds=$AFTER"
     echo "expected_controllers_after=$EXPECT"

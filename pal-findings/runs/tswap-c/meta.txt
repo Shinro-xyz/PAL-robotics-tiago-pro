@@ -1,0 +1,13 @@
+### swap rehearsal pal-pro-gripper -> no-end-effector tag=tswap-c domain=60
+date=2026-11-16T17:30:18Z
+image="Ubuntu 22.04.5 LTS"
+from_ee=pal-pro-gripper
+to_ee=no-end-effector
+before_stack_seconds=10
+spawners_ready_seconds=2.5
+swap_seconds=27
+after_ready_seconds=2
+expected_controllers_after=5
+plan_check_rc=0
+controllers_active_after=5
+controllers_active_before=7

@@ -1,0 +1,4 @@
+tf   PASS  base_footprint -> gripper_right_grasping_link after 0.5s
+ik   PASS  gripper_right_grasping_link at its own pose -> error_code=1 joints=37
+plan PASS  arm_right_1_joint +0.05 rad -> error_code=1 trajectory_points=233
+--- ok
