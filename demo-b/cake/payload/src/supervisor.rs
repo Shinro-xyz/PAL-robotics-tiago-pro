@@ -108,6 +108,11 @@ pub const BUILD_ID: CakeUuidV1 = CakeUuidV1 {
 /// nothing else about the value; the shape is the one
 /// `cake_runtime::create::SLOT_HANDLE_TAG` already uses.
 pub const INSTANCE_HANDLE_TAG: u64 = 0x5350;
+/// How many bits of the handle's 48-bit ordinal body are reserved for
+/// per-mapping instance numbering. The rest is the slot's own ordinal, which
+/// `cake_runtime::create::SlotHandles` mints as a small counter below its tag.
+pub const INSTANCE_ORDINAL_BITS: u32 = 16;
+
 /// The bit [`INSTANCE_HANDLE_TAG`] occupies.
 pub const INSTANCE_HANDLE_TAG_SHIFT: u32 = 48;
 
@@ -159,6 +164,21 @@ pub const DATA_DIRECTORY_RIGHTS: u32 = 0;
 /// the control still terminates on its own.
 pub const CONTROL_EXTRA_RESTARTS: u32 = 2;
 
+/// **The demo's bound, not the ABI's.** How many live instances one mapping of
+/// this module holds at once.
+///
+/// Specification 11.1 lets a descriptor declare `multi_instance`; this module
+/// declares it in `demo-b/cake/src/capsule.rs` and honours it here. Two is what
+/// a swap needs: the retiring generation and the incoming one coexist for the
+/// duration of the transaction (`cake-runtime/src/composition.rs`, the
+/// two-generation window). A fixed table and not an allocator, because a
+/// freestanding payload has none (CAKE-INST-003, [`crate::sys`]).
+pub const MAX_INSTANCES: usize = 2;
+
+/// Compile-time tie: the array constructors below are written out once per
+/// slot, so a change to [`MAX_INSTANCES`] must be accompanied by one there.
+const _: () = assert!(MAX_INSTANCES == 2);
+
 const PHASE_NONE: u32 = 0;
 const PHASE_CREATED: u32 = 1;
 const PHASE_PUBLISHED: u32 = 2;
@@ -188,7 +208,7 @@ impl<T> Shared<T> {
     /// No other reference to the contents exists for the duration.
     #[allow(clippy::mut_from_ref)]
     unsafe fn get(&self) -> &mut T {
-        &mut *self.0.get()
+        unsafe { &mut *self.0.get() }
     }
 }
 
@@ -196,168 +216,211 @@ impl<T> Shared<T> {
 /// freestanding module has no allocator, no lock and no thread-local storage of
 /// its own, so this is a fixed record of atomics.
 struct Sup {
-    table_addr: AtomicU64,
-    kernel_context: AtomicU64,
-    instance: AtomicU64,
+    table_addr: [AtomicU64; MAX_INSTANCES],
+    kernel_context: [AtomicU64; MAX_INSTANCES],
+    instance: [AtomicU64; MAX_INSTANCES],
     handles_minted: AtomicU64,
-    phase: AtomicU32,
+    phase: [AtomicU32; MAX_INSTANCES],
 
-    thread: AtomicU64,
-    thread_handle: AtomicU64,
-    register_status: AtomicI32,
-    register_answered: AtomicU32,
-    registered_ever: AtomicU32,
-    stopped: AtomicU32,
-    active_latch: AtomicU32,
-    gate_polls: AtomicU32,
-    stop_requests: AtomicU32,
+    thread: [AtomicU64; MAX_INSTANCES],
+    thread_handle: [AtomicU64; MAX_INSTANCES],
+    register_status: [AtomicI32; MAX_INSTANCES],
+    register_answered: [AtomicU32; MAX_INSTANCES],
+    registered_ever: [AtomicU32; MAX_INSTANCES],
+    stopped: [AtomicU32; MAX_INSTANCES],
+    active_latch: [AtomicU32; MAX_INSTANCES],
+    gate_polls: [AtomicU32; MAX_INSTANCES],
+    stop_requests: [AtomicU32; MAX_INSTANCES],
 
-    spawn_attempts: AtomicU32,
-    spawns: AtomicU32,
-    spawn_failures: AtomicU32,
-    restarts: AtomicU32,
-    exits: AtomicU32,
-    gave_up: AtomicU32,
-    spawns_after_give_up: AtomicU32,
-    child_pid: AtomicI32,
-    last_status_word: AtomicI32,
-    reaped: AtomicU32,
-    reaped_status: AtomicI32,
-    terminate_signals: AtomicU32,
-    kill_signals: AtomicU32,
-    children_left_running: AtomicU32,
-    safe_stop_runs: AtomicU32,
-    safe_stop_failures: AtomicU32,
-    safe_stop_deadline_kills: AtomicU32,
+    spawn_attempts: [AtomicU32; MAX_INSTANCES],
+    spawns: [AtomicU32; MAX_INSTANCES],
+    spawn_failures: [AtomicU32; MAX_INSTANCES],
+    restarts: [AtomicU32; MAX_INSTANCES],
+    exits: [AtomicU32; MAX_INSTANCES],
+    gave_up: [AtomicU32; MAX_INSTANCES],
+    spawns_after_give_up: [AtomicU32; MAX_INSTANCES],
+    child_pid: [AtomicI32; MAX_INSTANCES],
+    last_status_word: [AtomicI32; MAX_INSTANCES],
+    reaped: [AtomicU32; MAX_INSTANCES],
+    reaped_status: [AtomicI32; MAX_INSTANCES],
+    terminate_signals: [AtomicU32; MAX_INSTANCES],
+    kill_signals: [AtomicU32; MAX_INSTANCES],
+    children_left_running: [AtomicU32; MAX_INSTANCES],
+    safe_stop_runs: [AtomicU32; MAX_INSTANCES],
+    safe_stop_failures: [AtomicU32; MAX_INSTANCES],
+    safe_stop_deadline_kills: [AtomicU32; MAX_INSTANCES],
 
-    lines: AtomicU64,
-    output_bytes: AtomicU64,
-    logged_bytes: AtomicU64,
-    dropped_bytes: AtomicU64,
-    log_fd: AtomicI32,
-    log_open_failures: AtomicU32,
+    lines: [AtomicU64; MAX_INSTANCES],
+    output_bytes: [AtomicU64; MAX_INSTANCES],
+    logged_bytes: [AtomicU64; MAX_INSTANCES],
+    dropped_bytes: [AtomicU64; MAX_INSTANCES],
+    log_fd: [AtomicI32; MAX_INSTANCES],
+    log_open_failures: [AtomicU32; MAX_INSTANCES],
 
-    health: AtomicU32,
-    health_changes: AtomicU32,
-    events_emitted: AtomicU32,
-    events_dropped: AtomicU32,
+    health: [AtomicU32; MAX_INSTANCES],
+    health_changes: [AtomicU32; MAX_INSTANCES],
+    events_emitted: [AtomicU32; MAX_INSTANCES],
+    events_dropped: [AtomicU32; MAX_INSTANCES],
 }
 
-static SUP: Sup = Sup {
-    table_addr: AtomicU64::new(0),
-    kernel_context: AtomicU64::new(0),
-    instance: AtomicU64::new(0),
-    handles_minted: AtomicU64::new(0),
-    phase: AtomicU32::new(PHASE_NONE),
-    thread: AtomicU64::new(0),
-    thread_handle: AtomicU64::new(0),
-    register_status: AtomicI32::new(0),
-    register_answered: AtomicU32::new(0),
-    registered_ever: AtomicU32::new(0),
-    stopped: AtomicU32::new(0),
-    active_latch: AtomicU32::new(0),
-    gate_polls: AtomicU32::new(0),
-    stop_requests: AtomicU32::new(0),
-    spawn_attempts: AtomicU32::new(0),
-    spawns: AtomicU32::new(0),
-    spawn_failures: AtomicU32::new(0),
-    restarts: AtomicU32::new(0),
-    exits: AtomicU32::new(0),
-    gave_up: AtomicU32::new(0),
-    spawns_after_give_up: AtomicU32::new(0),
-    child_pid: AtomicI32::new(0),
-    last_status_word: AtomicI32::new(0),
-    reaped: AtomicU32::new(0),
-    reaped_status: AtomicI32::new(0),
-    terminate_signals: AtomicU32::new(0),
-    kill_signals: AtomicU32::new(0),
-    children_left_running: AtomicU32::new(0),
-    safe_stop_runs: AtomicU32::new(0),
-    safe_stop_failures: AtomicU32::new(0),
-    safe_stop_deadline_kills: AtomicU32::new(0),
-    lines: AtomicU64::new(0),
-    output_bytes: AtomicU64::new(0),
-    logged_bytes: AtomicU64::new(0),
-    dropped_bytes: AtomicU64::new(0),
-    log_fd: AtomicI32::new(-1),
-    log_open_failures: AtomicU32::new(0),
-    health: AtomicU32::new(health_state::UNKNOWN),
-    health_changes: AtomicU32::new(0),
-    events_emitted: AtomicU32::new(0),
-    events_dropped: AtomicU32::new(0),
-};
+impl Sup {
+    const fn new() -> Self {
+        Self {
+            table_addr: u64_slots(0),
+            kernel_context: u64_slots(0),
+            handles_minted: AtomicU64::new(0),
+            // One entry per live instance (see `MAX_INSTANCES`).
+            phase: u32_slots(PHASE_NONE),
+            instance: u64_slots(0),
+            thread: u64_slots(0),
+            thread_handle: u64_slots(0),
+            register_status: i32_slots(0),
+            register_answered: u32_slots(0),
+            registered_ever: u32_slots(0),
+            stopped: u32_slots(0),
+            active_latch: u32_slots(0),
+            gate_polls: u32_slots(0),
+            stop_requests: u32_slots(0),
+            spawn_attempts: u32_slots(0),
+            spawns: u32_slots(0),
+            spawn_failures: u32_slots(0),
+            restarts: u32_slots(0),
+            exits: u32_slots(0),
+            gave_up: u32_slots(0),
+            spawns_after_give_up: u32_slots(0),
+            child_pid: i32_slots(0),
+            last_status_word: i32_slots(0),
+            reaped: u32_slots(0),
+            reaped_status: i32_slots(0),
+            terminate_signals: u32_slots(0),
+            kill_signals: u32_slots(0),
+            children_left_running: u32_slots(0),
+            safe_stop_runs: u32_slots(0),
+            safe_stop_failures: u32_slots(0),
+            safe_stop_deadline_kills: u32_slots(0),
+            lines: u64_slots(0),
+            output_bytes: u64_slots(0),
+            logged_bytes: u64_slots(0),
+            dropped_bytes: u64_slots(0),
+            log_fd: i32_slots(-1),
+            log_open_failures: u32_slots(0),
+            health: u32_slots(health_state::UNKNOWN),
+            health_changes: u32_slots(0),
+            events_emitted: u32_slots(0),
+            events_dropped: u32_slots(0),
+        }
+    }
 
+    /// The index of the instance holding `handle`, if this mapping holds it.
+    fn index_of(&self, handle: cake_instance_t) -> Option<usize> {
+        let mut i = 0;
+        while i < MAX_INSTANCES {
+            if handle != 0 && self.instance[i].load(Ordering::Acquire) == handle {
+                return Some(i);
+            }
+            i += 1;
+        }
+        None
+    }
+
+    /// The first free slot, for `create` to take.
+    fn free_index(&self) -> Option<usize> {
+        let mut i = 0;
+        while i < MAX_INSTANCES {
+            if self.instance[i].load(Ordering::Acquire) == 0 {
+                return Some(i);
+            }
+            i += 1;
+        }
+        None
+    }
+}
+
+/// One atomic per instance slot, written out because a `[T; N]` repeat needs
+/// `T: Copy` and an atomic is not.
+const fn u32_slots(v: u32) -> [AtomicU32; MAX_INSTANCES] {
+    [AtomicU32::new(v), AtomicU32::new(v)]
+}
+const fn i32_slots(v: i32) -> [AtomicI32; MAX_INSTANCES] {
+    [AtomicI32::new(v), AtomicI32::new(v)]
+}
+const fn u64_slots(v: u64) -> [AtomicU64; MAX_INSTANCES] {
+    [AtomicU64::new(v), AtomicU64::new(v)]
+}
+
+static SUP: Sup = Sup::new();
 /// The instance's own copy of its immutable configuration bytes. CAKE-INST-003
 /// forbids retaining Cake's `config_bytes` past `create`, and every string this
 /// module later hands `execve(2)` must stay valid for the thread's lifetime, so
 /// `create` copies the blob here once and everything points into this copy.
-static CONFIG_BYTES: Shared<[u8; wire::CONFIG_COPY_CAPACITY]> =
-    Shared::new([0u8; wire::CONFIG_COPY_CAPACITY]);
-static CONFIG: Shared<Option<Config>> = Shared::new(None);
-static ARGV: Shared<[*const u8; wire::MAX_ARGV + 1]> =
-    Shared::new([core::ptr::null(); wire::MAX_ARGV + 1]);
-static ENVP: Shared<[*const u8; wire::MAX_ENV + 1]> =
-    Shared::new([core::ptr::null(); wire::MAX_ENV + 1]);
+static CONFIG_BYTES: Shared<[[u8; wire::CONFIG_COPY_CAPACITY]; MAX_INSTANCES]> =
+    Shared::new([[0u8; wire::CONFIG_COPY_CAPACITY]; MAX_INSTANCES]);
+static CONFIG: Shared<[Option<Config>; MAX_INSTANCES]> = Shared::new([None; MAX_INSTANCES]);
+static ARGV: Shared<[[*const u8; wire::MAX_ARGV + 1]; MAX_INSTANCES]> =
+    Shared::new([[core::ptr::null(); wire::MAX_ARGV + 1]; MAX_INSTANCES]);
+static ENVP: Shared<[[*const u8; wire::MAX_ENV + 1]; MAX_INSTANCES]> =
+    Shared::new([[core::ptr::null(); wire::MAX_ENV + 1]; MAX_INSTANCES]);
 /// The safe-stop command's argument vector, built in `create` out of the same
 /// configuration copy. Null in its first slot when the configuration carries no
 /// safe-stop command, which is what `has_safe_stop` reports.
-static SAFE_ARGV: Shared<[*const u8; wire::MAX_SAFE_STOP_ARGV + 1]> =
-    Shared::new([core::ptr::null(); wire::MAX_SAFE_STOP_ARGV + 1]);
-static LOG_PATH: Shared<[u8; PATH_CAPACITY]> = Shared::new([0u8; PATH_CAPACITY]);
+static SAFE_ARGV: Shared<[[*const u8; wire::MAX_SAFE_STOP_ARGV + 1]; MAX_INSTANCES]> =
+    Shared::new([[core::ptr::null(); wire::MAX_SAFE_STOP_ARGV + 1]; MAX_INSTANCES]);
+static LOG_PATH: Shared<[[u8; PATH_CAPACITY]; MAX_INSTANCES]> =
+    Shared::new([[0u8; PATH_CAPACITY]; MAX_INSTANCES]);
 /// The resident's own process id, read once on the lifecycle thread and
 /// compared by the forked child before it execs. It closes the window in which
 /// the resident dies between the fork and the `prctl` call.
 static RESIDENT_PID: AtomicI32 = AtomicI32::new(0);
 
 impl Sup {
-    fn reset(&self) {
-        self.table_addr.store(0, Ordering::Relaxed);
-        self.kernel_context.store(0, Ordering::Relaxed);
-        self.phase.store(PHASE_NONE, Ordering::Relaxed);
-        self.thread.store(0, Ordering::Relaxed);
-        self.thread_handle.store(0, Ordering::Relaxed);
-        self.register_status.store(0, Ordering::Relaxed);
-        self.register_answered.store(0, Ordering::Relaxed);
-        self.registered_ever.store(0, Ordering::Relaxed);
-        self.stopped.store(0, Ordering::Relaxed);
-        self.active_latch.store(0, Ordering::Relaxed);
-        self.gate_polls.store(0, Ordering::Relaxed);
-        self.stop_requests.store(0, Ordering::Relaxed);
-        self.spawn_attempts.store(0, Ordering::Relaxed);
-        self.spawns.store(0, Ordering::Relaxed);
-        self.spawn_failures.store(0, Ordering::Relaxed);
-        self.restarts.store(0, Ordering::Relaxed);
-        self.exits.store(0, Ordering::Relaxed);
-        self.gave_up.store(0, Ordering::Relaxed);
-        self.spawns_after_give_up.store(0, Ordering::Relaxed);
-        self.child_pid.store(0, Ordering::Relaxed);
-        self.last_status_word.store(0, Ordering::Relaxed);
-        self.reaped.store(0, Ordering::Relaxed);
-        self.reaped_status.store(0, Ordering::Relaxed);
-        self.terminate_signals.store(0, Ordering::Relaxed);
-        self.kill_signals.store(0, Ordering::Relaxed);
-        self.children_left_running.store(0, Ordering::Relaxed);
-        self.lines.store(0, Ordering::Relaxed);
-        self.output_bytes.store(0, Ordering::Relaxed);
-        self.logged_bytes.store(0, Ordering::Relaxed);
-        self.dropped_bytes.store(0, Ordering::Relaxed);
-        self.log_fd.store(-1, Ordering::Relaxed);
-        self.log_open_failures.store(0, Ordering::Relaxed);
-        self.health.store(health_state::UNKNOWN, Ordering::Relaxed);
-        self.health_changes.store(0, Ordering::Relaxed);
-        self.events_emitted.store(0, Ordering::Relaxed);
-        self.events_dropped.store(0, Ordering::Relaxed);
+    fn reset(&self, i: usize) {
+        self.table_addr[i].store(0, Ordering::Relaxed);
+        self.kernel_context[i].store(0, Ordering::Relaxed);
+        self.phase[i].store(PHASE_NONE, Ordering::Relaxed);
+        self.thread[i].store(0, Ordering::Relaxed);
+        self.thread_handle[i].store(0, Ordering::Relaxed);
+        self.register_status[i].store(0, Ordering::Relaxed);
+        self.register_answered[i].store(0, Ordering::Relaxed);
+        self.registered_ever[i].store(0, Ordering::Relaxed);
+        self.stopped[i].store(0, Ordering::Relaxed);
+        self.active_latch[i].store(0, Ordering::Relaxed);
+        self.gate_polls[i].store(0, Ordering::Relaxed);
+        self.stop_requests[i].store(0, Ordering::Relaxed);
+        self.spawn_attempts[i].store(0, Ordering::Relaxed);
+        self.spawns[i].store(0, Ordering::Relaxed);
+        self.spawn_failures[i].store(0, Ordering::Relaxed);
+        self.restarts[i].store(0, Ordering::Relaxed);
+        self.exits[i].store(0, Ordering::Relaxed);
+        self.gave_up[i].store(0, Ordering::Relaxed);
+        self.spawns_after_give_up[i].store(0, Ordering::Relaxed);
+        self.child_pid[i].store(0, Ordering::Relaxed);
+        self.last_status_word[i].store(0, Ordering::Relaxed);
+        self.reaped[i].store(0, Ordering::Relaxed);
+        self.reaped_status[i].store(0, Ordering::Relaxed);
+        self.terminate_signals[i].store(0, Ordering::Relaxed);
+        self.kill_signals[i].store(0, Ordering::Relaxed);
+        self.children_left_running[i].store(0, Ordering::Relaxed);
+        self.lines[i].store(0, Ordering::Relaxed);
+        self.output_bytes[i].store(0, Ordering::Relaxed);
+        self.logged_bytes[i].store(0, Ordering::Relaxed);
+        self.dropped_bytes[i].store(0, Ordering::Relaxed);
+        self.log_fd[i].store(-1, Ordering::Relaxed);
+        self.log_open_failures[i].store(0, Ordering::Relaxed);
+        self.health[i].store(health_state::UNKNOWN, Ordering::Relaxed);
+        self.health_changes[i].store(0, Ordering::Relaxed);
+        self.events_emitted[i].store(0, Ordering::Relaxed);
+        self.events_dropped[i].store(0, Ordering::Relaxed);
     }
 
     /// The configuration this instance was created with.
-    fn config(&self) -> Option<Config> {
+    fn config(&self, i: usize) -> Option<Config> {
         // SAFETY: written once in `create` before any thread of this module
         // exists, and only read afterwards.
-        unsafe { *CONFIG.get() }
+        unsafe { CONFIG.get()[i] }
     }
 
-    fn table(&self) -> Option<&'static CakeImportsV1> {
-        let addr = self.table_addr.load(Ordering::Acquire);
+    fn table(&self, i: usize) -> Option<&'static CakeImportsV1> {
+        let addr = self.table_addr[i].load(Ordering::Acquire);
         if addr == 0 {
             return None;
         }
@@ -366,8 +429,8 @@ impl Sup {
         Some(unsafe { &*(addr as *const CakeImportsV1) })
     }
 
-    fn stop_requested(&self) -> bool {
-        self.stop_requests.load(Ordering::Acquire) > 0
+    fn stop_requested(&self, i: usize) -> bool {
+        self.stop_requests[i].load(Ordering::Acquire) > 0
     }
 
     /// **Gate 1 decision (T050): the health-state precedence.**
@@ -383,12 +446,12 @@ impl Sup {
     /// Reported through the `health` export only. `report_health` is
     /// NOT_SUPPORTED in the resident's import table and this module never calls
     /// it (Specification 17.1 is a pull, not a push).
-    fn recompute_health(&self) -> u32 {
-        if self.spawn_failures.load(Ordering::Acquire) > 0 {
+    fn recompute_health(&self, i: usize) -> u32 {
+        if self.spawn_failures[i].load(Ordering::Acquire) > 0 {
             health_state::FAULTED
-        } else if self.gave_up.load(Ordering::Acquire) > 0 {
+        } else if self.gave_up[i].load(Ordering::Acquire) > 0 {
             health_state::DEGRADED
-        } else if self.spawns.load(Ordering::Acquire) > 0 {
+        } else if self.spawns[i].load(Ordering::Acquire) > 0 {
             health_state::HEALTHY
         } else {
             health_state::UNKNOWN
@@ -432,11 +495,13 @@ fn emit(
     arg0: u64,
     arg1: u64,
     exempt: bool,
+    i: usize,
 ) {
     if !exempt
-        && SUP.events_emitted.load(Ordering::Acquire) >= events::MODULE_EVENT_BUDGET_PER_ACTIVATION
+        && SUP.events_emitted[i].load(Ordering::Acquire)
+            >= events::MODULE_EVENT_BUDGET_PER_ACTIVATION
     {
-        SUP.events_dropped.fetch_add(1, Ordering::AcqRel);
+        SUP.events_dropped[i].fetch_add(1, Ordering::AcqRel);
         return;
     }
     let Some(emit_event) = table.emit_event else {
@@ -446,7 +511,7 @@ fn emit(
         event_code: code,
         severity: 0,
         flags: 0,
-        sequence: u64::from(SUP.spawns.load(Ordering::Relaxed)),
+        sequence: u64::from(SUP.spawns[i].load(Ordering::Relaxed)),
         // CAKE-ABI-013: Cake owns monotonic time, the module never invents it.
         monotonic_ns: now_ns(table),
         subject_handle: instance,
@@ -464,16 +529,16 @@ fn emit(
         );
     }
     if !exempt {
-        SUP.events_emitted.fetch_add(1, Ordering::AcqRel);
+        SUP.events_emitted[i].fetch_add(1, Ordering::AcqRel);
     }
 }
 
 /// Recompute the health state; when it moved, record the change and say so.
-fn note_health(table: &CakeImportsV1, instance: cake_instance_t, exempt: bool) {
-    let next = SUP.recompute_health();
-    let previous = SUP.health.swap(next, Ordering::AcqRel);
+fn note_health(table: &CakeImportsV1, instance: cake_instance_t, exempt: bool, i: usize) {
+    let next = SUP.recompute_health(i);
+    let previous = SUP.health[i].swap(next, Ordering::AcqRel);
     if previous != next {
-        SUP.health_changes.fetch_add(1, Ordering::AcqRel);
+        SUP.health_changes[i].fetch_add(1, Ordering::AcqRel);
         emit(
             table,
             instance,
@@ -481,6 +546,7 @@ fn note_health(table: &CakeImportsV1, instance: cake_instance_t, exempt: bool) {
             u64::from(next),
             u64::from(previous),
             exempt,
+            i,
         );
     }
 }
@@ -489,13 +555,13 @@ fn note_health(table: &CakeImportsV1, instance: cake_instance_t, exempt: bool) {
 
 /// Copy `span` out of the configuration copy into `out` at `at`, returning the
 /// next free offset, or `None` when it does not fit.
-fn append_span(out: &mut [u8; PATH_CAPACITY], at: usize, span: Span) -> Option<usize> {
+fn append_span(out: &mut [u8; PATH_CAPACITY], at: usize, span: Span, i: usize) -> Option<usize> {
     if at + span.len() >= PATH_CAPACITY {
         return None;
     }
     // SAFETY: the configuration copy is written once in `create` and read only
     // afterwards; `span` was produced by decoding those very bytes.
-    let bytes = unsafe { &CONFIG_BYTES.get()[span.start..span.end] };
+    let bytes = unsafe { &CONFIG_BYTES.get()[i][span.start..span.end] };
     out[at..at + bytes.len()].copy_from_slice(bytes);
     Some(at + bytes.len())
 }
@@ -514,10 +580,10 @@ fn append_span(out: &mut [u8; PATH_CAPACITY], at: usize, span: Span) -> Option<u
 ///
 /// Every failure leaves the log unopened and is counted; the module never
 /// writes anywhere else because it could not open the place it was given.
-fn open_log(table: &CakeImportsV1, cfg: &Config) -> bool {
+fn open_log(table: &CakeImportsV1, cfg: &Config, i: usize) -> bool {
     // SAFETY: the path buffer is this thread's alone from here until the log is
     // opened, and the log is opened once per activation.
-    let path = unsafe { LOG_PATH.get() };
+    let path = unsafe { &mut LOG_PATH.get()[i] };
     *path = [0u8; PATH_CAPACITY];
     let mut at = 0usize;
 
@@ -525,14 +591,14 @@ fn open_log(table: &CakeImportsV1, cfg: &Config) -> bool {
         // The control: the log is placed beside the child's working directory
         // instead of inside the granted data directory, so that the scan for
         // "log writes outside the declared data directory" can find one.
-        let Some(next) = append_span(path, at, cfg.working_directory) else {
-            SUP.log_open_failures.fetch_add(1, Ordering::AcqRel);
+        let Some(next) = append_span(path, at, cfg.working_directory, i) else {
+            SUP.log_open_failures[i].fetch_add(1, Ordering::AcqRel);
             return false;
         };
         at = next;
     } else {
         let Some(map) = table.resource_map else {
-            SUP.log_open_failures.fetch_add(1, Ordering::AcqRel);
+            SUP.log_open_failures[i].fetch_add(1, Ordering::AcqRel);
             return false;
         };
         let mut view = CakeRegionViewV1 {
@@ -555,16 +621,16 @@ fn open_log(table: &CakeImportsV1, cfg: &Config) -> bool {
             )
         };
         if rc != status::OK || view.base_addr == 0 {
-            SUP.log_open_failures.fetch_add(1, Ordering::AcqRel);
+            SUP.log_open_failures[i].fetch_add(1, Ordering::AcqRel);
             return false;
         }
         if view.byte_size == 0 || view.byte_size >= PATH_CAPACITY as u64 {
-            SUP.log_open_failures.fetch_add(1, Ordering::AcqRel);
+            SUP.log_open_failures[i].fetch_add(1, Ordering::AcqRel);
             return false;
         }
         at = view.byte_size as usize;
         if path[at] != 0 {
-            SUP.log_open_failures.fetch_add(1, Ordering::AcqRel);
+            SUP.log_open_failures[i].fetch_add(1, Ordering::AcqRel);
             return false;
         }
         if let Some(unmap) = table.resource_unmap {
@@ -575,13 +641,13 @@ fn open_log(table: &CakeImportsV1, cfg: &Config) -> bool {
     }
 
     if at + 1 >= PATH_CAPACITY {
-        SUP.log_open_failures.fetch_add(1, Ordering::AcqRel);
+        SUP.log_open_failures[i].fetch_add(1, Ordering::AcqRel);
         return false;
     }
     path[at] = b'/';
     at += 1;
-    let Some(next) = append_span(path, at, cfg.log_name) else {
-        SUP.log_open_failures.fetch_add(1, Ordering::AcqRel);
+    let Some(next) = append_span(path, at, cfg.log_name, i) else {
+        SUP.log_open_failures[i].fetch_add(1, Ordering::AcqRel);
         return false;
     };
     at = next;
@@ -596,10 +662,10 @@ fn open_log(table: &CakeImportsV1, cfg: &Config) -> bool {
         )
     };
     if fd < 0 {
-        SUP.log_open_failures.fetch_add(1, Ordering::AcqRel);
+        SUP.log_open_failures[i].fetch_add(1, Ordering::AcqRel);
         return false;
     }
-    SUP.log_fd.store(fd, Ordering::Release);
+    SUP.log_fd[i].store(fd, Ordering::Release);
     true
 }
 
@@ -607,28 +673,25 @@ fn open_log(table: &CakeImportsV1, cfg: &Config) -> bool {
 /// always, and write it to the log only while the log is under its configured
 /// byte bound. Output past the bound is counted as dropped and the file never
 /// grows past the bound (FR-001, the failure envelope).
-fn account(chunk: &[u8], cfg: &Config) {
+fn account(chunk: &[u8], cfg: &Config, i: usize) {
     let mut lines = 0u64;
     for byte in chunk {
         if *byte == b'\n' {
             lines += 1;
         }
     }
-    SUP.lines.fetch_add(lines, Ordering::AcqRel);
-    SUP.output_bytes
-        .fetch_add(chunk.len() as u64, Ordering::AcqRel);
+    SUP.lines[i].fetch_add(lines, Ordering::AcqRel);
+    SUP.output_bytes[i].fetch_add(chunk.len() as u64, Ordering::AcqRel);
 
-    let fd = SUP.log_fd.load(Ordering::Acquire);
+    let fd = SUP.log_fd[i].load(Ordering::Acquire);
     if fd < 0 {
-        SUP.dropped_bytes
-            .fetch_add(chunk.len() as u64, Ordering::AcqRel);
+        SUP.dropped_bytes[i].fetch_add(chunk.len() as u64, Ordering::AcqRel);
         return;
     }
-    let logged = SUP.logged_bytes.load(Ordering::Acquire);
+    let logged = SUP.logged_bytes[i].load(Ordering::Acquire);
     let room = cfg.log_byte_bound.saturating_sub(logged);
     if room == 0 {
-        SUP.dropped_bytes
-            .fetch_add(chunk.len() as u64, Ordering::AcqRel);
+        SUP.dropped_bytes[i].fetch_add(chunk.len() as u64, Ordering::AcqRel);
         return;
     }
     let take = if (chunk.len() as u64) <= room {
@@ -639,11 +702,10 @@ fn account(chunk: &[u8], cfg: &Config) {
     // SAFETY: `take` bytes of a slice this frame owns.
     let written = unsafe { sys::write(fd, chunk.as_ptr(), take) };
     if written > 0 {
-        SUP.logged_bytes.fetch_add(written as u64, Ordering::AcqRel);
+        SUP.logged_bytes[i].fetch_add(written as u64, Ordering::AcqRel);
     }
     if take < chunk.len() {
-        SUP.dropped_bytes
-            .fetch_add((chunk.len() - take) as u64, Ordering::AcqRel);
+        SUP.dropped_bytes[i].fetch_add((chunk.len() - take) as u64, Ordering::AcqRel);
     }
 }
 
@@ -664,18 +726,18 @@ enum Spawned {
 ///
 /// See [`crate::sys`] for why this is `fork` and `execve` rather than
 /// `posix_spawn`, and for the list of what the child calls between them.
-fn spawn_child(cfg: &Config) -> Spawned {
+fn spawn_child(cfg: &Config, i: usize) -> Spawned {
     // SAFETY: built in `create` out of the module's own configuration copy and
     // NUL terminated.
-    let argv = unsafe { ARGV.get() };
-    spawn_with(cfg, argv.as_ptr())
+    let argv = unsafe { &ARGV.get()[i] };
+    spawn_with(cfg, argv.as_ptr(), i)
 }
 
 /// Fork one child running `argv`, under exactly the policy [`spawn_child`]
 /// documents. The supervised child and the post-exit safe-stop command share
 /// this one body so that the death signal, the working directory, the
 /// environment and the output pipe are the same facts for both.
-fn spawn_with(cfg: &Config, argv: *const *const u8) -> Spawned {
+fn spawn_with(cfg: &Config, argv: *const *const u8, i: usize) -> Spawned {
     let mut out_fds = [-1 as sys::c_int; 2];
     // SAFETY: a two element array this frame owns.
     if unsafe { sys::pipe(out_fds.as_mut_ptr()) } != 0 {
@@ -698,9 +760,9 @@ fn spawn_with(cfg: &Config, argv: *const *const u8) -> Spawned {
     // SAFETY: the environment array was built in `create` out of the module's
     // own copy of its immutable configuration and is NUL terminated; `argv` is
     // one of the two arrays built there, chosen by the caller.
-    let envp = unsafe { ENVP.get() };
+    let envp = unsafe { &ENVP.get()[i] };
     // SAFETY: the configuration copy outlives every child.
-    let bytes = unsafe { CONFIG_BYTES.get() };
+    let bytes = unsafe { &CONFIG_BYTES.get()[i] };
     let cwd = bytes[cfg.working_directory.start..].as_ptr();
     let install_death_signal = !cfg.has(wire::FLAG_NO_DEATH_SIGNAL);
     let resident = RESIDENT_PID.load(Ordering::Acquire);
@@ -813,11 +875,11 @@ fn spawn_with(cfg: &Config, argv: *const *const u8) -> Spawned {
 /// delivered: the signal a child died of is carried in the `waitpid(2)` status
 /// word this module already publishes in its exit event, and the signal a child
 /// survived is carried by the cleanup marker that child writes.
-fn terminate_child(table: &CakeImportsV1, cfg: &Config, pid: sys::pid_t) {
+fn terminate_child(table: &CakeImportsV1, cfg: &Config, pid: sys::pid_t, i: usize) {
     let signal = cfg.stop_signal_or_default() as sys::c_int;
     // SAFETY: the child this activation forked.
     unsafe { sys::kill(pid, signal) };
-    SUP.terminate_signals.fetch_add(1, Ordering::AcqRel);
+    SUP.terminate_signals[i].fetch_add(1, Ordering::AcqRel);
 
     let started = now_ns(table);
     let deadline = started.saturating_add(cfg.terminate_deadline_ns);
@@ -827,8 +889,8 @@ fn terminate_child(table: &CakeImportsV1, cfg: &Config, pid: sys::pid_t) {
         // SAFETY: the child this activation forked.
         let seen = unsafe { sys::waitpid(pid, core::ptr::from_mut(&mut status), sys::WNOHANG) };
         if seen == pid {
-            SUP.reaped_status.store(status, Ordering::Relaxed);
-            SUP.reaped.store(1, Ordering::Release);
+            SUP.reaped_status[i].store(status, Ordering::Relaxed);
+            SUP.reaped[i].store(1, Ordering::Release);
             return;
         }
         if seen < 0 {
@@ -844,12 +906,12 @@ fn terminate_child(table: &CakeImportsV1, cfg: &Config, pid: sys::pid_t) {
     }
     // SAFETY: the child this activation forked.
     unsafe { sys::kill(pid, sys::SIGKILL) };
-    SUP.kill_signals.fetch_add(1, Ordering::AcqRel);
+    SUP.kill_signals[i].fetch_add(1, Ordering::AcqRel);
     let mut status: sys::c_int = 0;
     // SAFETY: as above; SIGKILL cannot be caught, so this returns.
     unsafe { sys::waitpid(pid, core::ptr::from_mut(&mut status), 0) };
-    SUP.reaped_status.store(status, Ordering::Relaxed);
-    SUP.reaped.store(1, Ordering::Release);
+    SUP.reaped_status[i].store(status, Ordering::Relaxed);
+    SUP.reaped[i].store(1, Ordering::Release);
 }
 
 /// What ended one child's output pump.
@@ -863,19 +925,25 @@ enum Pumped {
 
 /// Read the child's output until end of file, accounting for every byte, and
 /// answer a stop request while doing it.
-fn pump_output(table: &CakeImportsV1, cfg: &Config, pid: sys::pid_t, out: sys::c_int) -> Pumped {
+fn pump_output(
+    table: &CakeImportsV1,
+    cfg: &Config,
+    pid: sys::pid_t,
+    out: sys::c_int,
+    i: usize,
+) -> Pumped {
     let mut buf = [0u8; READ_CHUNK];
     let mut terminating = false;
     let mut left = WAIT_BUDGET;
     loop {
-        if SUP.stop_requested() && !terminating {
+        if SUP.stop_requested(i) && !terminating {
             if cfg.has(wire::FLAG_THREAD_STOP_WITHOUT_KILL) {
                 // SAFETY: a descriptor this activation opened.
                 unsafe { sys::close(out) };
-                SUP.children_left_running.fetch_add(1, Ordering::AcqRel);
+                SUP.children_left_running[i].fetch_add(1, Ordering::AcqRel);
                 return Pumped::LeftRunning;
             }
-            terminate_child(table, cfg, pid);
+            terminate_child(table, cfg, pid, i);
             terminating = true;
         }
         let mut fds = [sys::PollFd {
@@ -896,7 +964,7 @@ fn pump_output(table: &CakeImportsV1, cfg: &Config, pid: sys::pid_t, out: sys::c
             // SAFETY: a read into this frame's own buffer.
             let n = unsafe { sys::read(out, buf.as_mut_ptr(), READ_CHUNK) };
             if n > 0 {
-                account(&buf[..n as usize], cfg);
+                account(&buf[..n as usize], cfg, i);
                 continue;
             }
             if n == 0 {
@@ -921,9 +989,9 @@ fn pump_output(table: &CakeImportsV1, cfg: &Config, pid: sys::pid_t, out: sys::c
 
 /// Reap the child, using the status [`terminate_child`] already collected when
 /// it collected one.
-fn reap_child(pid: sys::pid_t) -> sys::c_int {
-    if SUP.reaped.swap(0, Ordering::AcqRel) == 1 {
-        return SUP.reaped_status.load(Ordering::Acquire);
+fn reap_child(pid: sys::pid_t, i: usize) -> sys::c_int {
+    if SUP.reaped[i].swap(0, Ordering::AcqRel) == 1 {
+        return SUP.reaped_status[i].load(Ordering::Acquire);
     }
     let mut status: sys::c_int = 0;
     // SAFETY: the child this activation forked, not yet reaped.
@@ -951,16 +1019,16 @@ fn reap_child(pid: sys::pid_t) -> sys::c_int {
 /// supervised child's log file and the same configured log byte bound. A spawn
 /// failure is a typed counted event and a FAULTED health state, never a crash
 /// of the resident.
-fn run_safe_stop(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config) {
+fn run_safe_stop(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config, i: usize) {
     if !cfg.has_safe_stop() {
         return;
     }
     // SAFETY: built in `create` out of the module's own configuration copy and
     // NUL terminated.
-    let safe_argv = unsafe { SAFE_ARGV.get() };
-    match spawn_with(cfg, safe_argv.as_ptr()) {
+    let safe_argv = unsafe { SAFE_ARGV.get()[i] };
+    match spawn_with(cfg, safe_argv.as_ptr(), i) {
         Spawned::Failed(errno) => {
-            let failures = SUP.safe_stop_failures.fetch_add(1, Ordering::AcqRel) + 1;
+            let failures = SUP.safe_stop_failures[i].fetch_add(1, Ordering::AcqRel) + 1;
             emit(
                 table,
                 instance,
@@ -968,23 +1036,24 @@ fn run_safe_stop(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config)
                 errno as u64,
                 u64::from(failures),
                 false,
+                i,
             );
-            note_health(table, instance, false);
+            note_health(table, instance, false, i);
         }
         Spawned::Child { pid, out } => {
             let deadline = now_ns(table).saturating_add(cfg.terminate_deadline_ns);
-            let ended = pump_until(table, cfg, out, deadline);
+            let ended = pump_until(table, cfg, out, deadline, i);
             let mut status: sys::c_int = 0;
             if !ended {
                 // The safe-stop is bounded by the same authored deadline the
                 // supervised child is, and by nothing else.
                 // SAFETY: the safe-stop child this frame forked.
                 unsafe { sys::kill(pid, sys::SIGKILL) };
-                SUP.safe_stop_deadline_kills.fetch_add(1, Ordering::AcqRel);
+                SUP.safe_stop_deadline_kills[i].fetch_add(1, Ordering::AcqRel);
             }
             // SAFETY: the safe-stop child this frame forked, not yet reaped.
             unsafe { sys::waitpid(pid, core::ptr::from_mut(&mut status), 0) };
-            let runs = SUP.safe_stop_runs.fetch_add(1, Ordering::AcqRel) + 1;
+            let runs = SUP.safe_stop_runs[i].fetch_add(1, Ordering::AcqRel) + 1;
             emit(
                 table,
                 instance,
@@ -992,6 +1061,7 @@ fn run_safe_stop(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config)
                 status as u32 as u64,
                 u64::from(runs),
                 false,
+                i,
             );
         }
     }
@@ -1003,7 +1073,13 @@ fn run_safe_stop(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config)
 ///
 /// The deadline is a comparison of two readings of Cake's own monotonic import
 /// and of nothing else.
-fn pump_until(table: &CakeImportsV1, cfg: &Config, out: sys::c_int, deadline: u64) -> bool {
+fn pump_until(
+    table: &CakeImportsV1,
+    cfg: &Config,
+    out: sys::c_int,
+    deadline: u64,
+    i: usize,
+) -> bool {
     let mut buf = [0u8; READ_CHUNK];
     let mut left = WAIT_BUDGET;
     let mut ended = false;
@@ -1019,7 +1095,7 @@ fn pump_until(table: &CakeImportsV1, cfg: &Config, out: sys::c_int, deadline: u6
             // SAFETY: a read into this frame's own buffer.
             let n = unsafe { sys::read(out, buf.as_mut_ptr(), READ_CHUNK) };
             if n > 0 {
-                account(&buf[..n as usize], cfg);
+                account(&buf[..n as usize], cfg, i);
                 continue;
             }
             if n == 0 {
@@ -1052,10 +1128,10 @@ fn pump_until(table: &CakeImportsV1, cfg: &Config, out: sys::c_int, deadline: u6
 
 /// Wait until Cake's monotonic clock reaches `deadline`, or a stop request
 /// arrives. False means a stop request arrived.
-fn backoff_until(table: &CakeImportsV1, deadline: u64) -> bool {
+fn backoff_until(table: &CakeImportsV1, deadline: u64, i: usize) -> bool {
     let mut left = WAIT_BUDGET;
     while left > 0 {
-        if SUP.stop_requested() {
+        if SUP.stop_requested(i) {
             return false;
         }
         if now_ns(table) >= deadline {
@@ -1075,23 +1151,26 @@ fn backoff_until(table: &CakeImportsV1, deadline: u64) -> bool {
 /// then the bounded supervision loop, then the terminal state, then it gives
 /// the thread handle back and returns. It never allocates and never unwinds:
 /// the payload links no unwinder at all.
-extern "C" fn thread_main(_arg: *mut c_void) -> *mut c_void {
+extern "C" fn thread_main(arg: *mut c_void) -> *mut c_void {
+    // The index this thread serves: `create` takes a free slot and `activate`
+    // hands the thread `slot + 1`, so the null argument keeps its old meaning
+    // (no slot) rather than becoming slot 0.
+    let i = arg as usize - 1;
     let null = core::ptr::null_mut();
-    let Some(table) = SUP.table() else {
-        SUP.register_status.store(status::ERROR, Ordering::Relaxed);
-        SUP.register_answered.store(1, Ordering::Release);
-        SUP.stopped.store(1, Ordering::Release);
+    let Some(table) = SUP.table(i) else {
+        SUP.register_status[i].store(status::ERROR, Ordering::Relaxed);
+        SUP.register_answered[i].store(1, Ordering::Release);
+        SUP.stopped[i].store(1, Ordering::Release);
         return null;
     };
-    let instance = SUP.instance.load(Ordering::Acquire);
+    let instance = SUP.instance[i].load(Ordering::Acquire);
 
     // 1. Declare the thread before it can hold a Cake resource or spawn
     //    anything (CAKE-ABI-014).
     let Some(register) = table.owned_thread_register else {
-        SUP.register_status
-            .store(status::NOT_SUPPORTED, Ordering::Relaxed);
-        SUP.register_answered.store(1, Ordering::Release);
-        SUP.stopped.store(1, Ordering::Release);
+        SUP.register_status[i].store(status::NOT_SUPPORTED, Ordering::Relaxed);
+        SUP.register_answered[i].store(1, Ordering::Release);
+        SUP.stopped[i].store(1, Ordering::Release);
         return null;
     };
     let mut handle: u64 = 0;
@@ -1105,21 +1184,21 @@ extern "C" fn thread_main(_arg: *mut c_void) -> *mut c_void {
         )
     };
     if rc != status::OK || handle == 0 {
-        SUP.register_status.store(
+        SUP.register_status[i].store(
             if rc == status::OK { status::ERROR } else { rc },
             Ordering::Relaxed,
         );
-        SUP.register_answered.store(1, Ordering::Release);
-        SUP.stopped.store(1, Ordering::Release);
+        SUP.register_answered[i].store(1, Ordering::Release);
+        SUP.stopped[i].store(1, Ordering::Release);
         return null;
     }
-    SUP.thread_handle.store(handle, Ordering::Release);
-    SUP.registered_ever.store(1, Ordering::Release);
-    SUP.register_status.store(status::OK, Ordering::Relaxed);
-    SUP.register_answered.store(1, Ordering::Release);
+    SUP.thread_handle[i].store(handle, Ordering::Release);
+    SUP.registered_ever[i].store(1, Ordering::Release);
+    SUP.register_status[i].store(status::OK, Ordering::Relaxed);
+    SUP.register_answered[i].store(1, Ordering::Release);
 
-    let Some(cfg) = SUP.config() else {
-        finish(table, instance);
+    let Some(cfg) = SUP.config(i) else {
+        finish(table, instance, i);
         return null;
     };
 
@@ -1131,25 +1210,25 @@ extern "C" fn thread_main(_arg: *mut c_void) -> *mut c_void {
     //    of threads created before activation a measurement.
     if !cfg.has(wire::FLAG_EARLY_THREAD)
         && !wait_bounded(|| {
-            SUP.gate_polls.fetch_add(1, Ordering::AcqRel);
-            SUP.active_latch.load(Ordering::Acquire) == 1 || SUP.stop_requested()
+            SUP.gate_polls[i].fetch_add(1, Ordering::AcqRel);
+            SUP.active_latch[i].load(Ordering::Acquire) == 1 || SUP.stop_requested(i)
         })
     {
-        finish(table, instance);
+        finish(table, instance, i);
         return null;
     }
 
-    open_log(table, &cfg);
-    supervise(table, instance, &cfg);
-    finish(table, instance);
+    open_log(table, &cfg, i);
+    supervise(table, instance, &cfg, i);
+    finish(table, instance, i);
     null
 }
 
 /// The bounded restart policy, and the terminal give-up state it ends in.
-fn supervise(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config) {
+fn supervise(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config, i: usize) {
     let mut ordinal: u32 = 0;
     loop {
-        if SUP.stop_requested() {
+        if SUP.stop_requested(i) {
             return;
         }
         if ordinal > 0 {
@@ -1157,17 +1236,17 @@ fn supervise(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config) {
             // of two of Cake's own monotonic readings and of nothing else.
             let step = cfg.restart_backoff_ns.saturating_mul(u64::from(ordinal));
             let deadline = now_ns(table).saturating_add(step);
-            if !backoff_until(table, deadline) {
+            if !backoff_until(table, deadline, i) {
                 return;
             }
         }
 
-        SUP.spawn_attempts.fetch_add(1, Ordering::AcqRel);
-        match spawn_child(cfg) {
+        SUP.spawn_attempts[i].fetch_add(1, Ordering::AcqRel);
+        match spawn_child(cfg, i) {
             Spawned::Failed(errno) => {
                 // The failure envelope: a counted typed event and a FAULTED
                 // health state, never a crash of the resident.
-                SUP.spawn_failures.fetch_add(1, Ordering::AcqRel);
+                SUP.spawn_failures[i].fetch_add(1, Ordering::AcqRel);
                 emit(
                     table,
                     instance,
@@ -1175,39 +1254,41 @@ fn supervise(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config) {
                     errno as u64,
                     u64::from(ordinal),
                     false,
+                    i,
                 );
-                note_health(table, instance, false);
+                note_health(table, instance, false, i);
             }
             Spawned::Child { pid, out } => {
-                SUP.spawns.fetch_add(1, Ordering::AcqRel);
-                if SUP.gave_up.load(Ordering::Acquire) > 0 {
-                    SUP.spawns_after_give_up.fetch_add(1, Ordering::AcqRel);
+                SUP.spawns[i].fetch_add(1, Ordering::AcqRel);
+                if SUP.gave_up[i].load(Ordering::Acquire) > 0 {
+                    SUP.spawns_after_give_up[i].fetch_add(1, Ordering::AcqRel);
                 }
-                SUP.child_pid.store(pid, Ordering::Release);
+                SUP.child_pid[i].store(pid, Ordering::Release);
                 emit(
                     table,
                     instance,
                     events::EVT_SUPERVISOR_CHILD_STARTED,
                     u64::from(ordinal),
-                    u64::from(SUP.spawns.load(Ordering::Relaxed)),
+                    u64::from(SUP.spawns[i].load(Ordering::Relaxed)),
                     false,
+                    i,
                 );
-                note_health(table, instance, false);
+                note_health(table, instance, false, i);
 
-                match pump_output(table, cfg, pid, out) {
+                match pump_output(table, cfg, pid, out, i) {
                     Pumped::LeftRunning => {
                         // The control that isolates the parent-death signal
                         // from this module's own kill: the thread stops and the
                         // child is not signalled by anything in this module.
-                        SUP.child_pid.store(0, Ordering::Release);
+                        SUP.child_pid[i].store(0, Ordering::Release);
                         return;
                     }
                     Pumped::Ended => {}
                 }
-                let status_word = reap_child(pid);
-                SUP.child_pid.store(0, Ordering::Release);
-                SUP.last_status_word.store(status_word, Ordering::Release);
-                SUP.exits.fetch_add(1, Ordering::AcqRel);
+                let status_word = reap_child(pid, i);
+                SUP.child_pid[i].store(0, Ordering::Release);
+                SUP.last_status_word[i].store(status_word, Ordering::Release);
+                SUP.exits[i].fetch_add(1, Ordering::AcqRel);
                 emit(
                     table,
                     instance,
@@ -1215,29 +1296,31 @@ fn supervise(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config) {
                     status_word as u32 as u64,
                     u64::from(ordinal),
                     false,
+                    i,
                 );
                 emit(
                     table,
                     instance,
                     events::EVT_SUPERVISOR_OUTPUT_ACCOUNTED,
-                    SUP.lines.load(Ordering::Acquire),
-                    SUP.output_bytes.load(Ordering::Acquire),
+                    SUP.lines[i].load(Ordering::Acquire),
+                    SUP.output_bytes[i].load(Ordering::Acquire),
                     false,
+                    i,
                 );
                 // T065: the one place a safe-stop run belongs, reached by every
                 // exit this module observes and by nothing else. It runs before
                 // the stop check below, so an exit seen on the way out of an
                 // activation gets its safe stop like any other.
-                run_safe_stop(table, instance, cfg);
+                run_safe_stop(table, instance, cfg, i);
             }
         }
 
-        if SUP.stop_requested() {
+        if SUP.stop_requested(i) {
             return;
         }
         if ordinal >= cfg.restart_bound {
-            if SUP.gave_up.load(Ordering::Acquire) == 0 {
-                give_up(table, instance, ordinal, cfg);
+            if SUP.gave_up[i].load(Ordering::Acquire) == 0 {
+                give_up(table, instance, ordinal, cfg, i);
             }
             if !cfg.has(wire::FLAG_IGNORE_RESTART_BOUND) {
                 break;
@@ -1246,7 +1329,7 @@ fn supervise(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config) {
                 break;
             }
         }
-        SUP.restarts.fetch_add(1, Ordering::AcqRel);
+        SUP.restarts[i].fetch_add(1, Ordering::AcqRel);
         ordinal += 1;
     }
 
@@ -1254,7 +1337,7 @@ fn supervise(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config) {
     // the drain request. The only resumes are a resident restart or a Plan
     // re-apply, and this module implements no operation that clears it.
     let mut left = WAIT_BUDGET;
-    while left > 0 && !SUP.stop_requested() {
+    while left > 0 && !SUP.stop_requested(i) {
         sys::yield_now();
         left -= 1;
     }
@@ -1266,14 +1349,14 @@ fn supervise(table: &CakeImportsV1, instance: cake_instance_t, cfg: &Config) {
 /// Both records are emitted exempt from the module's own emission budget, so
 /// the two records that say the module stopped supervising can never be the
 /// ones the budget drops.
-fn give_up(table: &CakeImportsV1, instance: cake_instance_t, ordinal: u32, cfg: &Config) {
-    SUP.gave_up.store(1, Ordering::Release);
+fn give_up(table: &CakeImportsV1, instance: cake_instance_t, ordinal: u32, cfg: &Config, i: usize) {
+    SUP.gave_up[i].store(1, Ordering::Release);
     // The control, and only the control: entering the terminal state is not an
     // observed child exit, so nothing here runs the safe-stop command unless
     // the configuration asks for the injection that makes the zero above
     // capable of being nonzero.
     if cfg.has(wire::FLAG_SAFE_STOP_ON_GIVE_UP) {
-        run_safe_stop(table, instance, cfg);
+        run_safe_stop(table, instance, cfg, i);
     }
     emit(
         table,
@@ -1282,8 +1365,9 @@ fn give_up(table: &CakeImportsV1, instance: cake_instance_t, ordinal: u32, cfg: 
         u64::from(ordinal),
         u64::from(cfg.restart_bound),
         true,
+        i,
     );
-    note_health(table, instance, true);
+    note_health(table, instance, true, i);
 }
 
 /// Give the thread handle back and mark the thread stopped.
@@ -1291,17 +1375,17 @@ fn give_up(table: &CakeImportsV1, instance: cake_instance_t, ordinal: u32, cfg: 
 /// The last store is what `prepare_quiesce` waits on, and it is made after the
 /// last import call, so a `prepare_quiesce` that observes it knows no import of
 /// this instance is still in flight.
-fn finish(table: &CakeImportsV1, _instance: cake_instance_t) {
-    let handle = SUP.thread_handle.swap(0, Ordering::AcqRel);
+fn finish(table: &CakeImportsV1, _instance: cake_instance_t, i: usize) {
+    let handle = SUP.thread_handle[i].swap(0, Ordering::AcqRel);
     // The control for CAKE-ABI-014's balance: a thread that stops without
     // giving its handle back leaves Cake holding a registration for a thread
     // that no longer exists, which is what the nominal path's zero is a
     // measurement of.
     if SUP
-        .config()
+        .config(i)
         .is_some_and(|cfg| cfg.has(wire::FLAG_SKIP_UNREGISTER))
     {
-        SUP.stopped.store(1, Ordering::Release);
+        SUP.stopped[i].store(1, Ordering::Release);
         return;
     }
     if handle != 0 {
@@ -1311,25 +1395,25 @@ fn finish(table: &CakeImportsV1, _instance: cake_instance_t) {
             unsafe { unregister(table.kernel_context, handle) };
         }
     }
-    SUP.stopped.store(1, Ordering::Release);
+    SUP.stopped[i].store(1, Ordering::Release);
 }
 
 /// Create the declared thread and wait for it to report the outcome of its own
 /// registration.
-fn start_thread() -> cake_status_t {
-    if SUP.thread.load(Ordering::Acquire) != 0 {
+fn start_thread(i: usize) -> cake_status_t {
+    if SUP.thread[i].load(Ordering::Acquire) != 0 {
         return status::INVALID_STATE;
     }
     let mut thread: sys::pthread_t = 0;
-    // SAFETY: `thread_main` does not unwind and takes no argument; the null
-    // attribute asks for the platform default thread, so this module makes no
-    // scheduling claim.
+    // SAFETY: `thread_main` does not unwind and reads only its argument (the
+    // instance slot it serves, `i + 1`); the null attribute asks for the
+    // platform default thread, so this module makes no scheduling claim.
     let rc = unsafe {
         sys::pthread_create(
             core::ptr::from_mut(&mut thread),
             core::ptr::null(),
             thread_main,
-            core::ptr::null_mut(),
+            core::ptr::without_provenance_mut(i + 1),
         )
     };
     if rc != 0 || thread == 0 {
@@ -1339,15 +1423,15 @@ fn start_thread() -> cake_status_t {
         // one.
         return status::UNAVAILABLE;
     }
-    SUP.thread.store(thread, Ordering::Release);
+    SUP.thread[i].store(thread, Ordering::Release);
 
-    if !wait_bounded(|| SUP.register_answered.load(Ordering::Acquire) == 1) {
+    if !wait_bounded(|| SUP.register_answered[i].load(Ordering::Acquire) == 1) {
         return status::TIMEOUT;
     }
-    let registered = SUP.register_status.load(Ordering::Acquire);
+    let registered = SUP.register_status[i].load(Ordering::Acquire);
     if registered != status::OK {
-        if wait_bounded(|| SUP.stopped.load(Ordering::Acquire) == 1) {
-            join_thread();
+        if wait_bounded(|| SUP.stopped[i].load(Ordering::Acquire) == 1) {
+            join_thread(i);
         }
         return registered;
     }
@@ -1355,8 +1439,8 @@ fn start_thread() -> cake_status_t {
 }
 
 /// Join the declared thread, after it has already reported that it stopped.
-fn join_thread() -> bool {
-    let t = SUP.thread.swap(0, Ordering::AcqRel);
+fn join_thread(i: usize) -> bool {
+    let t = SUP.thread[i].swap(0, Ordering::AcqRel);
     if t == 0 {
         return true;
     }
@@ -1366,12 +1450,12 @@ fn join_thread() -> bool {
 
 /// Request the declared thread to stop and join it, on an `activate` that is
 /// going to fail with a thread already created.
-fn stop_and_join_thread() {
-    SUP.stop_requests.fetch_add(1, Ordering::AcqRel);
-    if !wait_bounded(|| SUP.stopped.load(Ordering::Acquire) == 1) {
+fn stop_and_join_thread(i: usize) {
+    SUP.stop_requests[i].fetch_add(1, Ordering::AcqRel);
+    if !wait_bounded(|| SUP.stopped[i].load(Ordering::Acquire) == 1) {
         return;
     }
-    join_thread();
+    join_thread(i);
 }
 
 // --- the lifecycle callbacks --------------------------------------------------
@@ -1380,215 +1464,255 @@ unsafe extern "C" fn create(
     ctx: *const CakeCreateContextV1,
     out: *mut cake_instance_t,
 ) -> cake_status_t {
-    // One declared owned thread means one live instance at a time; a second
-    // candidate is refused rather than silently sharing the first's thread.
-    if SUP.instance.load(Ordering::Acquire) != 0 {
-        return status::UNAVAILABLE;
-    }
-    if ctx.is_null() || out.is_null() {
-        return status::INVALID_ARGUMENT;
-    }
-    let ctx = &*ctx;
-    if ctx.header.struct_size as usize != core::mem::size_of::<CakeCreateContextV1>()
-        || ctx.header.abi_major != ABI_MAJOR
-        || ctx.header.abi_minor != ABI_MINOR
-    {
-        return status::INVALID_ARGUMENT;
-    }
-    if ctx.slot_handle == 0 || ctx.generation == 0 || ctx.imports.is_null() {
-        return status::INVALID_ARGUMENT;
-    }
-    let table = &*ctx.imports;
-    if table.header.struct_size as usize != core::mem::size_of::<CakeImportsV1>()
-        || table.header.abi_major != ABI_MAJOR
-        || table.header.abi_minor != ABI_MINOR
-    {
-        return status::INVALID_ARGUMENT;
-    }
-    // The entries this module's declared thread and its data directory need. A
-    // module that cannot declare its thread is non-conforming (CAKE-ABI-014); a
-    // module that cannot obtain the directory its Plan grants it has nowhere to
-    // put the child's output and will not put it anywhere else; a module with
-    // no monotonic clock has no way to express a bound (CAKE-ABI-013). Each is
-    // refused here rather than discovered mid run, and a null function pointer
-    // is a jump to address zero, not a refusal.
-    if table.owned_thread_register.is_none()
-        || table.owned_thread_unregister.is_none()
-        || table.epoch_enter.is_none()
-        || table.epoch_exit.is_none()
-        || table.monotonic_ns.is_none()
-        || table.resource_map.is_none()
-    {
-        return status::NOT_SUPPORTED;
-    }
-    // Specification 5.2 encoding 0: module-defined bytes, whose
-    // canonicalization is this module schema's own.
-    if ctx.config_encoding != 0 {
-        return status::NOT_SUPPORTED;
-    }
-    if ctx.config_bytes.is_null() || ctx.config_size == 0 {
-        return status::INVALID_ARGUMENT;
-    }
-    let size = ctx.config_size as usize;
-    if size > wire::CONFIG_COPY_CAPACITY {
-        return status::INVALID_ARGUMENT;
-    }
-
-    SUP.reset();
-    // CAKE-INST-003: the bytes are copied once, here, and Cake's own buffer is
-    // never retained past this callback.
-    let bytes = CONFIG_BYTES.get();
-    *bytes = [0u8; wire::CONFIG_COPY_CAPACITY];
-    core::ptr::copy_nonoverlapping(ctx.config_bytes, bytes.as_mut_ptr(), size);
-
-    let cfg = match wire::decode(&bytes[..size]) {
-        Ok(cfg) => cfg,
-        Err(refusal) => {
-            *CONFIG.get() = None;
-            // An unsupported schema version refuses loudly and differently from
-            // bytes that are not this schema at all, so an operator who
-            // deployed a newer configuration against an older capsule sees
-            // which of the two happened.
-            return match refusal {
-                ConfigRefusal::UnsupportedVersion(_) => status::NOT_SUPPORTED,
-                _ => status::INVALID_ARGUMENT,
-            };
+    // SAFETY: the whole body is an ABI callback boundary; every raw pointer
+    // it dereferences came from Cake in a validated create/activation context.
+    unsafe {
+        // One owned thread per **instance**, and at most `MAX_INSTANCES` instances
+        // per mapping (the descriptor's `multi_instance` declaration, honoured
+        // here). A third candidate is refused rather than silently sharing a
+        // slot's thread and child.
+        let Some(i) = SUP.free_index() else {
+            return status::UNAVAILABLE;
+        };
+        if ctx.is_null() || out.is_null() {
+            return status::INVALID_ARGUMENT;
         }
-    };
-    *CONFIG.get() = Some(cfg);
+        let ctx = &*ctx;
+        if ctx.header.struct_size as usize != core::mem::size_of::<CakeCreateContextV1>()
+            || ctx.header.abi_major != ABI_MAJOR
+            || ctx.header.abi_minor != ABI_MINOR
+        {
+            return status::INVALID_ARGUMENT;
+        }
+        if ctx.slot_handle == 0 || ctx.generation == 0 || ctx.imports.is_null() {
+            return status::INVALID_ARGUMENT;
+        }
+        let table = &*ctx.imports;
+        if table.header.struct_size as usize != core::mem::size_of::<CakeImportsV1>()
+            || table.header.abi_major != ABI_MAJOR
+            || table.header.abi_minor != ABI_MINOR
+        {
+            return status::INVALID_ARGUMENT;
+        }
+        // The entries this module's declared thread and its data directory need. A
+        // module that cannot declare its thread is non-conforming (CAKE-ABI-014); a
+        // module that cannot obtain the directory its Plan grants it has nowhere to
+        // put the child's output and will not put it anywhere else; a module with
+        // no monotonic clock has no way to express a bound (CAKE-ABI-013). Each is
+        // refused here rather than discovered mid run, and a null function pointer
+        // is a jump to address zero, not a refusal.
+        if table.owned_thread_register.is_none()
+            || table.owned_thread_unregister.is_none()
+            || table.epoch_enter.is_none()
+            || table.epoch_exit.is_none()
+            || table.monotonic_ns.is_none()
+            || table.resource_map.is_none()
+        {
+            return status::NOT_SUPPORTED;
+        }
+        // Specification 5.2 encoding 0: module-defined bytes, whose
+        // canonicalization is this module schema's own.
+        if ctx.config_encoding != 0 {
+            return status::NOT_SUPPORTED;
+        }
+        if ctx.config_bytes.is_null() || ctx.config_size == 0 {
+            return status::INVALID_ARGUMENT;
+        }
+        let size = ctx.config_size as usize;
+        if size > wire::CONFIG_COPY_CAPACITY {
+            return status::INVALID_ARGUMENT;
+        }
 
-    // The argument and environment vectors `execve(2)` will be given, built
-    // once out of the module's own copy so that the child's exec needs no
-    // allocation and no string handling at all.
-    let argv = ARGV.get();
-    *argv = [core::ptr::null(); wire::MAX_ARGV + 1];
-    let mut n = 0usize;
-    while n < cfg.argv_count as usize {
-        argv[n] = bytes[cfg.argv[n].start..].as_ptr();
-        n += 1;
-    }
-    let envp = ENVP.get();
-    *envp = [core::ptr::null(); wire::MAX_ENV + 1];
-    let mut n = 0usize;
-    while n < cfg.env_count as usize {
-        envp[n] = bytes[cfg.env[n].start..].as_ptr();
-        n += 1;
-    }
-    // The safe-stop command's vector, built in the same place and out of the
-    // same copy, so the post-exit path allocates and handles no strings either.
-    let safe = SAFE_ARGV.get();
-    *safe = [core::ptr::null(); wire::MAX_SAFE_STOP_ARGV + 1];
-    let mut n = 0usize;
-    while n < cfg.safe_stop_argv_count as usize {
-        safe[n] = bytes[cfg.safe_stop_argv[n].start..].as_ptr();
-        n += 1;
-    }
+        SUP.reset(i);
+        // CAKE-INST-003: the bytes are copied once, here, and Cake's own buffer is
+        // never retained past this callback.
+        let bytes = &mut CONFIG_BYTES.get()[i];
+        *bytes = [0u8; wire::CONFIG_COPY_CAPACITY];
+        core::ptr::copy_nonoverlapping(ctx.config_bytes, bytes.as_mut_ptr(), size);
 
-    RESIDENT_PID.store(sys::own_pid(), Ordering::Release);
-    SUP.table_addr.store(ctx.imports as u64, Ordering::Release);
-    SUP.kernel_context
-        .store(table.kernel_context, Ordering::Relaxed);
-    // OUR FORK (see payload/README.md): the handle comes from the engine's
-    // per-slot handle, which is unique across every instance in the process,
-    // instead of from a counter inside this mapping. Upstream:
-    //     let ordinal = SUP.handles_minted.fetch_add(1, Ordering::AcqRel) + 1;
-    // Every capsule copy is its own mapping, so that counter restarts at 1 and
-    // two instances mint the same handle; the engine keys its published ports by
-    // this value and refuses the second publication (`PortRefused`).
-    let _ = SUP.handles_minted.fetch_add(1, Ordering::AcqRel);
-    let ordinal = ctx.slot_handle;
-    let handle = (INSTANCE_HANDLE_TAG << INSTANCE_HANDLE_TAG_SHIFT) | ordinal;
-    SUP.phase.store(PHASE_CREATED, Ordering::Release);
-    SUP.instance.store(handle, Ordering::Release);
-    *out = handle;
-    status::OK
+        let cfg = match wire::decode(&bytes[..size]) {
+            Ok(cfg) => cfg,
+            Err(refusal) => {
+                CONFIG.get()[i] = None;
+                // An unsupported schema version refuses loudly and differently from
+                // bytes that are not this schema at all, so an operator who
+                // deployed a newer configuration against an older capsule sees
+                // which of the two happened.
+                return match refusal {
+                    ConfigRefusal::UnsupportedVersion(_) => status::NOT_SUPPORTED,
+                    _ => status::INVALID_ARGUMENT,
+                };
+            }
+        };
+        CONFIG.get()[i] = Some(cfg);
+
+        // The argument and environment vectors `execve(2)` will be given, built
+        // once out of the module's own copy so that the child's exec needs no
+        // allocation and no string handling at all.
+        let argv = &mut ARGV.get()[i];
+        *argv = [core::ptr::null(); wire::MAX_ARGV + 1];
+        let mut n = 0usize;
+        while n < cfg.argv_count as usize {
+            argv[n] = bytes[cfg.argv[n].start..].as_ptr();
+            n += 1;
+        }
+        let envp = &mut ENVP.get()[i];
+        *envp = [core::ptr::null(); wire::MAX_ENV + 1];
+        let mut n = 0usize;
+        while n < cfg.env_count as usize {
+            envp[n] = bytes[cfg.env[n].start..].as_ptr();
+            n += 1;
+        }
+        // The safe-stop command's vector, built in the same place and out of the
+        // same copy, so the post-exit path allocates and handles no strings either.
+        let safe = &mut SAFE_ARGV.get()[i];
+        *safe = [core::ptr::null(); wire::MAX_SAFE_STOP_ARGV + 1];
+        let mut n = 0usize;
+        while n < cfg.safe_stop_argv_count as usize {
+            safe[n] = bytes[cfg.safe_stop_argv[n].start..].as_ptr();
+            n += 1;
+        }
+
+        RESIDENT_PID.store(sys::own_pid(), Ordering::Release);
+        SUP.table_addr[i].store(ctx.imports as u64, Ordering::Release);
+        SUP.kernel_context[i].store(table.kernel_context, Ordering::Relaxed);
+        // OUR FORK (see payload/README.md): the handle comes from the engine's
+        // per-slot handle, which is unique across every instance in the process,
+        // instead of from a counter inside this mapping. Upstream:
+        //     let ordinal = SUP.handles_minted.fetch_add(1, Ordering::AcqRel) + 1;
+        // Every capsule copy is its own mapping, so that counter restarts at 1 and
+        // two instances mint the same handle; the engine keys its published ports by
+        // this value and refuses the second publication (`PortRefused`).
+        // The handle must be unique across **instances**, not across slots: the
+        // two generations of one slot share `ctx.slot_handle`, and the engine
+        // keys its published ports by this value, so minting from the slot alone
+        // makes the incoming generation's publication collide with the retiring
+        // one (`PortRefused`) — measured on the swap fixture.
+        //
+        // So: the slot, widened by this mapping's own mint counter. Across
+        // mappings the slot distinguishes them (which is why upstream's bare
+        // counter was not enough); within one mapping the counter does.
+        // The engine's `slot_handle` carries its own tag in the top sixteen
+        // bits and the slot's ordinal below it, so the tag is stripped before
+        // the slot's ordinal is widened by this mapping's mint counter.
+        const BODY: u64 = (1 << INSTANCE_HANDLE_TAG_SHIFT) - 1;
+        let minted = SUP.handles_minted.fetch_add(1, Ordering::AcqRel);
+        let slot_ordinal = ctx.slot_handle & BODY;
+        let ordinal =
+            (slot_ordinal << INSTANCE_ORDINAL_BITS) | (minted & ((1 << INSTANCE_ORDINAL_BITS) - 1));
+        let handle = (INSTANCE_HANDLE_TAG << INSTANCE_HANDLE_TAG_SHIFT) | (ordinal & BODY);
+        SUP.phase[i].store(PHASE_CREATED, Ordering::Release);
+        SUP.instance[i].store(handle, Ordering::Release);
+        *out = handle;
+        status::OK
+    }
 }
 
 unsafe extern "C" fn publish_provisions(
     handle: cake_instance_t,
     set: *mut CakeProvisionSetV1,
 ) -> cake_status_t {
-    if handle != SUP.instance.load(Ordering::Acquire) || handle == 0 {
-        return status::INVALID_ARGUMENT;
+    // SAFETY: the whole body is an ABI callback boundary; every raw pointer
+    // it dereferences came from Cake in a validated create/activation context.
+    unsafe {
+        let Some(i) = SUP.index_of(handle) else {
+            return status::INVALID_ARGUMENT;
+        };
+        if handle != SUP.instance[i].load(Ordering::Acquire) || handle == 0 {
+            return status::INVALID_ARGUMENT;
+        }
+        if set.is_null() {
+            return status::INVALID_ARGUMENT;
+        }
+        let set = &mut *set;
+        if set.header.struct_size as usize != core::mem::size_of::<CakeProvisionSetV1>()
+            || set.header.abi_major != ABI_MAJOR
+            || set.header.abi_minor != ABI_MINOR
+        {
+            return status::INVALID_ARGUMENT;
+        }
+        // A supervisor publishes nothing and still implements the callback,
+        // returning an empty validated set (CAKE-ABI-008). Neither the records
+        // pointer nor the capacity is touched (CAKE-BIND-001).
+        set.count = 0;
+        SUP.phase[i].store(PHASE_PUBLISHED, Ordering::Release);
+        status::OK
     }
-    if set.is_null() {
-        return status::INVALID_ARGUMENT;
-    }
-    let set = &mut *set;
-    if set.header.struct_size as usize != core::mem::size_of::<CakeProvisionSetV1>()
-        || set.header.abi_major != ABI_MAJOR
-        || set.header.abi_minor != ABI_MINOR
-    {
-        return status::INVALID_ARGUMENT;
-    }
-    // A supervisor publishes nothing and still implements the callback,
-    // returning an empty validated set (CAKE-ABI-008). Neither the records
-    // pointer nor the capacity is touched (CAKE-BIND-001).
-    set.count = 0;
-    SUP.phase.store(PHASE_PUBLISHED, Ordering::Release);
-    status::OK
 }
 
 unsafe extern "C" fn bind(
     handle: cake_instance_t,
     snapshot: *const CakeBindingSnapshotV1,
 ) -> cake_status_t {
-    if handle != SUP.instance.load(Ordering::Acquire) || handle == 0 {
-        return status::INVALID_ARGUMENT;
+    // SAFETY: the whole body is an ABI callback boundary; every raw pointer
+    // it dereferences came from Cake in a validated create/activation context.
+    unsafe {
+        let Some(i) = SUP.index_of(handle) else {
+            return status::INVALID_ARGUMENT;
+        };
+        if handle != SUP.instance[i].load(Ordering::Acquire) || handle == 0 {
+            return status::INVALID_ARGUMENT;
+        }
+        if snapshot.is_null() {
+            return status::INVALID_ARGUMENT;
+        }
+        let snap = &*snapshot;
+        if snap.header.struct_size as usize != core::mem::size_of::<CakeBindingSnapshotV1>()
+            || snap.header.abi_major != ABI_MAJOR
+            || snap.header.abi_minor != ABI_MINOR
+        {
+            return status::INVALID_ARGUMENT;
+        }
+        // This module declares no requirement, so a candidate that carries a target
+        // for it is a candidate for some other module (CAKE-BIND-006 has nothing to
+        // cache here either: what survives this callback is a phase, not a target).
+        if snap.count != 0 {
+            return status::REJECTED;
+        }
+        SUP.phase[i].store(PHASE_BOUND, Ordering::Release);
+        status::OK
     }
-    if snapshot.is_null() {
-        return status::INVALID_ARGUMENT;
-    }
-    let snap = &*snapshot;
-    if snap.header.struct_size as usize != core::mem::size_of::<CakeBindingSnapshotV1>()
-        || snap.header.abi_major != ABI_MAJOR
-        || snap.header.abi_minor != ABI_MINOR
-    {
-        return status::INVALID_ARGUMENT;
-    }
-    // This module declares no requirement, so a candidate that carries a target
-    // for it is a candidate for some other module (CAKE-BIND-006 has nothing to
-    // cache here either: what survives this callback is a phase, not a target).
-    if snap.count != 0 {
-        return status::REJECTED;
-    }
-    SUP.phase.store(PHASE_BOUND, Ordering::Release);
-    status::OK
 }
 
-unsafe extern "C" fn initialize(handle: cake_instance_t) -> cake_status_t {
-    if handle != SUP.instance.load(Ordering::Acquire) || handle == 0 {
+extern "C" fn initialize(handle: cake_instance_t) -> cake_status_t {
+    let Some(i) = SUP.index_of(handle) else {
+        return status::INVALID_ARGUMENT;
+    };
+    if handle != SUP.instance[i].load(Ordering::Acquire) || handle == 0 {
         return status::INVALID_ARGUMENT;
     }
-    if SUP.phase.load(Ordering::Acquire) != PHASE_BOUND {
+    if SUP.phase[i].load(Ordering::Acquire) != PHASE_BOUND {
         return status::INVALID_STATE;
     }
-    SUP.phase.store(PHASE_INITIALIZED, Ordering::Release);
-    let Some(cfg) = SUP.config() else {
+    SUP.phase[i].store(PHASE_INITIALIZED, Ordering::Release);
+    let Some(cfg) = SUP.config(i) else {
         return status::INVALID_STATE;
     };
     // The control for "the thread was created before activate": start the
     // declared thread one stage early, so Cake's own count of registrations at
     // the import table before `activate` was called can be nonzero.
     if cfg.has(wire::FLAG_EARLY_THREAD) {
-        return start_thread();
+        return start_thread(i);
     }
     status::OK
 }
 
-unsafe extern "C" fn activate(handle: cake_instance_t) -> cake_status_t {
-    if handle != SUP.instance.load(Ordering::Acquire) || handle == 0 {
+extern "C" fn activate(handle: cake_instance_t) -> cake_status_t {
+    let Some(i) = SUP.index_of(handle) else {
+        return status::INVALID_ARGUMENT;
+    };
+    if handle != SUP.instance[i].load(Ordering::Acquire) || handle == 0 {
         return status::INVALID_ARGUMENT;
     }
-    let phase = SUP.phase.load(Ordering::Acquire);
+    let phase = SUP.phase[i].load(Ordering::Acquire);
     if phase != PHASE_INITIALIZED && phase != PHASE_QUIESCENT {
         return status::INVALID_STATE;
     }
-    let Some(cfg) = SUP.config() else {
+    let Some(cfg) = SUP.config(i) else {
         return status::INVALID_STATE;
     };
     if !cfg.has(wire::FLAG_EARLY_THREAD) {
-        let started = start_thread();
+        let started = start_thread(i);
         if started != status::OK {
             // A module that cannot create or declare its thread fails here with
             // a typed status instead of running single threaded (Specification
@@ -1603,21 +1727,24 @@ unsafe extern "C" fn activate(handle: cake_instance_t) -> cake_status_t {
     // its budget out and `activate` fails with a typed status rather than
     // reaching ACTIVE under a thread that is already spawning.
     if !cfg.has(wire::FLAG_EARLY_THREAD)
-        && !wait_bounded(|| SUP.gate_polls.load(Ordering::Acquire) > 0)
+        && !wait_bounded(|| SUP.gate_polls[i].load(Ordering::Acquire) > 0)
     {
-        stop_and_join_thread();
+        stop_and_join_thread(i);
         return status::TIMEOUT;
     }
-    SUP.phase.store(PHASE_ACTIVE, Ordering::Release);
-    SUP.active_latch.store(1, Ordering::Release);
+    SUP.phase[i].store(PHASE_ACTIVE, Ordering::Release);
+    SUP.active_latch[i].store(1, Ordering::Release);
     status::OK
 }
 
-unsafe extern "C" fn prepare_quiesce(handle: cake_instance_t, deadline_ns: u64) -> cake_status_t {
-    if handle != SUP.instance.load(Ordering::Acquire) || handle == 0 {
+extern "C" fn prepare_quiesce(handle: cake_instance_t, deadline_ns: u64) -> cake_status_t {
+    let Some(i) = SUP.index_of(handle) else {
+        return status::INVALID_ARGUMENT;
+    };
+    if handle != SUP.instance[i].load(Ordering::Acquire) || handle == 0 {
         return status::INVALID_ARGUMENT;
     }
-    let phase = SUP.phase.load(Ordering::Acquire);
+    let phase = SUP.phase[i].load(Ordering::Acquire);
     if phase != PHASE_ACTIVE && phase != PHASE_QUIESCENT {
         return status::INVALID_STATE;
     }
@@ -1625,12 +1752,12 @@ unsafe extern "C" fn prepare_quiesce(handle: cake_instance_t, deadline_ns: u64) 
     // declared thread to drain. One store does both, before anything is waited
     // on: the thread spawns nothing further once it can see a drain request,
     // and the request stands even if the wait below times out.
-    SUP.stop_requests.fetch_add(1, Ordering::AcqRel);
+    SUP.stop_requests[i].fetch_add(1, Ordering::AcqRel);
 
-    let has_thread = SUP.thread.load(Ordering::Acquire) != 0;
-    let mut satisfied = !has_thread || SUP.stopped.load(Ordering::Acquire) == 1;
+    let has_thread = SUP.thread[i].load(Ordering::Acquire) != 0;
+    let mut satisfied = !has_thread || SUP.stopped[i].load(Ordering::Acquire) == 1;
     if !satisfied {
-        if let Some(table) = SUP.table() {
+        if let Some(table) = SUP.table(i) {
             // CAKE-ABI-013: the deadline is Cake-comparable monotonic time, so
             // it is compared against Cake's own clock and never against a
             // reading this module made up. The iteration budget is the second
@@ -1641,7 +1768,7 @@ unsafe extern "C" fn prepare_quiesce(handle: cake_instance_t, deadline_ns: u64) 
             while !satisfied && left > 0 && now_ns(table) < deadline_ns {
                 sys::yield_now();
                 left -= 1;
-                satisfied = SUP.stopped.load(Ordering::Acquire) == 1;
+                satisfied = SUP.stopped[i].load(Ordering::Acquire) == 1;
             }
         }
     }
@@ -1650,42 +1777,52 @@ unsafe extern "C" fn prepare_quiesce(handle: cake_instance_t, deadline_ns: u64) 
         // is retryable, and the drain request above stands.
         return status::TIMEOUT;
     }
-    if !join_thread() {
+    if !join_thread(i) {
         return status::ERROR;
     }
-    SUP.phase.store(PHASE_QUIESCENT, Ordering::Release);
+    SUP.phase[i].store(PHASE_QUIESCENT, Ordering::Release);
     status::OK
 }
 
-unsafe extern "C" fn deactivate(handle: cake_instance_t) -> cake_status_t {
-    if handle != SUP.instance.load(Ordering::Acquire) || handle == 0 {
+extern "C" fn deactivate(handle: cake_instance_t) -> cake_status_t {
+    let Some(i) = SUP.index_of(handle) else {
+        return status::INVALID_ARGUMENT;
+    };
+    if handle != SUP.instance[i].load(Ordering::Acquire) || handle == 0 {
         return status::INVALID_ARGUMENT;
     }
     // CAKE-LIFE-006: nothing of this module may still be running here. The
     // thread was joined by `prepare_quiesce`; if one is somehow still live this
     // refuses rather than letting Cake proceed to unmap under it.
-    if SUP.thread.load(Ordering::Acquire) != 0 {
+    if SUP.thread[i].load(Ordering::Acquire) != 0 {
         return status::BUSY;
     }
-    if SUP.phase.load(Ordering::Acquire) != PHASE_QUIESCENT {
+    if SUP.phase[i].load(Ordering::Acquire) != PHASE_QUIESCENT {
         return status::INVALID_STATE;
     }
-    SUP.phase.store(PHASE_DEACTIVATED, Ordering::Release);
+    SUP.phase[i].store(PHASE_DEACTIVATED, Ordering::Release);
     status::OK
 }
 
 unsafe extern "C" fn destroy(handle: cake_instance_t) {
-    if handle != SUP.instance.load(Ordering::Acquire) || handle == 0 {
-        return;
+    // SAFETY: the whole body is an ABI callback boundary; every raw pointer
+    // it dereferences came from Cake in a validated create/activation context.
+    unsafe {
+        let Some(i) = SUP.index_of(handle) else {
+            return;
+        };
+        if handle != SUP.instance[i].load(Ordering::Acquire) || handle == 0 {
+            return;
+        }
+        let fd = SUP.log_fd[i].swap(-1, Ordering::AcqRel);
+        if fd >= 0 {
+            sys::close(fd);
+        }
+        SUP.instance[i].store(0, Ordering::Release);
+        SUP.table_addr[i].store(0, Ordering::Release);
+        SUP.phase[i].store(PHASE_NONE, Ordering::Release);
+        CONFIG.get()[i] = None;
     }
-    let fd = SUP.log_fd.swap(-1, Ordering::AcqRel);
-    if fd >= 0 {
-        sys::close(fd);
-    }
-    SUP.instance.store(0, Ordering::Release);
-    SUP.table_addr.store(0, Ordering::Release);
-    SUP.phase.store(PHASE_NONE, Ordering::Release);
-    *CONFIG.get() = None;
 }
 
 /// The module's own record of what it supervised, read on Cake's thread
@@ -1702,27 +1839,34 @@ unsafe extern "C" fn destroy(handle: cake_instance_t) {
 /// spawned is still alive; it is host dependent and no evidence file carries
 /// it.
 unsafe extern "C" fn health(handle: cake_instance_t, out: *mut CakeHealthV1) -> cake_status_t {
-    if out.is_null() {
-        return status::INVALID_ARGUMENT;
+    // SAFETY: the whole body is an ABI callback boundary; every raw pointer
+    // it dereferences came from Cake in a validated create/activation context.
+    unsafe {
+        let Some(i) = SUP.index_of(handle) else {
+            return status::INVALID_ARGUMENT;
+        };
+        if out.is_null() {
+            return status::INVALID_ARGUMENT;
+        }
+        if handle != SUP.instance[i].load(Ordering::Acquire) || handle == 0 {
+            return status::INVALID_ARGUMENT;
+        }
+        *out = CakeHealthV1 {
+            state: SUP.health[i].load(Ordering::Acquire),
+            flags: SUP.restarts[i].load(Ordering::Acquire),
+            code: SUP.last_status_word[i].load(Ordering::Acquire),
+            reserved0: SUP.events_dropped[i].load(Ordering::Acquire),
+            sequence: u64::from(SUP.spawns[i].load(Ordering::Acquire)),
+            // A freestanding module has no clock of its own; Cake owns monotonic
+            // time (CAKE-ABI-013) and this record carries none rather than
+            // inventing one.
+            changed_monotonic_ns: 0,
+            arg0: SUP.lines[i].load(Ordering::Acquire),
+            arg1: SUP.child_pid[i].load(Ordering::Acquire) as u32 as u64,
+            reserved: [0; 2],
+        };
+        status::OK
     }
-    if handle != SUP.instance.load(Ordering::Acquire) || handle == 0 {
-        return status::INVALID_ARGUMENT;
-    }
-    *out = CakeHealthV1 {
-        state: SUP.health.load(Ordering::Acquire),
-        flags: SUP.restarts.load(Ordering::Acquire),
-        code: SUP.last_status_word.load(Ordering::Acquire),
-        reserved0: SUP.events_dropped.load(Ordering::Acquire),
-        sequence: u64::from(SUP.spawns.load(Ordering::Acquire)),
-        // A freestanding module has no clock of its own; Cake owns monotonic
-        // time (CAKE-ABI-013) and this record carries none rather than
-        // inventing one.
-        changed_monotonic_ns: 0,
-        arg0: SUP.lines.load(Ordering::Acquire),
-        arg1: SUP.child_pid.load(Ordering::Acquire) as u32 as u64,
-        reserved: [0; 2],
-    };
-    status::OK
 }
 
 static EXPORTS: CakeModuleExportsV1 = CakeModuleExportsV1 {

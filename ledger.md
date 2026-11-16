@@ -48,6 +48,61 @@ May touch: `README.md` only.
 
 ### Status log
 
+**2026-11-17 — N.1: the real slot table, and the closure predicts it.** `tiago-plan build --set
+pal-gripper|pal-noee` now emits the demo's eight-slot Plan from the per-node invocations the rehearsal
+measured (`pal-findings/test-swap.sh:131-186`), not the aggregate launch:
+
+| slot | child | A → B |
+| --- | --- | --- |
+| `gz` | `ros2 launch tiago_pro_gazebo tiago_pro_gazebo.launch.py` | **unchanged** (the witness, by construction) |
+| `rsp` | `robot_state_publisher.launch.py end_effector_{right,left}:=<V>` | changed |
+| `mg` | `move_group.launch.py …<V>` | changed |
+| `pm2` | `tiago_pro_play_motion2.launch.py …<V>` | changed |
+| `gs1`, `gs2` | `gripper_grasper_srv`, or an inert child on the no-EE Plan | changed |
+| `model-swap` | one-shot `model_swap.py`, `TARGET_EE=<V>` in its environment | changed |
+| `spawners` | one-shot `spawner_step.py`, `TARGET_EE=<V>` | changed |
+
+`tiago-plan diff --a pal-gripper --b pal-noee` answers `unchanged gz` / `changed gs1 gs2 mg model-swap pm2
+rsp spawners` — the affected set the roadmap promises, derived from configuration identity, with the
+gazebo slot untouched so criterion 1 holds by construction. `default_controllers.launch.py` is not a slot
+and never will be (it never exits; `TIMING-swap-vs-relaunch.md`).
+
+The `pal-*` sets are **not** routed through the deployed stub child: their configuration names the
+container's own `ros2` and two helper scripts, so what a Plan says is what the resident will exec.
+
+**Open, before a container run:** the ordering inside one transaction. All changed slots are recreated
+together (`rsp` and `model-swap` come up in the same window), while the swap needs rsp(new) → model swap →
+spawners → mg/pm2. Either the helpers carry the readiness predicates and deadlines themselves (N.5), or
+the ordering is expressed in the Plan. That is the next design decision, and it is also where `rswap-2`'s
+stall belongs.
+
+**2026-11-17 — the multi-instance payload is implemented; the swap completes.** `payload/src/supervisor.rs`
+now carries a per-instance table (`MAX_INSTANCES = 2`): per-slot atomics became arrays, the config copy,
+argv/envp and safe-stop vectors became per instance, the owned thread carries its index in its argument,
+and every entry point resolves its slot from the handle it was given. `create` takes a free slot instead
+of refusing a second instance.
+
+Measured (`/tmp` harness, evidence in this entry's numbers):
+
+| check | result |
+| --- | --- |
+| `shared-capsule` — two slots on **one** capsule | `plan active … resources=4 slots=4`; two live instances of one mapping |
+| `variants-a → variants-b`, **upstream resident, no engine change** | `COMPLETED`; `ee`/`ee-spare` → gen 2, `keeper`/`witness` untouched |
+| reverse direction, and both directions on the fork resident | `COMPLETED`, same shape |
+| config-change fixture on the fork resident | **`all properties held`**, exit 0 |
+| the same fixture on the upstream resident | exit 3 (no staging — unchanged) |
+| `cargo test --offline` | 9/9 |
+
+Two defects the acceptance test found and fixed: the handle minted from `ctx.slot_handle` is per **slot**,
+so two generations of one slot collided and the epoch refused the second publication
+(`port-refused stage=publish_pointers`); and the first repair shifted the engine's handle *tag* into
+overflow. The mint now strips the tag and widens the slot's ordinal by a per-mapping counter.
+
+This changes the route table in `FINDING-two-bounds-to-a-configuration-swap.md`: route 2 is no longer "the
+largest correct fix", it is the implemented one, and route 4 (stop-then-start) is no longer needed for the
+demo. The config-staging patch is still required for a *configuration* change; the capsule swap needs
+neither staging nor an engine change.
+
 **2026-11-16 (late) — route 3 explored and RULED OUT by measurement; the demo's real blocker is the
 child, not the parameter.** Added a capsule-variant axis to the builder (`SlotSpec::capsule_variant`, so
 a slot can select a capsule shared by a variant instead of one derived from its own name; two slots
