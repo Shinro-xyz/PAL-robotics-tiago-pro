@@ -65,11 +65,13 @@ fn run() -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("build") => build(&args[1..]),
         Some("diff") => diff(&args[1..]),
+        Some("descriptor") => descriptor(&args[1..]),
         Some("-h") | Some("--help") | None => {
             println!(
                 "usage:\n  tiago-plan build --out-dir DIR (--gate-fixture-key | \
                  --signing-key-file PATH) --set stub-a|stub-b|stub-c\n  \
-                 tiago-plan diff --a MANIFEST --b MANIFEST"
+                 tiago-plan diff --a MANIFEST --b MANIFEST\n  \
+                 tiago-plan descriptor --out FILE"
             );
             Ok(())
         }
@@ -101,9 +103,15 @@ fn build(args: &[String]) -> Result<(), String> {
         .map_err(|e| format!("cannot create {}: {e}", out_dir.display()))?;
     // The stub child travels with the deployment (T068's rule in the workspace):
     // the configuration names a path beside the store, not a path into a build
-    // tree.
-    let stub = demo::write_deployed_stub_child(&out_dir)?;
-    let set = with_stub_child(&set, &stub);
+    // tree. The `pal-*` sets name real children — the container's own `ros2` and
+    // the two helper scripts — so the stub is not written for them, and their
+    // configuration is what the table above says it is.
+    let set = if set.name.starts_with("pal-") {
+        set
+    } else {
+        let stub = demo::write_deployed_stub_child(&out_dir)?;
+        with_stub_child(&set, &stub)
+    };
 
     let staged = slots::build(&BuildOptions::new(out_dir.clone()), &set, &key)?;
     for (key, value) in staged.manifest() {
@@ -141,7 +149,105 @@ fn signing_key(args: &[String]) -> Result<Key, String> {
 /// One-shot slots are deliberately absent here. N.0 is about the Plan and the
 /// closure; whether a slot that spawns once and exits is a usable step is N.4's
 /// question, and it needs a real helper to answer.
+/// The demo's real slot table: one slot per ROS node group, both end-effector
+/// values sharing it, so a Plan difference is a *configuration* difference and
+/// never a slot-set difference (CAKE-UPD-001 refuses Add and Remove).
+///
+/// Every argv is the per-node form the swap rehearsal measured
+/// (`pal-findings/test-swap.sh` lines 131-186), not the aggregate launch: a slot
+/// supervises one launch, and `default_controllers.launch.py` is never one of
+/// them (it never exits — see `TIMING-swap-vs-relaunch.md`).
+///
+/// `ROS` is the container's own CLI. The engine `exec`s argv directly, so the
+/// first element is an absolute path and the launch name is a real argument.
+fn pal_set(name: &str, ee: &str) -> SlotSet {
+    const ROS: &str = "/opt/ros/humble/bin/ros2";
+    let launch = |pkg: &str, file: &str| {
+        let mut argv = vec![
+            ROS.to_string(),
+            "launch".to_string(),
+            pkg.to_string(),
+            file.to_string(),
+            format!("end_effector_right:={ee}"),
+            format!("end_effector_left:={ee}"),
+            "use_sim_time:=True".to_string(),
+        ];
+        argv.shrink_to_fit();
+        argv
+    };
+
+    // gz keeps its configuration byte-identical across the two values, so the
+    // engine leaves it alone: witness 1, by construction rather than by luck.
+    let gz = SlotSpec::long_lived(
+        "gz",
+        vec![
+            ROS.to_string(),
+            "launch".to_string(),
+            "tiago_pro_gazebo".to_string(),
+            "tiago_pro_gazebo.launch.py".to_string(),
+            "use_sim_time:=True".to_string(),
+        ],
+    );
+
+    // The model swap and the controller spawners are one-shot children whose
+    // completion is their exit; they carry the target value in the environment
+    // so their configuration changes with it and the engine re-runs them.
+    let oneshot = |slot: &str, script: &str| {
+        let mut s = SlotSpec::one_shot(
+            slot,
+            vec!["/usr/bin/python3".to_string(), script.to_string()],
+        );
+        s.env = vec![format!("TARGET_EE={ee}")];
+        s
+    };
+
+    // The grasper pair serves a gripper and has nothing to serve otherwise: on
+    // the no-end-effector Plan it is an inert child, because the slot set is
+    // frozen at start and a slot cannot be removed (measured:
+    // `executable_action` refuses Remove).
+    let grasper = |slot: &str| {
+        if ee.contains("end-effector") {
+            SlotSpec::long_lived(slot, vec!["/bin/sleep".to_string(), "infinity".to_string()])
+        } else {
+            SlotSpec::long_lived(
+                slot,
+                vec![
+                    ROS.to_string(),
+                    "run".to_string(),
+                    "gripper_grasper_srv".to_string(),
+                    "gripper_grasper_srv".to_string(),
+                ],
+            )
+        }
+    };
+
+    SlotSet::new(
+        name,
+        vec![
+            gz,
+            SlotSpec::long_lived(
+                "rsp",
+                launch("tiago_pro_description", "robot_state_publisher.launch.py"),
+            ),
+            SlotSpec::long_lived("mg", launch("tiago_pro_moveit_config", "move_group.launch.py")),
+            SlotSpec::long_lived(
+                "pm2",
+                launch("tiago_pro_bringup", "tiago_pro_play_motion2.launch.py"),
+            ),
+            grasper("gs1"),
+            grasper("gs2"),
+            oneshot("model-swap", "/opt/demo/model_swap.py"),
+            oneshot("spawners", "/opt/demo/spawner_step.py"),
+        ],
+    )
+}
+
 fn stub_set(name: &str) -> Result<SlotSet, String> {
+    match name {
+        "pal-gripper" => return Ok(pal_set(name, "gripper")),
+        "pal-noee" => return Ok(pal_set(name, "no-end-effector")),
+        _ => {}
+    }
     let long = |tag: &str| {
         let mut slot = SlotSpec::long_lived(tag, vec!["/bin/sleep".into(), "3600".into()]);
         slot.env = vec![format!("SLOT_TAG={tag}")];
@@ -273,6 +379,25 @@ fn with_stub_child(set: &SlotSet, stub: &Path) -> SlotSet {
         name: set.name.clone(),
         slots,
     }
+}
+
+/// Write the compiled descriptor this builder embeds in every capsule.
+///
+/// It exists so the authoring form (`descriptors/supervisor.cmdl`) can be
+/// proven equal to it: `verify-descriptor.sh` compiles the `.cmdl` and compares
+/// the two byte for byte, so the reviewable file and the deployed value cannot
+/// drift apart.
+fn descriptor(args: &[String]) -> Result<(), String> {
+    let out = PathBuf::from(required(args, "--out")?);
+    let bytes = tiago_demo::capsule::descriptor_bytes();
+    std::fs::write(&out, &bytes).map_err(|e| format!("cannot write {}: {e}", out.display()))?;
+    let mut hex = String::new();
+    for b in cake_artifact::sha256(&bytes) {
+        hex.push_str(&format!("{b:02x}"));
+    }
+    println!("descriptor_artifact {}", out.display());
+    println!("descriptor_sha256 {hex}");
+    Ok(())
 }
 
 fn diff(args: &[String]) -> Result<(), String> {

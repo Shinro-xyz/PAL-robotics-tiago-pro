@@ -1,13 +1,39 @@
 # Design — a two-instance supervisor module (route 3 + 2, "our own terms")
 
-**Date:** 16 Nov 2026 · **Owner:** Adil · **Status:** design + measured red baseline; refactor **in progress, 706-line WIP patch**, not compiling
+**Date:** 16 Nov 2026 · **Owner:** Adil · **Status:** **implemented and measured**. The module holds two instances per mapping; the capsule swap
+**completes on the unpatched upstream resident**, and the configuration-change fixture now reaches
+`all properties held` on the fork resident
 **Companion:** `FINDING-two-bounds-to-a-configuration-swap.md` (why this is the route that needs no engine change)
 
-## Where the refactor actually is
+## Result
 
-Started, measured, and not finished. The tree is green because the payload was restored; the work
-continues from `demo-b/cake/payload/wip/multi-instance-partial.patch` (apply to a copy of
-`payload/src/supervisor.rs` with `patch -p1`, then build the payload package offline).
+| check | result |
+| --- | --- |
+| `shared-capsule` (two slots, **one** capsule) starting | `plan active … resources=4 slots=4` — two live instances of one mapping |
+| `variants-a → variants-b`, **unpatched upstream resident** | `transaction_phase COMPLETED`; `ee` and `ee-spare` to generation 2, `keeper` and `witness` untouched |
+| `variants-b → variants-a` | `COMPLETED`, same shape |
+| both directions on the fork resident | `COMPLETED`, same shape |
+| config-change fixture (`stub-a → stub-b → stub-c`, fork resident) | **`all properties held`**, exit 0 — the closure moved exactly the slots it predicted, the control slot never moved, clean shutdown |
+| the same fixture on the upstream resident | exit 3 (no configuration staging — unchanged, as documented) |
+| `cargo test --offline` | 9/9 |
+
+Two defects the acceptance test found, both fixed: the minted instance handle was derived from
+`ctx.slot_handle`, which is **per slot** — so the retiring and incoming generations of one slot minted the
+same handle and the epoch domain refused the second publication (`port-refused stage=publish_pointers`);
+it now widens the slot's ordinal by a per-mapping mint counter. And the first attempt shifted the engine's
+own handle *tag* into overflow, colliding handles across slots.
+
+Known limitation, stated rather than discovered later: the two coexisting generations of one slot share
+that slot's granted directory and configuration, hence one log path, for the duration of the swap window.
+The module writes whole lines with one `write()`, so the interleaving is line-granular and bounded by the
+transaction.
+
+## Where the refactor was
+
+Implemented in `payload/src/supervisor.rs`. The 706-line work-in-progress patch that carried the first
+half of it has been deleted: the code it described now exists, and a stale patch beside it is a second
+source of truth. `tests/fixture-variants.sh` is the acceptance test, and `verify-descriptor.sh` proves the
+`.cmdl` and the embedded descriptor are the same bytes.
 
 | milestone | state |
 | --- | --- |
@@ -16,12 +42,12 @@ continues from `demo-b/cake/payload/wip/multi-instance-partial.patch` (apply to 
 | entry points derive `i` from `handle`; `create` takes `free_index()` | **done** (in the patch) |
 | function signatures threaded (18 so far) | **partly** |
 | call sites passing the index | **partly** — this is where automated passes started breaking syntax and were stopped |
-| compile errors | **158 → 50** |
+| compile errors | 158 → 0 |
 
-The 50 are: 15 × `E0425` (`i` not in scope — functions still unthreaded), 11 × `E0061` (call sites),
-9 + 2 + 2 × parser errors from automated insertions that landed outside an argument list, 5 × `E0599`
-(`fetch_add` on a slice), 3 × `E0308`, 2 × `E0614`. Remaining work is hand-editing, not design:
-**~2–3 focused hours**, then the acceptance test below decides it.
+The work was mechanical once the design was fixed: the compiler enumerated every site, and the two
+defects that mattered (the per-slot handle mint, and `reset` clearing the mapping-level table pointer)
+were found by running the fixture, not by reading. `tests/fixture-variants.sh` is the assertion that keeps
+them found.
 
 ## The question this answers
 

@@ -1,0 +1,37 @@
+# The supervisor module this demo deploys, in the authoring form.
+#
+# It describes the capsule every slot of the Plan selects: one implementation,
+# one configuration schema, one PERSISTENCE-class resource, one owned thread.
+# `demo-b/cake/src/capsule.rs` builds the same descriptor in Rust, so this file
+# is the reviewable form of that value — `verify-descriptor.sh` compiles it and
+# byte-compares the two, and they are equal or the build fails.
+#
+# What it does NOT describe, and cannot: the child process each instance
+# supervises. Cake's descriptor vocabulary names provisions and requirements
+# *between modules*; a supervised child is not a module, which is why every
+# resident log in this demo reads `bindings=0` and why the Plan, not the
+# descriptor, is where "this slot runs move_group" lives.
+
+format = "cake.module/1"
+
+[implementation]
+name = "dev.shinro.lekiwi.supervisor"
+version = "1.0.0"
+# True in this deployment: the payload holds one instance table of
+# MAX_INSTANCES, so two slots may select this capsule, and a Recreate brings
+# the incoming generation up beside the retiring one.
+multi_instance = true
+
+[config]
+schema = "dev.shinro.lekiwi.supervisor.config"
+schema_version = 2
+encoding = "opaque"
+
+[[resources]]
+name = "supervisor-log"
+class = "persistence"
+rights = ["read", "write"]
+lifetime = "persistent"
+
+[execution]
+mode = "owned-thread"
