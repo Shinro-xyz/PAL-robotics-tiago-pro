@@ -1,0 +1,48 @@
+# The rustc flags the lekiwi-supervisor module ELF is built with in addition to
+# rustflags.txt when, and only when, the resolved target is an AArch64 one
+# (T069, bead ck-ctor, operator directive 2026-09-06). Same format as
+# rustflags.txt: one argument per line, blank lines and lines starting with '#'
+# ignored. crates/lekiwi-supervisor/build.rs is the code location that decides
+# when this file applies; docs/gate1-encoding-decisions.md records the decision
+# citing it.
+#
+# Why this file exists at all.
+#
+#   A cross build of this payload for aarch64-unknown-linux-gnu carried two
+#   load-time constructors, which CAKE-LOAD-001 refuses, while the x86-64 build
+#   of the same package carried none. Nothing in this repository asked for
+#   them. rustc turns the `outline-atomics` target feature on by default for
+#   that target, so an atomic operation compiles to a call to one of the
+#   outline-atomic helpers instead of to an inline instruction sequence; those
+#   helpers are defined in one object of the precompiled `compiler_builtins`
+#   rlib that ships in the AArch64 sysroot, and that object carries a
+#   `.init_array.90` section with two entries, `init_have_lse_atomics` (which
+#   reads AT_HWCAP to decide whether the processor has the ARMv8.1 large system
+#   extensions) and `__init_cpu_features`. Linking the object for its helpers
+#   links its constructors with it. There is no way to keep the helpers and
+#   drop the constructors: the section belongs to the same object file, which
+#   is the granularity a linker resolves an archive at.
+#
+#   Turning the feature off is therefore the fix at the source. The payload's
+#   atomic operations then compile to the ARMv8.0 load-exclusive/store-exclusive
+#   sequences every AArch64 processor implements, the helpers are not called,
+#   the object is not linked, and the module has no `.init_array` at all. What
+#   is given up is a run-time fast path on processors that have the large
+#   system extensions, not correctness and not portability: the resulting
+#   module runs on strictly more AArch64 machines than one built with the
+#   feature's inline alternative would, and it does exactly what it did before.
+#
+# Why it is a separate file rather than two more lines in rustflags.txt.
+#
+#   `outline-atomics` is not a feature name x86-64 knows. Passing it there is
+#   accepted with a warning and ignored, so the native module's bytes would not
+#   move, but the flags a reader of rustflags.txt sees would then describe a
+#   machine that file's payload is not always built for, and a future toolchain
+#   that made an unknown target feature an error rather than a warning would
+#   break the native build for a flag the native build does not need. The
+#   condition is decided in one place, `targets_aarch64` in
+#   crates/lekiwi-supervisor/build.rs, and the flags it selects are committed
+#   here rather than assembled in that script, so the ELF a test loads is still
+#   the ELF a committed file describes.
+-C
+target-feature=-outline-atomics

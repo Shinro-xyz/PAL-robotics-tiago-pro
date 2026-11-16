@@ -1,0 +1,432 @@
+//! The N-slot Plan builder: a deployment and the Plan that names it.
+//!
+//! This is the one thing the Cake workspace does not already have. Its demo
+//! builder (`lekiwi_supervisor::demo::build`) stages one slot whose name and
+//! identity are constants ([`lekiwi_supervisor::wire::SLOT_NAME`]); route B
+//! needs N instances of the same implementation, each with its own
+//! configuration, sharing one capsule digest and one signature.
+//!
+//! # What a build produces
+//!
+//! A content-addressed store holding the signed supervisor capsule and one
+//! configuration blob per slot; a Plan artifact naming every slot and granting
+//! each one PERSISTENCE-class access to its own log directory; and a manifest of
+//! `key value` lines (sorted, no timestamps) so a second process can decide what
+//! was built without reading this one's output.
+//!
+//! # The identity rules, stated because the closure depends on them
+//!
+//! - **`slot_uuid` comes from the slot's name** ([`slot_uuid`]). Two Plans that
+//!   both have a slot called `rsp` name the *same* identity, which is what makes
+//!   "unchanged" a thing the closure can observe rather than a thing the author
+//!   asserts.
+//! - **`implementation_id` and `capsule_digest` come from one capsule.** Every
+//!   slot runs the supervisor payload, so every slot carries the same
+//!   implementation and the same content identity; only `config_digest` differs.
+//!   A swap therefore changes configurations, never code — CAKE-UPD-002's
+//!   "immutable configuration creates a new generation" applies per slot, and the
+//!   slots whose configuration did not change keep their generation and their
+//!   child process.
+//! - **the store is content-addressed and shared by the two Plans.** Building B
+//!   beside A must not re-admit A's objects under new identities, or the closure
+//!   would see a store difference where there is none.
+
+use std::path::{Path, PathBuf};
+
+use cake_artifact;
+use cake_capsule::DOMAIN_IMPLEMENTATION;
+use cake_plan::model::{Plan, PlanResource, PlanSlot};
+use cake_plan::Digest32;
+use cake_runtime::resources;
+use cake_store::Store;
+
+use crate::key::Key;
+use lekiwi_supervisor::{pack, wire};
+
+use crate::config;
+
+/// One slot: a name, the child it supervises, and the few configuration facts
+/// the supervisor needs to stop it.
+#[derive(Debug, Clone)]
+pub struct SlotSpec {
+    /// Stable across Plans. The identity is derived from this string, so a
+    /// slot that keeps its name keeps its `slot_uuid`, its generation and — if
+    /// its configuration is unchanged — its child process.
+    pub name: String,
+    /// The child command and its arguments, exactly as the supervisor will
+    /// `exec` them.
+    pub argv: Vec<String>,
+    /// `KEY=value` pairs in the child's environment. Part of the configuration's
+    /// identity, so this is how a slot is told which end effector it is for.
+    pub env: Vec<String>,
+    /// The signal `terminate_child` sends first; 0 takes the schema's default
+    /// (SIGTERM).
+    pub stop_signal: u32,
+    /// Restarts permitted after the first spawn. `Some(0)` is a one-shot slot:
+    /// spawn once, and its exit is the event the composition layer waits for.
+    pub restart_bound: Option<u32>,
+    /// How long the child gets after the stop signal before escalation.
+    pub terminate_deadline_ns: Option<u64>,
+    /// Run once per observed child exit, whatever ended it.
+    pub safe_stop_argv: Vec<String>,
+}
+
+impl SlotSpec {
+    /// A slot that runs its child and keeps it running.
+    #[must_use]
+    pub fn long_lived(name: &str, argv: Vec<String>) -> Self {
+        Self {
+            name: name.to_string(),
+            argv,
+            env: Vec::new(),
+            stop_signal: 0,
+            restart_bound: None,
+            terminate_deadline_ns: None,
+            safe_stop_argv: Vec::new(),
+        }
+    }
+
+    /// A slot whose child does one job and exits. Its exit — not its health —
+    /// is the completion signal, because a module that spawned a child reports
+    /// HEALTHY (`lekiwi-supervisor/capsule/src/supervisor.rs::recompute_health`).
+    #[must_use]
+    pub fn one_shot(name: &str, argv: Vec<String>) -> Self {
+        Self {
+            restart_bound: Some(0),
+            ..Self::long_lived(name, argv)
+        }
+    }
+}
+
+/// A named set of slots: one Plan's worth.
+#[derive(Debug, Clone)]
+pub struct SlotSet {
+    /// The Plan's name, which is also its Plan file name.
+    pub name: String,
+    pub slots: Vec<SlotSpec>,
+}
+
+impl SlotSet {
+    #[must_use]
+    pub fn new(name: &str, slots: Vec<SlotSpec>) -> Self {
+        Self {
+            name: name.to_string(),
+            slots,
+        }
+    }
+
+    /// The slot with this name, if the set has one.
+    #[must_use]
+    pub fn slot(&self, name: &str) -> Option<&SlotSpec> {
+        self.slots.iter().find(|slot| slot.name == name)
+    }
+}
+
+/// What a build wrote, and the identities a caller needs to act on it.
+#[derive(Debug, Clone)]
+pub struct Staged {
+    /// The store, which is also the resident's state root.
+    pub store_root: PathBuf,
+    /// The Plan artifact the resident configuration's `plan_artifact` names.
+    pub plan_artifact: PathBuf,
+    /// Per slot: its identity, its capsule's identity and its configuration's.
+    /// Two Plans compared field by field is the whole of "which slots changed" —
+    /// and because the capsule identity is derived from the slot's name, an
+    /// unchanged slot compares equal on both digests and a changed one differs on
+    /// the configuration alone.
+    pub slots: Vec<StagedSlot>,
+    /// The public half of the key that verifies the capsule.
+    pub public_key: [u8; 32],
+}
+
+/// One slot as staged: what the Plan says and what the closure will compare.
+#[derive(Debug, Clone)]
+pub struct StagedSlot {
+    pub name: String,
+    pub slot_uuid: [u8; 16],
+    /// This slot's capsule, and the artifact it was written to.
+    pub capsule_digest: [u8; 32],
+    pub capsule_artifact: PathBuf,
+    pub config_digest: [u8; 32],
+    pub config_artifact: PathBuf,
+    pub relative_data_directory: PathBuf,
+}
+
+impl Staged {
+    /// The manifest, as `key value` lines in sorted key order, no timestamps.
+    /// One line per fact a second process needs; slot lines are prefixed with
+    /// the slot's name so two slots' facts can never be confused.
+    #[must_use]
+    pub fn manifest(&self) -> Vec<(String, String)> {
+        let mut rows: Vec<(String, String)> = vec![
+            ("store_root".into(), self.store_root.display().to_string()),
+            (
+                "plan_artifact".into(),
+                self.plan_artifact.display().to_string(),
+            ),
+            ("public_key".into(), hex(&self.public_key)),
+            ("slots".into(), self.slots.len().to_string()),
+        ];
+        for slot in &self.slots {
+            rows.push((format!("slot.{}.uuid", slot.name), hex(&slot.slot_uuid)));
+            rows.push((
+                format!("slot.{}.capsule", slot.name),
+                slot.capsule_artifact.display().to_string(),
+            ));
+            rows.push((
+                format!("slot.{}.capsule_digest", slot.name),
+                hex(&slot.capsule_digest),
+            ));
+            rows.push((
+                format!("slot.{}.config_digest", slot.name),
+                hex(&slot.config_digest),
+            ));
+            rows.push((
+                format!("slot.{}.config_artifact", slot.name),
+                slot.config_artifact.display().to_string(),
+            ));
+            rows.push((
+                format!("slot.{}.data_directory", slot.name),
+                slot.relative_data_directory.display().to_string(),
+            ));
+        }
+        rows.sort();
+        rows
+    }
+}
+
+/// What a caller may vary about one build.
+#[derive(Debug, Clone)]
+pub struct BuildOptions {
+    /// The directory the store, the Plan and the capsule files are written
+    /// under. Two Plans of one deployment share it, so the second build reuses
+    /// the first's admitted objects instead of duplicating them.
+    pub out_dir: PathBuf,
+    /// Every child's working directory is created under here, one per slot, so
+    /// two children cannot write over each other's files.
+    pub child_cwd_root: PathBuf,
+}
+
+impl BuildOptions {
+    #[must_use]
+    pub fn new(out_dir: PathBuf) -> Self {
+        let child_cwd_root = out_dir.join("child-cwd");
+        Self {
+            out_dir,
+            child_cwd_root,
+        }
+    }
+}
+
+/// The `slot_uuid` of a slot named `name`.
+///
+/// Derived, not assigned: a table of identities would be a second place to keep
+/// in step with the slot names, and the one property the closure needs —
+/// "`rsp` in Plan A is `rsp` in Plan B" — follows from the name and nothing
+/// else.
+#[must_use]
+pub fn slot_uuid(name: &str) -> [u8; 16] {
+    cake_artifact::id128(crate::DOMAIN_SLOT, name)
+}
+
+/// Build one slot set under `options.out_dir`, signed with `key`.
+///
+/// # Errors
+/// A message naming what failed: a directory that could not be created, a store
+/// that would not admit an object, or a Plan that does not compile.
+pub fn build(options: &BuildOptions, set: &SlotSet, key: &Key) -> Result<Staged, String> {
+    if set.slots.is_empty() {
+        return Err(format!("slot set '{}' names no slots", set.name));
+    }
+    let mut seen: Vec<&str> = Vec::new();
+    for slot in &set.slots {
+        if slot.argv.is_empty() {
+            return Err(format!("slot '{}' names no child command", slot.name));
+        }
+        if seen.contains(&slot.name.as_str()) {
+            return Err(format!(
+                "slot '{}' appears twice in '{}'",
+                slot.name, set.name
+            ));
+        }
+        seen.push(&slot.name);
+    }
+
+    let plans_dir = options.out_dir.join("plans");
+    let artifacts_dir = options.out_dir.join("artifacts");
+    for dir in [&plans_dir, &artifacts_dir, &options.child_cwd_root] {
+        std::fs::create_dir_all(dir)
+            .map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+    }
+
+    // One capsule per slot: their payload and their descriptor, with a
+    // `build_id` derived from the slot's own name. A capsule cannot back two
+    // slots — the payload refuses a second live instance — so the capsule set is
+    // as wide as the slot set. See [`crate::capsule`].
+    let profile = pack::profile();
+    let store = Store::open(&options.out_dir.join("state-root"))
+        .map_err(|e| format!("cannot open the store: {e}"))?;
+
+    let implementation_id = cake_artifact::id128(DOMAIN_IMPLEMENTATION, wire::IMPLEMENTATION_NAME);
+    let persistence = resources::class_id(cake_runtime::fixture::persistence_class_name());
+
+    let mut plan_slots: Vec<PlanSlot> = Vec::new();
+    let mut plan_resources: Vec<PlanResource> = Vec::new();
+    let mut staged_slots: Vec<StagedSlot> = Vec::new();
+
+    for slot in &set.slots {
+        let capsule_bytes = crate::capsule::signed_capsule(&profile, &slot.name, key);
+        let capsule_path = artifacts_dir.join(format!("{}.{}.cakecap", set.name, slot.name));
+        std::fs::write(&capsule_path, &capsule_bytes)
+            .map_err(|e| format!("cannot write {}: {e}", capsule_path.display()))?;
+
+        // The binding check, on the capsule this build actually produced: the
+        // public half the caller will trust must verify the signature the seed
+        // just made. Their builder checks theirs (`demo::build`); ours is a
+        // different manifest, so ours is checked rather than inherited.
+        let capsule = cake_capsule::Capsule::read(&capsule_bytes, &profile.digest().bytes)
+            .map_err(|e| {
+                format!(
+                    "slot '{}': the signed capsule does not read back: {e:?}",
+                    slot.name
+                )
+            })?;
+        capsule.verify_signature(key.public_key()).map_err(|e| {
+            format!(
+                "slot '{}': the declared public key does not verify this capsule's signature: {e:?}",
+                slot.name
+            )
+        })?;
+        let (capsule_digest, _) = store.admit(&capsule_bytes).map_err(|e| {
+            format!(
+                "slot '{}': capsule not admitted to the store: {e}",
+                slot.name
+            )
+        })?;
+
+        let cwd = options.child_cwd_root.join(&slot.name);
+        std::fs::create_dir_all(&cwd)
+            .map_err(|e| format!("cannot create {}: {e}", cwd.display()))?;
+        let config_bytes = config::encode(slot, &cwd);
+        let (config_digest, _) = store
+            .admit(&config_bytes)
+            .map_err(|e| format!("slot '{}': configuration not admitted: {e}", slot.name))?;
+        let config_artifact = artifacts_dir.join(format!("{}.{}.config", set.name, slot.name));
+        std::fs::write(&config_artifact, &config_bytes)
+            .map_err(|e| format!("cannot write {}: {e}", config_artifact.display()))?;
+
+        let uuid = slot_uuid(&slot.name);
+        plan_slots.push(PlanSlot {
+            slot_uuid: uuid,
+            implementation_id,
+            capsule_digest: Digest32::new(capsule_digest),
+            config_digest: Digest32::new(config_digest),
+            config_schema_id: config::schema_id(),
+            config_schema_version: wire::SCHEMA_VERSION,
+            // Specification 12.2 assigns no bit at v1.0: carried opaque, zero.
+            flags: 0,
+            slot_name: slot.name.clone(),
+            impl_name: wire::IMPLEMENTATION_NAME.to_string(),
+        });
+        plan_resources.push(PlanResource {
+            slot: uuid,
+            resource_class_id: persistence,
+            name: config::resource_name().to_string(),
+            // Specification 14.2 publishes no numeric encoding for the v1
+            // rights vocabulary; zero rather than an invented bit.
+            rights: 0,
+        });
+        staged_slots.push(StagedSlot {
+            name: slot.name.clone(),
+            slot_uuid: uuid,
+            capsule_digest,
+            capsule_artifact: capsule_path,
+            config_digest,
+            config_artifact,
+            relative_data_directory: config::relative_data_directory(slot),
+        });
+    }
+
+    let plan = Plan {
+        target_profile_digest: Digest32::new(profile.digest().bytes),
+        // An opaque identity in Specification 12.1, naming what this Plan is.
+        policy_digest: Digest32::new(cake_artifact::sha256(b"dev.shinro.tiago.demo plan policy")),
+        slots: plan_slots,
+        bindings: Vec::new(),
+        resources: plan_resources,
+        lifecycle_edges: Vec::new(),
+    };
+    let artifact = plan
+        .compile()
+        .map_err(|e| format!("the Plan for '{}' does not compile: {e}", set.name))?;
+    let plan_artifact = plans_dir.join(format!("{}.cakepln", set.name));
+    std::fs::write(&plan_artifact, &artifact)
+        .map_err(|e| format!("cannot write {}: {e}", plan_artifact.display()))?;
+
+    Ok(Staged {
+        store_root: options.out_dir.join("state-root"),
+        plan_artifact,
+        slots: staged_slots,
+        public_key: *key.public_key(),
+    })
+}
+
+/// Two stagings compared slot by slot: which slots are identical, which changed,
+/// which are only in one. This is the *prediction* the demo checks the engine
+/// against — the engine computes its own answer, and the demo asserts the two
+/// agree instead of assuming they do.
+#[must_use]
+pub fn diff(left: &Staged, right: &Staged) -> SlotDiff {
+    let mut unchanged = Vec::new();
+    let mut changed = Vec::new();
+    let mut removed = Vec::new();
+    let mut added = Vec::new();
+    for slot in &left.slots {
+        match right.slots.iter().find(|s| s.slot_uuid == slot.slot_uuid) {
+            None => removed.push(slot.name.clone()),
+            Some(other) if other.config_digest == slot.config_digest => {
+                unchanged.push(slot.name.clone())
+            }
+            Some(_) => changed.push(slot.name.clone()),
+        }
+    }
+    for slot in &right.slots {
+        if !left.slots.iter().any(|s| s.slot_uuid == slot.slot_uuid) {
+            added.push(slot.name.clone());
+        }
+    }
+    SlotDiff {
+        unchanged,
+        changed,
+        removed,
+        added,
+    }
+}
+
+/// The four lists [`diff`] produces, each sorted by the slot set's own order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SlotDiff {
+    pub unchanged: Vec<String>,
+    pub changed: Vec<String>,
+    pub removed: Vec<String>,
+    pub added: Vec<String>,
+}
+
+impl SlotDiff {
+    /// The number of slots a swap of this pair must touch.
+    #[must_use]
+    pub fn touched(&self) -> usize {
+        self.changed.len() + self.removed.len() + self.added.len()
+    }
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// A path under `root`, for callers that want to name a slot's directory without
+/// knowing the store's layout.
+#[must_use]
+pub fn data_directory(root: &Path, slot: &StagedSlot) -> PathBuf {
+    root.join(&slot.relative_data_directory)
+}

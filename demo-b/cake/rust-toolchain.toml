@@ -1,0 +1,5 @@
+[toolchain]
+# Pinned to the same toolchain the Cake workspace pins, so the capsule payload
+# our build assembles is the payload their resident was built to admit.
+channel = "1.97.1"
+components = ["rustfmt", "clippy"]
