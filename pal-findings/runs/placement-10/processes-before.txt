@@ -1,0 +1,7 @@
+tail -f /dev/null 
+gzserver -s libgazebo_ros_init.so -s libgazebo_ros_factory.so /opt/ros/humble/share/pal_gazebo_worlds/worlds/empty.world --ros-args --param publish_rate:=200.0 
+/usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_description robot_state_publisher.launch.py end_effector_right:=gripper end_effector_left:=gripper use_sim_time:=True 
+/bin/sh -c for p in /proc/[0-9]*; do tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
+/home/adilfaisal01/exchange/demo-b/cake/bin/plan-resident-fork --config /opt/demo/probe-10/resident.conf 
+/bin/sleep infinity 
+/usr/bin/python3 /opt/ros/humble/bin/ros2 launch pal_gazebo_worlds pal_gazebo.launch.py world_name:=empty gzclient:=False gazebo_version:=classic 

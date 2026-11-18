@@ -1,0 +1,4 @@
+tail -f /dev/null 
+gzserver -s libgazebo_ros_init.so -s libgazebo_ros_factory.so /opt/ros/humble/share/pal_gazebo_worlds/worlds/empty.world --ros-args --param publish_rate:=200.0 
+/opt/ros/humble/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_82_pgvv6 
+/bin/sh -c for p in /proc/[0-9]*; do tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 

@@ -1,0 +1,3 @@
+built pal-probe 5ceee97e7df3361a…
+exec resident-binary-runs (rc=1 on a no-arguments invocation)
+FAIL the resident did not become ready inside the container

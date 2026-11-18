@@ -1,0 +1,3 @@
+usage:
+  tiago-plan build --out-dir DIR (--gate-fixture-key | --signing-key-file PATH) --set stub-a|stub-b|stub-c
+  tiago-plan diff --a MANIFEST --b MANIFEST
