@@ -1,0 +1,3 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]"}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=d0ae2305768cd40d796059fce56d03489213b3fea31308ab3542d47c9d655603 epoch=2 resources=8 slots=8"}
+{"check":"verdict","ok":false,"detail":"boot: spawners refused — fail missing=joint_state_broadcaster"}

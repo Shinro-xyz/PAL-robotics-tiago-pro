@@ -1,0 +1,12 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]"}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=98a205d8030b23b7dfdbc215e04decc0722e4c9f3c78df29559536df144d5e38 epoch=2 resources=8 slots=8"}
+{"check":"boot-description","ok":true,"detail":"the gripper link is in /robot_description (present:1)"}
+{"check":"snapshot-before","ok":true,"detail":"gzserver=171 robot_state_publisher=173 move_group-launches=1 gens=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ]"}
+{"check":"rollback-target","ok":true,"detail":"a no-op commit of the active Plan makes it a durable rollback target (phase=COMPLETED)"}
+{"check":"apply-plan","ok":true,"detail":"COMPLETED in 130ms (script clock, docker included)"}
+{"check":"gz-witness","ok":true,"detail":"gzserver pid 171 -> 171: the one slot the closure left alone"}
+{"check":"controllers","ok":true,"detail":"active=[arm_left_controller arm_right_controller head_controller joint_state_broadcaster torso_controller] expected=[arm_left_controller arm_right_controller head_controller joint_state_broadcaster torso_controller]"}
+{"check":"description","ok":true,"detail":"the description answers and the gripper link is gone (absent:0)"}
+{"check":"plan-check","ok":true,"detail":"4 lines; ik and plan both answered"}
+{"check":"verdict","ok":true,"detail":"kept: pal-gripper -> pal-noee; gens before=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ] after=[gs1:2 gs2:2 gz:1 mg:2 model-swap:2 pm2:2 rsp:2 spawners:2 ]"}
+{"check":"teardown","ok":false,"detail":"kinds of process outliving the resident=4"}

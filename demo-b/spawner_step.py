@@ -42,6 +42,7 @@ from __future__ import annotations
 import contextlib
 import os
 import select
+import shutil
 import signal
 import subprocess
 import sys
@@ -55,6 +56,15 @@ from helpers import contract  # noqa: E402
 #: killed. The module's own terminate deadline is 20 s (`config.rs`
 #: `TERMINATE_DEADLINE_NS`), so this leaves it room to reap us cleanly.
 TERM_GRACE_S = 10.0
+
+#: The service the controller manager advertises. The spawners below wait for it
+#: themselves, but each has its own DDS discovery and the whole launch starts at once: measured
+#: (cake-swap-6) with all seven spawners racing a controller manager that was still forming,
+#: `joint_state_broadcaster` and `gripper_left_controller` sat at "waiting for service
+#: /controller_manager/list_controllers" and never recovered inside the deadline. That is the
+#: same stall `rswap-2` recorded, and a longer deadline does not fix a wait with no retry — the
+#: fix is to open the gate only once the service is discoverable from this process.
+CONTROLLER_MANAGER_SERVICE = "/controller_manager/list_controllers"
 
 #: How long one read waits before the loop re-checks the stop request. A blocking read
 #: would only notice SIGTERM when its own timeout expired — up to `PER_CONTROLLER_DEADLINE_S`
@@ -82,6 +92,31 @@ def launch_command(value: str) -> list[str]:
     if override:
         return override.split("\x1f") if "\x1f" in override else override.split()
     return pal_launch(value)
+
+
+def wait_for_service(service: str, until: float, stop_check) -> None:
+    """Wait until `service` is in the node's service list, or the deadline passes.
+
+    `ros2 service list` rather than rclpy: this step already spawns the launch, one CLI poll
+    every couple of seconds is cheaper than a second participant, and `--no-daemon` is required
+    in this container (`ros2` otherwise answers `xmlrpc.client.Fault: !rclpy.ok()`).
+    """
+    ros2 = shutil.which("ros2") or "/opt/ros/humble/bin/ros2"
+    while True:
+        stop_check()
+        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+            done = subprocess.run(  # noqa: S603 - a fixed argv, no shell
+                [ros2, "service", "list", "--no-daemon"],
+                capture_output=True,
+                text=True,
+                timeout=max(5.0, min(20.0, contract.remaining(until))),
+                check=False,
+            )
+            if service in done.stdout:
+                return
+        if contract.expired(until):
+            raise contract.Timeout(f"{service} was never discoverable")
+        time.sleep(min(1.0, contract.remaining(until)))
 
 
 class Output:
@@ -161,6 +196,22 @@ def main() -> int:
 
     say = lambda line=None: print(line or "", flush=True)  # noqa: E731
 
+    # The stop request is honoured by every wait in this step, not only by the launch loop: a
+    # step that spends its whole budget waiting for a service must still exit when the
+    # transaction abandons it.
+    stopped = {"asked": False}
+
+    def on_stop(_signal, _frame):
+        stopped["asked"] = True
+
+    def stopped_check() -> None:
+        if stopped["asked"]:
+            say("spawner_step: stop requested before the launch; exiting without a verdict")
+            raise SystemExit(143)
+
+    signal.signal(signal.SIGTERM, on_stop)
+    signal.signal(signal.SIGINT, on_stop)
+
     # 1. The model must exist before a controller can be loaded into it.
     reader = contract.VerdictReader(verdict_dir, wait_verdict, not_before=started)
     say(f"spawner_step: waiting up to {wait_deadline:.0f} s for {wait_verdict} to succeed")
@@ -176,7 +227,18 @@ def main() -> int:
         return 11
     say(f"spawner_step: {wait_verdict} succeeded ({detail})")
 
-    # 2. Run PAL's launch and watch its readiness line.
+    # 2. The controller manager must be discoverable *before* the spawners start, or they race
+    #    its discovery and some of them wait forever.
+    say(f"spawner_step: waiting up to {wait_deadline:.0f} s for {CONTROLLER_MANAGER_SERVICE}")
+    try:
+        wait_for_service(CONTROLLER_MANAGER_SERVICE, contract.deadline(wait_deadline), stopped_check)
+    except contract.Timeout as timeout:
+        say(f"spawner_step: {timeout}")
+        contract.write(verdict_dir, slot, False, f"controller-manager-not-ready {detail_text(timeout)}")
+        return 11
+    say("spawner_step: the controller manager is discoverable")
+
+    # 3. Run PAL's launch and watch its readiness line.
     cmd = launch_command(value)
     say(f"spawner_step: launching {' '.join(cmd)}")
     proc = subprocess.Popen(  # noqa: S603 - the argv is this slot's configuration
@@ -187,14 +249,6 @@ def main() -> int:
         bufsize=0,
     )
     output = Output(proc.stdout)
-
-    stopped = {"asked": False}
-
-    def on_stop(_signal, _frame):
-        stopped["asked"] = True
-
-    signal.signal(signal.SIGTERM, on_stop)
-    signal.signal(signal.SIGINT, on_stop)
 
     seen: list[str] = []
     launch_at = contract.deadline(per_controller)

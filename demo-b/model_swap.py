@@ -143,7 +143,7 @@ class FakeBackend:
         except OSError as error:
             raise RuntimeError(f"cannot write the fake world at {self.world}: {error}") from error
 
-    def has(self, name: str, until: float) -> bool:
+    def corroborate(self, name: str, until: float) -> bool | None:
         while True:
             if name in self._models():
                 return True
@@ -257,18 +257,35 @@ class RosBackend:
             print(f"model_swap:   {line}", flush=True)
         if done.returncode != 0:
             raise RuntimeError(f"spawn_entity.py exited {done.returncode}")
+        # gazebo's own answer, from the service call the spawner made: this is a confirmation
+        # and not a hope. `spawn_entity.py` prints it only after `/spawn_entity` returned
+        # success=true, so an exit 0 without it is the failure this line catches.
+        if "successfully spawned" not in (done.stdout + done.stderr).lower():
+            raise RuntimeError(f"spawn_entity.py did not confirm the spawn for {name}")
 
-    def has(self, name: str, until: float) -> bool:
-        client = self._client(self.GetWorldProperties, "/get_world_properties", until)
+    def corroborate(self, name: str, until: float) -> bool | None:
+        """Ask the world for the entity, when the world offers a way to ask.
+
+        `None` means the question cannot be put: gazebo's `/get_world_properties` is not
+        advertised by this stack (measured: the gazebo-only `gz` slot runs
+        `libgazebo_ros_init.so` and `libgazebo_ros_factory.so`, and while `/delete_entity`
+        and `/spawn_entity` answer, the world query never appears). The spawn is still
+        confirmed — by `spawn_entity.py`'s own success line, which it prints only after the
+        service said yes — so a missing query is a fact about the stack to record, not a
+        reason to fail a swap that worked.
+        """
+        try:
+            client = self._client(self.GetWorldProperties, "/get_world_properties", until)
+        except contract.Timeout:
+            return None
         while True:
             future = client.call_async(self.GetWorldProperties.Request())
             self.rclpy.spin_until_future_complete(
                 self.node, future, timeout_sec=min(5.0, contract.remaining(until))
             )
-            if future.done() and future.result() is not None:
-                names = list(future.result().model_names)
-                if name in names:
-                    return True
+            answered = future.done() and future.result() is not None
+            if answered and name in list(future.result().model_names):
+                return True
             if contract.expired(until):
                 return False
             self._pump(min(POLL_S, contract.remaining(until)))
@@ -359,14 +376,21 @@ def main() -> int:
         if Stop.asked:
             return 143
 
-        # 5. Say it only after asking the world.
+        # 5. Corroborate if the world will answer. A `False` here is a real failure — the
+        #    spawner said yes and the world disagrees — while `None` is "this stack advertises
+        #    no world query", which is recorded rather than treated as one.
         try:
-            if not world.has(entity, overall):
-                return fail(f"entity-not-present {entity}")
-        except contract.Timeout as timeout:
-            return fail(f"world-query-failed {one_line(timeout)}")
-
-        contract.write(verdict_dir, slot, True, f"spawned {entity} for {value}")
+            corroborated = world.corroborate(entity, overall)
+        except contract.Timeout:
+            corroborated = None
+        if corroborated is False:
+            return fail(f"entity-not-present {entity}")
+        detail = (
+            f"spawned {entity} for {value}"
+            if corroborated
+            else f"spawned {entity} for {value} (world query unavailable)"
+        )
+        contract.write(verdict_dir, slot, True, detail)
         say(f"model_swap: {entity} is in the world for {value}")
         return 0
     finally:

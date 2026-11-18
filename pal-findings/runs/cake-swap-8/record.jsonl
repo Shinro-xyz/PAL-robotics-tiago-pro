@@ -1,0 +1,11 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]"}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=8fc7f5013229684396bfc35d691963f5c8da9d038cf74320dbcf502fed65b132 epoch=2 resources=8 slots=8"}
+{"check":"boot-description","ok":false,"detail":"gripper link occurrences=0"}
+{"check":"snapshot-before","ok":true,"detail":"gzserver=170 robot_state_publisher=204 move_group-launches=1 gens=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ]"}
+{"check":"rollback-target","ok":true,"detail":"a no-op commit of the active Plan makes it a durable rollback target (phase=COMPLETED)"}
+{"check":"apply-plan","ok":true,"detail":"COMPLETED in 111ms (script clock, docker included)"}
+{"check":"gz-witness","ok":true,"detail":"gzserver pid 170 -> 170: the one slot the closure left alone"}
+{"check":"controllers","ok":true,"detail":"active=[arm_left_controller arm_right_controller head_controller joint_state_broadcaster torso_controller] expected=[arm_left_controller arm_right_controller head_controller joint_state_broadcaster torso_controller]"}
+{"check":"description","ok":true,"detail":"the gripper link is gone from /robot_description (occurrences=0)"}
+{"check":"plan-check","ok":true,"detail":"4 lines; ik and plan both answered"}
+{"check":"verdict","ok":false,"detail":"rolled-back: the stack did not come up within 420s — model='ok spawned tiago-pro for no-end-effector (world query unavailable)' spawners='ok activated 5 controllers' controllers='arm_left_controller arm_right_controller head_controller joint_state_broadcaster torso_controller' expected='arm_left_controller arm_right_controller gripper_left_controller gripper_right_controller head_controller joint_state_broadcaster torso_controller'"}

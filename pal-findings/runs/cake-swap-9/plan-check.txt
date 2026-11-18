@@ -1,0 +1,4 @@
+tf   PASS  base_footprint -> arm_right_7_link after 1.0s
+ik   PASS  arm_right_7_link at its own pose -> error_code=1 joints=21
+plan PASS  arm_right_1_joint +0.05 rad -> error_code=1 trajectory_points=80
+--- ok
