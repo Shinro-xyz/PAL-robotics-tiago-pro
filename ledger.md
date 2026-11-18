@@ -48,6 +48,126 @@ May touch: `README.md` only.
 
 ### Status log
 
+**2026-11-18 (night) — O.4 measured: placement HOLDS in the container, and the first contact found two
+more table defects.** `demo-b/probe-placement.sh` runs 14 and 15 (evidence:
+`pal-findings/runs/placement-{14,15}/`) start a **three-slot** PAL plan (`gz` gazebo-only, `rsp` for
+`pal-pro-gripper`, a `witness` that is `/bin/sleep`), built *inside* the container, under
+`signature_policy = require`. Held: both binaries execute (glibc 2.34 needed vs 2.35 present), a module's
+child is a real `ros2 launch`, `gzserver` and `robot_state_publisher` appear as its own children, `rsp`
+publishes a 102 332-byte URDF carrying `gripper_right_grasping_link`, a clean shutdown exits 0 and
+**leaves no orphans**, and the plan digest is identical across runs. Write-up:
+`demo-b/FINDING-first-container-contact.md`.
+
+What only the container could tell us — five findings, two of them table defects that would each have
+wasted a demo run:
+
+| # | finding | fix |
+| --- | --- | --- |
+| **C1** | `end_effector_right:=gripper` is not a value PAL accepts; its choices are `pal-pro-gripper / custom / no-end-effector / allegro-hand`. The rsp slot died 3 times and gave up **while the slot still read ACTIVE** | the table passes `pal-pro-gripper`; pinned by `the_end_effector_value_is_one_pal_accepts` |
+| **C2** | SIGTERM to `ros2 launch` kills python and **orphans its nodes** — run 13 left `gzserver` + `robot_state_publisher` alive after a clean shutdown | every launch-shaped slot stops with **SIGINT** (`SIGINT_STOP`); our helpers keep SIGTERM. Runs 14/15: no orphans. Pinned by a test |
+| C3 | the wrapper's `set -u` made `setup.bash` fatal ("AMENT_TRACE_SETUP_FILES: unbound variable"): all three slots ACTIVE, zero children | `set -e` only |
+| C4 | the resident refuses a store it does not own (host user vs container root) | the deployment is built **inside** the container; evidence comes out via `docker exec cat` |
+| C5 | `ros2` in this container faults with `!rclpy.ok()` without `--no-daemon`, and `topic echo --once --qos-durability transient_local /robot_description` receives nothing while `param get` answers instantly | probe uses `param get --no-daemon`; `model_swap.py`'s own subscription is now an assumption to check, not a fact |
+
+`cargo test --offline` **11/11 + 9/9**; probe green twice, same plan digest. Still `[unverified]`:
+`model_swap.py`'s ROS backend, the gates, `mg`/`pm2`/`gs*`, and any transaction — i.e. N.4/N.6.
+
+**2026-11-18 (evening) — N.5 written, and a stress pass found six things before the container could.**
+The three helpers now exist: `demo-b/model_swap.py` (wait for the description marker → gazebo →
+delete → spawn → confirm), `demo-b/spawner_step.py` (wait for the model verdict → run PAL's
+`default_controllers.launch.py` → parse `Configured and activated` → kill the tree at readiness),
+`demo-b/gated_launch.py` (wait → `exec` PAL's launch), over one shared contract
+`demo-b/helpers/contract.py` (atomic verdicts, freshness, deadlines, ANSI-stripped names).
+
+What the stress pass changed — each was a silent failure mode, none of them Cake's:
+
+| # | finding |
+| --- | --- |
+| S1 | the previous swap's verdict is on disk when the next one starts ⇒ a reader now refuses any verdict older than its own start (`STALE_TOLERANCE_S = 0.5`) |
+| S2 | PAL's launch files cannot wait, so four slots get a **gate process** in front that `exec`s the launch — the design's "the child waits" was unimplementable for them |
+| S3 | the step's child is a new process group ⇒ teardown is `killpg`, and the read loop polls in 0.2 s slices |
+| S4 | the readiness line wraps the controller name in ANSI ⇒ parse names, never count phrases |
+| S5 | *(bug)* the stop flag was only re-read when a read expired — up to 45 s, past the module's 20 s terminate deadline, i.e. SIGKILL and an orphaned launch tree. Found by the suite hanging, not by reading |
+| S6 | `model-swap` had three separate deadlines (390 s worst case) while its consumer waited 90 s ⇒ one overall deadline per step, and `GATE_WAIT_S > spawners' budget > model's budget`, asserted (`every_consumer_outwaits_its_producer`) |
+
+Verification, all on the host: `python3 demo-b/tests/test_helpers.py` **5/5** (ordering, stale verdict,
+named deadline, nested teardown, atomic write — no ROS, fake backends); `cargo test --offline`
+**9/9 + 9/9**; `tiago-plan diff --a <pal-gripper> --b <pal-noee>` still `unchanged gz` + 7 changed;
+`tests/fixture-swap.sh --resident fork`, `--resident upstream`, `tests/fixture-overlap.sh` all hold.
+Still `[unverified]`: every ROS call in `model_swap.py`'s ROS backend, and anything at all inside the
+container.
+
+Next: O.4 (the placement probe, fork resident, gazebo-only `gz` + one real `rsp`) and N.4/N.6 (the
+driver that reads the verdicts and either keeps the swap or calls `request-rollback`).
+
+**2026-11-18 (later still) — O.3 done, and the slot table had a fourth defect that would have failed the
+first container run.** The table moved from the binary into `demo-b/cake/src/pal.rs` (so it can be
+asserted, not just declared) and `tests/pal.rs` pins it with 7 tests. `cargo test --offline` **16/16**
+(7 new + 9 existing); `tiago-plan diff --a <pal-gripper> --b <pal-noee>` still answers
+`unchanged gz` / `changed gs1 gs2 mg model-swap pm2 rsp spawners`; the three stub fixtures still pass.
+
+What changed, all found by reading PAL's files and the image rather than by running a slot:
+
+| # | defect | fix | pinned by |
+| --- | --- | --- | --- |
+| D1 | `gz` named the **aggregate** `tiago_pro_gazebo.launch.py`, which also starts rsp, robot_spawn and the controller spawners (`:209-250`) ⇒ two `rsp`s from boot | `pal_gazebo_worlds/pal_gazebo.launch.py world_name:=empty gzclient:=False gazebo_version:=classic` + `GAZEBO_MODEL_PATH` in env | `the_gz_slot_is_gazebo_and_not_the_aggregate_launch` |
+| D2 | `gs1`/`gs2` ran `ros2 run gripper_grasper_srv …` — that package does not exist; the executable is in `pal_pro_gripper_wrapper` and takes a `side` | `ros2 launch pal_pro_gripper_wrapper pal_pro_gripper_wrapper.launch.py side:=right` (resp. `left`) | `has_a_gripper_is_a_fact_about_the_robot_not_a_substring` |
+| D3 | "has a gripper" was `ee.contains("end-effector")` — right for these two spellings by coincidence | an explicit `Ee { value, has_gripper }` | same test |
+| **D4** | the `pal-*` slots declared **no environment**; the module `execve`s with exactly the config's env and inherits nothing, so `ros2` starts and dies importing `ament_index_python` — six slots, three restarts each, a fault | a deployed wrapper `child/ros-env.sh` (sources `/opt/ros/humble/setup.bash`, `exec`s), every slot's `argv[0]`, with `PATH`/`HOME` as the only inherited facts | `every_slot_is_started_through_the_ros_wrapper`, `the_wrapper_sources_the_distribution_and_becomes_its_argument` |
+
+The ordering predicates are now configuration (`EE_MARKER`/`EE_MARKER_PRESENT`, `VERDICT_DIR`,
+`WAIT_VERDICT`, the three deadlines, `EXPECTED_CONTROLLERS`), so **a change to when a helper may start is a
+Plan diff** — `the_ordering_predicates_are_configuration_so_a_plan_diff_shows_them` asserts both halves,
+including `gz`'s argv *and* env being byte-identical across the two values (criterion 1 by construction).
+Write-up: `demo-b/DESIGN-swap-ordering.md`. Still `[unverified]`: none of it has run in the container, and
+the two helper scripts the Plans name (`model_swap.py`, `spawner_step.py`) do not exist yet.
+
+**2026-11-18 (later) — O.1 measured, and it refutes the entry below.** `tests/fixture-overlap.sh`
+(new `order-a`/`order-b` sets: two slots of four recreated, neither adjacent nor alphabetical;
+`tests/stamp-child.sh` stamps each child's own fork and exit; `tests/overlap-report.py` does the
+arithmetic) over 8 consecutive runs on the fork resident:
+
+| number | value |
+| --- | --- |
+| `stop-before-start` per recreated slot | **+3.3 … +4.6 ms** (alpha) and **+23.6 … +25.2 ms** (zeta) |
+| two live children of one slot | **never**, 8/8 |
+| start wave (first→last incoming fork) | **0.0 … 0.1 ms** |
+| fork order | **the Plan's slot order** (pids ascending), not alphabetical |
+| `apply-plan`, request→answer | **55 … 77 ms**, one run at **4087 ms** |
+
+**The correction:** the entry below read the creates loop (`composition.rs:1642-1682`) and concluded
+both generations coexist for the whole window. True of the module **instance**, false of the **child**:
+the transaction's phases are `Quiescing → prepare_quiesce` (which the supervisor answers only after its
+thread has SIGTERM'd, deadline-killed and **reaped** the child — `supervisor.rs:933-948, 878-920, 1378-1403`)
+then `Activating → bring_up_incoming` (fork). A supervisor-backed slot is therefore **stop-then-start at
+the child**, and the multi-instance payload fork is about holding two *instances*, not two children.
+Write-up: `demo-b/FINDING-transaction-ordering.md`.
+
+**What it does to the rest of this plan:** O.2's subject changes. There is no double-publisher window to
+tolerate, so the predicates are not "tolerate two live generations" but "wait for the new one":
+`model-swap` waits for the new `rsp` (the old is already dead), `spawners` for the model swap, `mg`/`pm2`
+for their description, `gs1`/`gs2` for nothing. O.1's overlap columns are kept as the assertion that this
+stays true. **New, unexplained:** 1 apply in 8 took 4.1 s (both slots' gaps ~4.0 s, so between the last
+retire and the first create), which puts a floor of seconds — not milliseconds — under every readiness
+deadline. Recorded as an open question in the finding, not chased further today.
+
+**2026-11-18 — resumption. Yesterday's open question (ordering inside one transaction) answered
+from code, derived:**
+
+- The composed commit creates the incoming generations with a loop over `changed`
+  (`cake-runtime/src/composition.rs:1642-1682`): **fork order = the order `plan_actions` returns**, i.e.
+  the Plan's own slot order. The supervisor payload forks the child in `create()`.
+- `activation_order()` is literally slot order (`composition.rs:1325-1327`), not the Model's lifecycle
+  edges — the edges gate the *deactivation* barrier's reverse order, not a start wave.
+- There is **no readiness gate** between creates: the gate only closes after ALL creates
+  (`composition.rs:1685-1690`), then swap → bind → initialize → stand_by → activate, and the retiring
+  generations are drained and destroyed afterwards. Consequence: **both generations of every changed
+  slot coexist for the whole window** — two `robot_state_publisher` instances with different end-effector
+  parameters can be live at once. **(Corrected above: this is the module instance, not the child.)**
+- So the ordering the swap needs (rsp(new) → model swap → spawners → mg/pm2) CANNOT come from the
+  engine. It comes from per-child readiness predicates + deadlines (N.5's primitive, generalised), plus
+  one measured fact: how long the overlap window actually is (O.1).
+
 **2026-11-17 — N.1: the real slot table, and the closure predicts it.** `tiago-plan build --set
 pal-gripper|pal-noee` now emits the demo's eight-slot Plan from the per-node invocations the rehearsal
 measured (`pal-findings/test-swap.sh:131-186`), not the aggregate launch:
@@ -619,6 +739,84 @@ F.6's two gate runs cost wall-clock, not design).
 > the remaining item of this part.
 No ratification needed to *run* it; ratification is only needed to *merge* it (and later, to run the demo
 on it in front of PAL — open question 9).
+
+## Part 2 — the ordering decision, then the container (planned 2026-11-18)
+
+Runs in order. O.1 and O.2 gate O.3–O.5; O.4 (N.2) is independent of O.3 and can run parallel.
+
+**O.1 — Measure the overlap window in the host fixture.**
+What changes: `demo-b/cake/tests/fixture-overlap.sh` (+ `stamp-child.sh`, `overlap-report.py`, and the
+`order-a`/`order-b` sets in `tiago-plan`), because a pair that changes one slot cannot distinguish the
+engine's fork rule from any other; the deployed stub stamps nothing and a `pgrep` poll is coarser than
+the thing being measured.
+Why: whether two generations of one slot ever run at the same time decides the whole ordering design.
+How checked: the fixture prints `stop-before-start` per recreated slot, the start wave, and the fork
+order against the Plan, and exits 0. **Done 18 Nov** — see the status log entry and
+`demo-b/FINDING-transaction-ordering.md`.
+May touch: `demo-b/cake/tests/**`, `demo-b/cake/src/bin/tiago-plan.rs`, `demo-b/evidence/**`.
+
+**O.2 — The ordering decision, written and reviewed.**
+What changes: `demo-b/DESIGN-swap-ordering.md` — for each changed slot: the readiness predicate, the
+deadline, what failure does (exit non-zero → the rollback route). **Amended 18 Nov by O.1's measurement
+(`FINDING-transaction-ordering.md`):** the old two-generation risk table is gone — no slot holds two live
+children — so the predicates wait for the *new* provider rather than tolerating an overlap:
+`model-swap` waits for `/robot_description` to carry TARGET_EE (the old rsp is already dead),
+`spawners` waits for the model swap to have happened, `mg`/`pm2` wait for the description they were
+configured with, `gs1`/`gs2` need nothing. Deadlines in **seconds** (one measured apply took 4.1 s).
+Why: N.4 cannot be written honestly without naming, per slot, what its child waits for and what the
+measured start wave (0.1 ms, all children at once) does to ROS-side topics/services.
+How checked: the doc carries a predicate/deadline/failure table with citations; reviewed by the owner
+before any N.4 code; every engine claim marked derived and citing `composition.rs`/`supervisor.rs` lines.
+May touch: `demo-b/DESIGN-swap-ordering.md` only.
+
+**O.3 — The PAL Plans carry the ordering data.**
+What changes: the slot table moves to `demo-b/cake/src/pal.rs` (testable), gains the predicate/deadline
+environment of `DESIGN-swap-ordering.md`, and is corrected for D1–D4 (gazebo-only `gz`, the real grasper
+package, an explicit `has_gripper`, and the ROS environment wrapper). `tests/pal.rs` pins each one.
+Why: child-side waits must be configuration, or the digest stops being an honest statement of what a slot
+means; and a Plan naming a package that does not exist, or a child with no environment, is not a Plan
+anyone should apply.
+How checked: `cargo test --offline` 16/16; `tiago-plan diff --a <pal-gripper> --b <pal-noee>` answers
+`unchanged gz` and seven `changed`; **done 18 Nov**.
+May touch: `demo-b/cake/src/{pal.rs,ros.rs}`, `demo-b/cake/src/bin/tiago-plan.rs`, `demo-b/cake/tests/pal.rs`.
+
+**O.4 — N.2 as planned, but on the fork resident (the placement probe).**
+What changes: unchanged from Part 1's N.2, except the resident is `bin/plan-resident-fork` (the demo's
+swap is a configuration swap; upstream refuses staging, measured) and the capsule carries the payload
+fork (multi-instance, committed edf2f0e). Deployment tree bind-mounted; image never mutated; the glibc
+profile check (standing note 5) is the FIRST assertion.
+Why: a swap in the container is only honest after a resident is proven to hold and tear down a real ROS
+child beside gzserver.
+How checked: `demo-b/probe-placement.sh` exits 0; `pal-findings/runs/placement-N/` records child PIDs,
+owned-thread count, orphan count 0 after `RequestCleanShutdown`; pgrep of the pre-start set matches.
+May touch: `demo-b/probe-placement.sh`, `pal-findings/runs/placement-*`; the crate gains no code.
+
+**O.5 — N.4 as planned, amended with the new assertions.**
+What changes: the Cake-run swap (`demo-b/run-swap.sh`) from→to over the real socket on the fork resident,
+criteria 1+2 (witness PID set identical, controller count 7↔5, `probe-plan-check.py` PASS both
+directions), plus: the run record carries the per-slot overlap measured live; the model-swap predicate's
+wait is visible (its own log timestamps); a failed predicate rolls the transaction back (N.6's fault
+path may land here, not as a separate step, if the machinery is ready).
+Why: criteria 1–2 end to end under the composition layer, with the affected set derived and the ordering
+self-managed by the children.
+How checked: `runs/cake-swap-N/` verdicts as in Part 1's N.4, with the overlap + predicate columns; both
+directions.
+May touch: `demo-b/**`, `runs/cake-swap-*`.
+
+Assumptions and risks, stated:
+- ~~The two rsp generations publish `/robot_description` and TF simultaneously for the measured window~~
+  **Refuted by O.1 (18 Nov):** a supervisor-backed slot never holds two live children; the retiring
+  child is reaped inside `prepare_quiesce`, before `bring_up_incoming` forks. The risk that replaces it
+  is the opposite one — between the stop and the start, nothing serves `/robot_description`/TF, so every
+  consumer that needs a provider must wait for the *new* one (O.2), and a wait that outlives the
+  transaction's drain budget is still the first refusal to report rather than patch.
+- One apply in eight took ~4 s on this host (O.1, open question in the finding), so every readiness
+  deadline in the slot table is set in seconds. A demo whose predicates assume tens of milliseconds
+  would fail on the same host for reasons unrelated to Cake.
+- The container probes need the fork resident; upstream has not merged the staging patch, so the demo's
+  line stays "we tested the fix and it commits" (open question 9, session date decides).
+- Date pressure stands: G2 Fri 20 Nov; O.1–O.5 are the only steps between the host fixture and a
+  demonstrable criteria-1+2 run.
 
 ## Open questions (carried, not solved by this plan)
 
