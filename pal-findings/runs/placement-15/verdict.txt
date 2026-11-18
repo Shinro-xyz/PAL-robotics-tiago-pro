@@ -1,0 +1,12 @@
+exec resident+tiago-plan-run (resident rc=1 on a no-arguments invocation)
+built pal-probe 2bb2ec70a31ff35c… in-container
+admitted plan-active-under-require slots=3
+child running-ros2 launch pal_gazebo_worlds
+child running-ros2 launch tiago_pro_description
+child running-sleep infinity
+child running-gzserver
+child running-robot_state_publisher
+wrapper ros-environment-sourced-without-error
+description carries-gripper_right_grasping_link (the target end effector's own link)
+shutdown resident-exited socket-removed
+teardown no-orphans stopped-line

@@ -1,0 +1,4 @@
+exec resident+tiago-plan-run (resident rc=1 on a no-arguments invocation)
+built pal-probe 76a623fac16b4e08… in-container
+admitted plan-active-under-require slots=3
+FAIL no gzserver process inside the container

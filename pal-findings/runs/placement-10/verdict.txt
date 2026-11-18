@@ -1,0 +1,10 @@
+exec resident+tiago-plan-run (resident rc=1 on a no-arguments invocation)
+built pal-probe c728ca43d82fed94… in-container
+admitted plan-active-under-require slots=3
+child running-ros2 launch pal_gazebo_worlds
+child running-ros2 launch tiago_pro_description
+child running-sleep infinity
+child running-gzserver
+child running-robot_state_publisher
+wrapper ros-environment-sourced-without-error
+FAIL no /robot_description came from the rsp slot (rc=1)

@@ -1,0 +1,3 @@
+sleep infinity 
+/home/adilfaisal01/exchange/demo-b/cake/bin/plan-resident-fork --config /opt/demo/probe-6/resident.conf 
+/bin/sh -c for p in /proc/[0-9]*; do tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
