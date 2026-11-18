@@ -48,6 +48,32 @@ May touch: `README.md` only.
 
 ### Status log
 
+**2026-11-18 (late) — N.4 measured: the swap holds, criteria 1 and 2 green, and two waits were
+missing.** `run-swap.sh` run 9 (`pal-findings/runs/cake-swap-9/record.jsonl`): eight slots under the
+resident, one `apply-plan` `COMPLETED` in 130 ms, and then
+
+- **criterion 1:** `gzserver` pid **171 → 171**, `gz`'s generation 1 → 1 while every other slot went
+  1 → 2 — the affected set the closure derived, not a list we wrote;
+- **criterion 2:** the five no-EE controllers active, exactly the measured set; the gripper link is
+  gone from `/robot_description`; `probe-plan-check.py arm_right_7_link arm_right` answers IK and
+  plan, which is the state check `rswap-2` needed;
+- the boot path produced the seven gripper controllers through the same helpers, so the swap and the
+  cold start share one code path.
+
+Four findings (`demo-b/FINDING-first-swap-run.md`):
+
+| # | finding | fix |
+| --- | --- | --- |
+| F1 | the `rswap-2` flake **reproduced** (run 6, `missing=joint_state_broadcaster`): seven spawners start at once and each runs its own discovery against a `controller_manager` still forming, so the losers wait forever. A longer deadline cannot fix a wait with no retry | `spawner_step.py` waits for `/controller_manager/list_controllers` to be discoverable *before* launching; the host suite stubs `ros2` rather than adding a production knob |
+| F2 | clean shutdown left `gzserver`, `rsp`, `move_group`, `play_motion2` alive: the resident reports `quiesce_calls=8 deadline_exhausted=6 drained=2`, i.e. the shutdown drain is exhausted by eight launch-backed slots (the 3-slot probe drained cleanly) | **upstream ask**, not ours; `run-swap.sh` exits **5** and says "swap held, shutdown left processes behind" rather than hiding it or failing the swap |
+| F3 | two of the driver's own reads sampled once instead of waiting, and after a rollback it read the *swap's* verdict | waiting description check + `fresh_verdict_of` (the children's freshness rule, applied to the driver) |
+| F4 | `RequestRollback` answers `113` = `ROLLBACK_CLASS_BASE+3` `TargetNotDurable`: the Plan adopted at start is never committed by the surface, so the first apply has nothing durable to return to | the driver commits the active Plan once (a no-op transaction) before swapping |
+
+`cargo test --offline` 11/11 + 9/9; `tests/test_helpers.py` 5/5. Next: inject F1's fault on purpose
+and prove the rollback (criterion 3), then Phase 3's min-of-3.
+
+### Status log
+
 **2026-11-18 (night) — O.4 measured: placement HOLDS in the container, and the first contact found two
 more table defects.** `demo-b/probe-placement.sh` runs 14 and 15 (evidence:
 `pal-findings/runs/placement-{14,15}/`) start a **three-slot** PAL plan (`gz` gazebo-only, `rsp` for
