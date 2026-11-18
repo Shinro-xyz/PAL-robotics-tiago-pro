@@ -1,0 +1,14 @@
+model_swap: target=no-end-effector entity=tiago-pro marker=gripper_right_grasping_link absent
+model_swap: waiting up to 150 s for /robot_description
+model_swap: /robot_description carries the target end effector
+model_swap: gazebo is up
+model_swap: delete tiago-pro: success=True Successfully deleted entity [tiago-pro]
+model_swap: spawning /usr/bin/python3 /opt/ros/humble/lib/gazebo_ros/spawn_entity.py -topic robot_description -entity tiago-pro
+model_swap:   [INFO] [1795020802.250509539] [spawn_entity]: Spawn Entity started
+model_swap:   [INFO] [1795020802.250998833] [spawn_entity]: Loading entity published on topic robot_description
+model_swap:   [INFO] [1795020802.253494696] [spawn_entity]: Waiting for entity xml on robot_description
+model_swap:   [INFO] [1795020802.273784750] [spawn_entity]: Waiting for service /spawn_entity, timeout = 30
+model_swap:   [INFO] [1795020802.274200695] [spawn_entity]: Waiting for service /spawn_entity
+model_swap:   [INFO] [1795020802.278234172] [spawn_entity]: Calling service /spawn_entity
+model_swap:   [INFO] [1795020802.847528784] [spawn_entity]: Spawn status: SpawnEntity: Successfully spawned entity [tiago-pro]
+model_swap: tiago-pro is in the world for no-end-effector

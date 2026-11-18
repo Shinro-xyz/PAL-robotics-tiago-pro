@@ -66,6 +66,11 @@ TERM_GRACE_S = 10.0
 #: fix is to open the gate only once the service is discoverable from this process.
 CONTROLLER_MANAGER_SERVICE = "/controller_manager/list_controllers"
 
+#: How long the advisory controller-manager pre-wait may take, in seconds. Bounded because each
+#: `ros2 service list` builds a node and can cost seconds; non-fatal because the spawners wait
+#: for the service themselves, so the pre-wait can only improve the odds, never gate the step.
+PRE_WAIT_S = 20.0
+
 #: How long one read waits before the loop re-checks the stop request. A blocking read
 #: would only notice SIGTERM when its own timeout expired — up to `PER_CONTROLLER_DEADLINE_S`
 #: — and the module SIGKILLs a child that misses its 20 s terminate deadline, which would
@@ -109,14 +114,14 @@ def wait_for_service(service: str, until: float, stop_check) -> None:
                 [ros2, "service", "list", "--no-daemon"],
                 capture_output=True,
                 text=True,
-                timeout=max(5.0, min(20.0, contract.remaining(until))),
+                timeout=8.0,
                 check=False,
             )
             if service in done.stdout:
                 return
         if contract.expired(until):
-            raise contract.Timeout(f"{service} was never discoverable")
-        time.sleep(min(1.0, contract.remaining(until)))
+            raise contract.Timeout(f"{service} was not discoverable within the pre-wait budget")
+        time.sleep(min(2.0, contract.remaining(until)))
 
 
 class Output:
@@ -227,16 +232,22 @@ def main() -> int:
         return 11
     say(f"spawner_step: {wait_verdict} succeeded ({detail})")
 
-    # 2. The controller manager must be discoverable *before* the spawners start, or they race
-    #    its discovery and some of them wait forever.
-    say(f"spawner_step: waiting up to {wait_deadline:.0f} s for {CONTROLLER_MANAGER_SERVICE}")
+    # 2. The controller manager should be discoverable *before* the spawners start, or they race
+    #    its discovery and some of them wait forever (measured: `missing=joint_state_broadcaster`,
+    #    the `rswap-2` stall). This wait is **advisory and bounded**: `ros2 service list` builds a
+    #    node per call and each call can cost seconds on a busy host, so an unbounded pre-wait
+    #    eats the controller budget it is meant to protect (measured: 145 s of a 45 s budget in
+    #    one run). Bounded at PRE_WAIT_S and non-fatal, it can only improve the odds — the
+    #    spawners themselves still wait for the service, exactly as they did before this existed.
+    # The controller budget starts now and is what the pre-wait is measured against.
+    overall_controller = contract.deadline(total)
+    pre_wait = min(PRE_WAIT_S, contract.remaining(overall_controller))
+    say(f"spawner_step: pre-wait up to {pre_wait:.0f} s for {CONTROLLER_MANAGER_SERVICE}")
     try:
-        wait_for_service(CONTROLLER_MANAGER_SERVICE, contract.deadline(wait_deadline), stopped_check)
+        wait_for_service(CONTROLLER_MANAGER_SERVICE, contract.deadline(pre_wait), stopped_check)
+        say("spawner_step: the controller manager is discoverable")
     except contract.Timeout as timeout:
-        say(f"spawner_step: {timeout}")
-        contract.write(verdict_dir, slot, False, f"controller-manager-not-ready {detail_text(timeout)}")
-        return 11
-    say("spawner_step: the controller manager is discoverable")
+        say(f"spawner_step: {timeout}; starting the launch anyway")
 
     # 3. Run PAL's launch and watch its readiness line.
     cmd = launch_command(value)
@@ -251,8 +262,10 @@ def main() -> int:
     output = Output(proc.stdout)
 
     seen: list[str] = []
+    # Both budgets are measured from the launch, not from the start of the step: a pre-wait that
+    # consumed them would leave the launch no time at all.
     launch_at = contract.deadline(per_controller)
-    overall = contract.deadline(total)
+    overall = contract.deadline(total + PRE_WAIT_S)
     while True:
         if stopped["asked"]:
             say("spawner_step: stop requested; ending the launch tree without a verdict")

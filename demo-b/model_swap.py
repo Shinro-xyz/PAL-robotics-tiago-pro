@@ -58,6 +58,11 @@ SPAWN_ENTITY = "/opt/ros/humble/lib/gazebo_ros/spawn_entity.py"
 #: real work at 1.5 s; this is the deadline for the failure, not for the work.
 SPAWN_DEADLINE_S = 90.0
 
+#: How many delete-then-spawn attempts the step makes before refusing. Gazebo's spawn service
+#: answers "pushed to spawn queue" and then times out waiting for the entity, which is a queue
+#: that is ahead of the world rather than a refusal; asking again settles it (measured).
+SPAWN_ATTEMPTS = 3
+
 #: How often a predicate is re-read. Small enough to be responsive, large enough that
 #: the wait does not spin.
 POLL_S = 0.1
@@ -360,21 +365,37 @@ def main() -> int:
             return 143
         say("model_swap: gazebo is up")
 
-        # 3. Remove the old robot. Absent is fine; absent *and* an error is not.
-        try:
-            world.delete(entity, min(overall, contract.deadline(spawn_deadline)))
-        except contract.Timeout as timeout:
-            return fail(f"delete-timeout {one_line(timeout)}")
-        if Stop.asked:
-            return 143
-
-        # 4. Put the new one in, from the topic PAL's launch also uses.
-        try:
-            world.spawn(entity, min(overall, contract.deadline(spawn_deadline)))
-        except (contract.Timeout, RuntimeError) as error:
-            return fail(f"spawn-failed {one_line(error)}")
-        if Stop.asked:
-            return 143
+        # 3 and 4. Remove the old robot and put the new one in — as one **retried** operation,
+        #    because gazebo answers "entity pushed to spawn queue, but spawn service timed out
+        #    waiting for entity to appear" without the spawn having failed (measured, run 3 of
+        #    this driver): the queue is ahead of the world, and asking again after a delete is
+        #    what settles it. Delete-then-spawn is idempotent, so a retry cannot duplicate a
+        #    robot; the attempts are bounded by the step's own deadline and by `SPAWN_ATTEMPTS`,
+        #    and the count is in the verdict so a flaky run is visible rather than absorbed.
+        attempts = 0
+        spawn_error = ""
+        while attempts < SPAWN_ATTEMPTS:
+            attempts += 1
+            if Stop.asked:
+                return 143
+            try:
+                world.delete(entity, min(overall, contract.deadline(spawn_deadline)))
+                if Stop.asked:
+                    return 143
+                world.spawn(entity, min(overall, contract.deadline(spawn_deadline)))
+                spawn_error = ""
+                break
+            except contract.Timeout as timeout:
+                spawn_error = f"delete-timeout {one_line(timeout)}"
+            except RuntimeError as error:
+                spawn_error = f"spawn-failed {one_line(error)}"
+            say(f"model_swap: attempt {attempts} did not land ({spawn_error}); retrying")
+            if attempts < SPAWN_ATTEMPTS and not contract.expired(overall):
+                time.sleep(min(2.0, contract.remaining(overall)))
+            if contract.expired(overall):
+                break
+        if spawn_error:
+            return fail(spawn_error)
 
         # 5. Corroborate if the world will answer. A `False` here is a real failure — the
         #    spawner said yes and the world disagrees — while `None` is "this stack advertises
@@ -390,7 +411,7 @@ def main() -> int:
             if corroborated
             else f"spawned {entity} for {value} (world query unavailable)"
         )
-        contract.write(verdict_dir, slot, True, detail)
+        contract.write(verdict_dir, slot, True, f"{detail} attempts={attempts}")
         say(f"model_swap: {entity} is in the world for {value}")
         return 0
     finally:

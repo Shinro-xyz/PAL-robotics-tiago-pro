@@ -1,0 +1,2 @@
+spawner_step: waiting up to 180 s for model-swap to succeed
+spawner_step: model-swap failed: spawn-failed spawn_entity.py exited 1

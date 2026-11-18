@@ -156,6 +156,45 @@ fn launch_shaped_slots_stop_with_sigint_and_our_helpers_with_sigterm() {
 }
 
 #[test]
+fn the_fault_plan_differs_from_the_real_one_only_in_its_expectation() {
+    // Criterion 3's injection: a Plan whose expectation names a controller the robot does not
+    // have. The transaction commits — that is the point — and the spawners step must be the
+    // thing that can no longer reach its expectation, by name, inside its deadline.
+    let (root, _wrapper, _verdicts) = deployment("pal-fault");
+    let real = noee_set(&root);
+    let fault = tiago_demo::pal::tia_set(
+        "pal-noee-fault",
+        &root.join(tiago_demo::ros::WRAPPER_RELATIVE),
+        &root.join(VERDICT_DIR_RELATIVE),
+    )
+    .expect("the fault set builds");
+
+    let fault_spawners = env_of(&fault, "spawners").join(" ");
+    assert!(
+        fault_spawners.contains(tiago_demo::pal::MISSING_CONTROLLER),
+        "the fault plan names the absent controller: {fault_spawners}"
+    );
+    assert!(
+        fault_spawners.contains("EXPECTED_ACTIVATIONS=6"),
+        "five real controllers plus the absent one: {fault_spawners}"
+    );
+
+    // Every other slot is untouched, so the fault cannot be confused with a robot change.
+    for slot in ["gz", "rsp", "mg", "pm2", "gs1", "gs2", "model-swap"] {
+        assert_eq!(
+            argv_of(&fault, slot),
+            argv_of(&real, slot),
+            "{slot}'s command must be the real Plan's"
+        );
+        assert_eq!(
+            env_of(&fault, slot),
+            env_of(&real, slot),
+            "{slot}'s environment must be the real Plan's"
+        );
+    }
+}
+
+#[test]
 fn every_consumer_outwaits_its_producer() {
     // The chain is `model-swap -> spawners -> gate`. A consumer whose deadline is shorter
     // than its producer's whole budget fails a swap that was working, and the failure it

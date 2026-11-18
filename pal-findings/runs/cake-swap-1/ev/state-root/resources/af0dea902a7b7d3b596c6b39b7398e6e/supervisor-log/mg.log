@@ -1,0 +1,2 @@
+gated_launch[mg]: blocked-by spawners: missing=criterion_three_absent_controller; not launching
+gated_launch[mg]: verdict-timeout waiting up to 300 s for spawners since this gate started; not launching

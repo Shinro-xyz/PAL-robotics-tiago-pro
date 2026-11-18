@@ -76,6 +76,38 @@ swap, which makes it a durable rollback target — recorded as the `rollback-tar
 rollback path therefore reads: `apply → (fault) → request-rollback → Plan A` and the driver asserts
 it; that assertion is what run 10 must show, because run 9 kept its swap and never rolled back.
 
+## Criterion 3: the fault is named, and the recovery is not there
+
+The injection is a Plan whose **expectation** is wrong — `pal-noee-fault` names a controller this
+robot cannot activate (`criterion_three_absent_controller`), so nothing about the robot changes and the
+transaction commits exactly as it would have. Measured (runs 4, 5, 11 of this driver):
+
+| what criterion 3 asks | measured |
+| --- | --- |
+| the failed check is **named** | **yes** — `spawners refused — fail missing=criterion_three_absent_controller`, and the record row says the same |
+| the transaction is not fooled | **yes** — `apply-plan` `COMPLETED` in 131 ms; the failure is discovered afterwards, which is the whole reason the driver verifies |
+| the engine's `RequestRollback` restores the stack | **no** — it answers `COMPLETED`, and then the chain stalls: the `spawners` slot's own log records **one** run, so no new generation of the step slots ever re-ran their children (also measured with `spawners` twice and `model-swap` once in an earlier run) |
+| applying the previous Plan restores the stack | **no**, same shape: the revert answers `COMPLETED` and no helper re-runs |
+
+The driver refuses to claim recovery it cannot see: its record has `engine-rollback: false` and
+`revert: false`, and it exits 1 ("neither mechanism recovered the stack") rather than reporting a
+successful revert. That is the behaviour criterion 3 wants from the *record*; what it exposes is that
+the demo has no working revert for a helper chain.
+
+**What is established** (measured, not inferred):
+- a one-shot step slot does re-run when a transaction *changes its configuration* — run 9 took
+  `model-swap` and `spawners` from generation 1 to 2 and both ran again;
+- it did **not** re-run after the rollback or after re-applying the previous Plan, in three separate
+  runs, and the stale-verdict rule (`fresh_verdict_of`) is what made the driver notice instead of
+  trusting an old `ok`.
+
+**What is not established,** stated as the open question rather than guessed: whether the later
+generation was created and its child declined to run, or never created at all. The evidence is a
+missing log line per run, which bounds the question but does not answer it. Two candidate causes are
+worth one probe each: the payload's terminal give-up state per instance (`gave_up[i]` is set when a
+one-shot child exits and is not cleared by a new generation in the same mapping), and the engine's
+re-creation of a slot whose child has already exited.
+
 ## What it changes
 
 - `spawner_step.py` gains the controller-manager discovery predicate (F1); the host suite covers it
@@ -87,8 +119,9 @@ it; that assertion is what run 10 must show, because run 9 kept its swap and nev
 
 ## Open
 
-- A rollback has not been *observed* yet (run 9 needed none). The next run injects the F1 fault
-  deliberately and rolls back — that is criterion 3.
+- Criterion 3's recovery is blocked on the open question above. Until it is answered, the demo's
+  honest statement is "the failure is named and the transaction is not fooled; a revert for a helper
+  chain is not yet demonstrated", not "the swap rolls back".
 - The swap number this driver reports (130 ms apply, + ~40 s of children and waits) is not a
   criterion-4 comparison: criterion 4's numbers are the shell rehearsal's, on the log clock.
   Phase 3 does the min-of-3.

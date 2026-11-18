@@ -25,6 +25,9 @@
 #   --from / --to   pal-gripper | pal-noee   (default: pal-gripper -> pal-noee)
 #   --keep          leave the container running for inspection
 #   --no-rollback   keep a failed swap in place and exit 4, instead of rolling back
+#   --fault         apply the criterion-3 injection (`pal-noee-fault`: a Plan whose spawners
+#                   expectation names a controller this robot cannot activate), so the swap
+#                   commits and the checks fail — the case the rollback path exists for
 #
 # Exit codes: 0 every criterion held and the shutdown was clean · 1 a criterion failed and was
 # rolled back · 2 usage · 3 blocked by the environment, named in the output · 4 failed with
@@ -44,6 +47,7 @@ while [ $# -gt 0 ]; do
         --to) TO_SET="${2-}"; shift 2 ;;
         --keep) KEEP=1; shift ;;
         --no-rollback) ROLLBACK=0; shift ;;
+        --fault) TO_SET="pal-noee-fault"; shift ;;
         -h | --help) sed -n '2,31p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) echo "usage: ./demo-b/run-swap.sh [--from SET] [--to SET] [--keep] [--no-rollback]" >&2; exit 2 ;;
     esac
@@ -255,18 +259,22 @@ wait_stack() {
         local model spawners
         model="$(fresh_verdict_of model-swap "$since")"
         spawners="$(fresh_verdict_of spawners "$since")"
-        case "$model" in fail*) fail "$label: model-swap refused — $model" ;; esac
-        case "$spawners" in fail*) fail "$label: spawners refused — $spawners" ;; esac
+        # A refused verdict is the *answer* here, not a crash: after a swap it is exactly the
+        # failure the rollback path exists for, so the function reports it and the caller
+        # decides. At boot there is nothing to roll back to, and the caller fails.
+        case "$model" in fail*) echo "$label: model-swap refused — $model"; return 1 ;; esac
+        case "$spawners" in fail*) echo "$label: spawners refused — $spawners"; return 1 ;; esac
         if [ "${model%% *}" = ok ] && [ "${spawners%% *}" = ok ]; then
             controllers="$(active_controllers)"
             if [ "$controllers" = "$expected" ]; then
-                say "  $label: $(echo "$controllers" | wc -w) controllers active"
+                echo "$label: $(echo "$controllers" | wc -w) controllers active"
                 return 0
             fi
         fi
         sleep 2
     done
-    fail "$label: the stack did not come up within ${budget}s — model='$(fresh_verdict_of model-swap "$since")' spawners='$(fresh_verdict_of spawners "$since")' controllers='$(active_controllers)' expected='$expected'"
+    echo "$label: not up within ${budget}s — model='$(fresh_verdict_of model-swap "$since")' spawners='$(fresh_verdict_of spawners "$since")' controllers='$(active_controllers)' expected='$expected'"
+    return 1
 }
 
 # --- 1. the initial stack -------------------------------------------------------------
@@ -286,7 +294,8 @@ check admitted true "$(grep ': plan active ' "$RUN/resident.out" | head -1 | sed
 
 say ""
 say "--- the initial stack (the same helpers, the same order, at boot)"
-wait_stack "$FROM_SET" boot
+if ! STACK_MSG="$(wait_stack "$FROM_SET" boot)"; then cat "$RUN/probe-list-slots.out" > /dev/null 2>&1 || true; fail "$STACK_MSG"; fi
+say "  $STACK_MSG"
 DESC_A="$(wait_description gripper_right_grasping_link 1 180 || true)"
 check boot-description "$([ "${DESC_A%%:*}" = present ] && echo true || echo false)" \
     "the gripper link is in /robot_description ($DESC_A)"
@@ -326,9 +335,18 @@ check apply-plan true "COMPLETED in ${APPLY_MS}ms (script clock, docker included
 
 say ""
 say "--- the target stack: the helpers must produce it before any criterion can hold"
-wait_stack "$TO_SET" swapped
+STACK_FAILED=0
+if STACK_MSG="$(wait_stack "$TO_SET" swapped)"; then
+    say "  $STACK_MSG"
+else
+    # The transaction committed; the children could not deliver what was asked. Criterion 3's
+    # case, reached on purpose with --fault.
+    check target-stack false "$STACK_MSG"
+    STACK_FAILED=1
+fi
 
 # --- 3. the criteria ------------------------------------------------------------------
+if [ "$STACK_FAILED" -eq 0 ]; then
 snapshot "$RUN/processes-B.txt"
 GZ_B="$(pid_of gzserver "$RUN/processes-B.txt")"
 GENS_AFTER="$(probe list-slots > /dev/null && sed -nE 's/^slot .*generation=([0-9]+).* name=([^ ]+) .*/\2:\1/p' "$RUN/probe-list-slots.out" | sort | tr '\n' ' ')"
@@ -353,6 +371,8 @@ else
     check plan-check false "$(tail -2 "$RUN/plan-check.txt" | tr '\n' ' ')"
 fi
 
+fi
+
 FAILED="$(grep -c '"ok":false' "$RECORD" || true)"
 if [ "${FAILED:-0}" -eq 0 ]; then
     check verdict true "kept: $FROM_SET -> $TO_SET; gens before=[$GENS_BEFORE] after=[$GENS_AFTER]"
@@ -362,14 +382,49 @@ else
         say ""; say "==== record ===="; cat "$RECORD"; exit 4
     fi
     say ""
-    say "--- $FAILED check(s) failed; rolling back to $FROM_SET"
-    probe request-rollback > /dev/null || fail "the rollback request did not answer ok"
-    wait_stack "$FROM_SET" rolled-back
+    say "--- $FAILED check(s) failed; restoring $FROM_SET"
+    # Two mechanisms, tried in order, and the record says which one recovered the stack.
+    #
+    # `RequestRollback` is the engine's own. It restores the Plan and re-creates most slots — but
+    # it does **not** re-run a one-shot slot whose child had already exited (measured: after the
+    # rollback `spawners` ran twice and `model-swap` once, so the chain stalled on its first step
+    # and the gates refused). So it is attempted, measured, and reported.
+    #
+    # Applying the previous Plan is a forward transaction and is what run 9 proved: every changed
+    # slot gets a new generation and the whole chain re-runs. A declarative system's revert is
+    # "make it so again", and that is what this is.
+    #
+    # NOT `local`: this block is at the script's top level, not inside a function, and bash
+    # refuses `local` there at run time — which is exactly how it failed once (`local: can only
+    # be used in a function`, after the fault had already been named and recorded).
+    recovered="none"
+    if probe request-rollback > /dev/null 2>&1; then
+        if STACK_MSG="$(wait_stack "$FROM_SET" request-rollback 120)"; then
+            recovered="request-rollback"
+            check engine-rollback true "$STACK_MSG"
+        else
+            check engine-rollback false "$STACK_MSG"
+        fi
+    else
+        check engine-rollback false "the rollback request was refused: $(sed -nE 's/^refusal_code (.*)$/refusal_code=\1/p' "$RUN/probe-request-rollback.out" 2>/dev/null)"
+    fi
+    if [ "$recovered" = none ]; then
+        say "  the engine's rollback did not recover the stack; applying $FROM_SET instead"
+        probe apply-plan --payload "$PLAN_A" > /dev/null || fail "the revert apply did not answer ok"
+        REVERT_PHASE="$(sed -nE 's/^transaction_phase (.*)$/\1/p' "$RUN/probe-apply-plan.out")"
+        if STACK_MSG="$(wait_stack "$FROM_SET" revert)"; then
+            recovered="apply-previous-plan"
+            check revert-apply "$([ "$REVERT_PHASE" = COMPLETED ] && echo true || echo false)" \
+                "the previous Plan applied as a forward transaction (phase=${REVERT_PHASE:-none}): $STACK_MSG"
+        else
+            fail "neither mechanism recovered the stack: $STACK_MSG"
+        fi
+    fi
     GZ_C="$(snapshot "$RUN/processes-C.txt"; pid_of gzserver "$RUN/processes-C.txt")"
     DESC_C="$(wait_description gripper_right_grasping_link 1 180 || true)"
-    check rollback "$([ "${DESC_C%%:*}" = present ] && echo true || echo false)" \
-        "Plan A active again: gripper link back in the description ($DESC_C), gzserver pid $GZ_C (was $GZ_A)"
-    check verdict false "$FAILED check(s) failed; rolled back to $FROM_SET — the record names them above"
+    check reverted "$([ "${DESC_C%%:*}" = present ] && echo true || echo false)" \
+        "$FROM_SET is active again via $recovered: gripper link back ($DESC_C), gzserver pid $GZ_C (was $GZ_A)"
+    check verdict false "$FAILED check(s) failed; $FROM_SET restored via $recovered — the record names them above"
 fi
 
 # --- 4. shutdown, and what survived ---------------------------------------------------
