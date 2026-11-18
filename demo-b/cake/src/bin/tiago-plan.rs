@@ -6,8 +6,17 @@
 //! ```text
 //! tiago-plan build --out-dir DIR (--gate-fixture-key | --signing-key-file PATH)
 //!                  --set stub-a|stub-b|stub-c
+//!                  [--child-script PATH [--child-env KEY=VALUE ...]]
 //! tiago-plan diff --a MANIFEST --b MANIFEST
 //! ```
+//!
+//! `--child-script` names the child the fixture runs instead of the deployed
+//! stub. It exists for one measurement (ledger O.1): a child that stamps its own
+//! fork and exit times, so the window in which one slot holds two live
+//! generations can be read rather than argued about. The argv shape is the
+//! deployed stub's, so a slot's tag is still its last argument and a process
+//! table reads the same way; only the program and the environment differ.
+//!
 //!
 //! `build` writes the store, the Plan artifact, the capsule and one
 //! configuration blob per slot, then prints `key value` lines in sorted key
@@ -48,6 +57,8 @@ use std::process::ExitCode;
 
 use lekiwi_supervisor::demo;
 use tiago_demo::key::Key;
+use tiago_demo::pal::{tia_set, VERDICT_DIR_RELATIVE};
+use tiago_demo::ros;
 use tiago_demo::slots::{self, BuildOptions, SlotFact, SlotSet, SlotSpec};
 
 fn main() -> ExitCode {
@@ -93,24 +104,54 @@ fn required(args: &[String], name: &str) -> Result<String, String> {
     flag(args, name).ok_or_else(|| format!("{name} is required"))
 }
 
+/// Every value given for a repeatable flag, in the order given.
+fn flags(args: &[String], name: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if arg == name {
+            if let Some(value) = iter.next() {
+                out.push(value.clone());
+            }
+        }
+    }
+    out
+}
+
 fn build(args: &[String]) -> Result<(), String> {
     let out_dir = PathBuf::from(required(args, "--out-dir")?);
-    let set = required(args, "--set")?;
+    let set_name = required(args, "--set")?;
     let key = signing_key(args)?;
-    let set = stub_set(&set)?;
 
     std::fs::create_dir_all(&out_dir)
         .map_err(|e| format!("cannot create {}: {e}", out_dir.display()))?;
-    // The stub child travels with the deployment (T068's rule in the workspace):
-    // the configuration names a path beside the store, not a path into a build
-    // tree. The `pal-*` sets name real children — the container's own `ros2` and
-    // the two helper scripts — so the stub is not written for them, and their
-    // configuration is what the table above says it is.
-    let set = if set.name.starts_with("pal-") {
-        set
+
+    // Two families, and they differ in how a slot's child is *started*, not in what
+    // the slot means:
+    //
+    //   stub sets    a child that needs nothing (`/bin/sh`, `sleep`), deployed beside
+    //                the store so a Plan always names a file that exists (T068).
+    //   `pal-*` sets the container's own `ros2`, which needs the ROS environment and
+    //                therefore the wrapper (`src/ros.rs` — the module inherits no
+    //                environment at all, so without it every ROS slot dies a second
+    //                after `exec`).
+    let set = if set_name.starts_with("pal-") {
+        let wrapper = ros::write_wrapper(&out_dir)?;
+        let verdict_dir = out_dir.join(VERDICT_DIR_RELATIVE);
+        std::fs::create_dir_all(&verdict_dir)
+            .map_err(|e| format!("cannot create {}: {e}", verdict_dir.display()))?;
+        tia_set(&set_name, &wrapper, &verdict_dir).ok_or_else(|| {
+            format!(
+                "unknown pal set '{set_name}'; the TIAGo sets are pal-gripper, pal-noee, pal-probe"
+            )
+        })?
     } else {
-        let stub = demo::write_deployed_stub_child(&out_dir)?;
-        with_stub_child(&set, &stub)
+        let set = stub_set(&set_name)?;
+        let stub = match flag(args, "--child-script") {
+            Some(script) => PathBuf::from(script),
+            None => demo::write_deployed_stub_child(&out_dir)?,
+        };
+        with_stub_child(&set, &stub, &flags(args, "--child-env"))
     };
 
     let staged = slots::build(&BuildOptions::new(out_dir.clone()), &set, &key)?;
@@ -160,94 +201,7 @@ fn signing_key(args: &[String]) -> Result<Key, String> {
 ///
 /// `ROS` is the container's own CLI. The engine `exec`s argv directly, so the
 /// first element is an absolute path and the launch name is a real argument.
-fn pal_set(name: &str, ee: &str) -> SlotSet {
-    const ROS: &str = "/opt/ros/humble/bin/ros2";
-    let launch = |pkg: &str, file: &str| {
-        let mut argv = vec![
-            ROS.to_string(),
-            "launch".to_string(),
-            pkg.to_string(),
-            file.to_string(),
-            format!("end_effector_right:={ee}"),
-            format!("end_effector_left:={ee}"),
-            "use_sim_time:=True".to_string(),
-        ];
-        argv.shrink_to_fit();
-        argv
-    };
-
-    // gz keeps its configuration byte-identical across the two values, so the
-    // engine leaves it alone: witness 1, by construction rather than by luck.
-    let gz = SlotSpec::long_lived(
-        "gz",
-        vec![
-            ROS.to_string(),
-            "launch".to_string(),
-            "tiago_pro_gazebo".to_string(),
-            "tiago_pro_gazebo.launch.py".to_string(),
-            "use_sim_time:=True".to_string(),
-        ],
-    );
-
-    // The model swap and the controller spawners are one-shot children whose
-    // completion is their exit; they carry the target value in the environment
-    // so their configuration changes with it and the engine re-runs them.
-    let oneshot = |slot: &str, script: &str| {
-        let mut s = SlotSpec::one_shot(
-            slot,
-            vec!["/usr/bin/python3".to_string(), script.to_string()],
-        );
-        s.env = vec![format!("TARGET_EE={ee}")];
-        s
-    };
-
-    // The grasper pair serves a gripper and has nothing to serve otherwise: on
-    // the no-end-effector Plan it is an inert child, because the slot set is
-    // frozen at start and a slot cannot be removed (measured:
-    // `executable_action` refuses Remove).
-    let grasper = |slot: &str| {
-        if ee.contains("end-effector") {
-            SlotSpec::long_lived(slot, vec!["/bin/sleep".to_string(), "infinity".to_string()])
-        } else {
-            SlotSpec::long_lived(
-                slot,
-                vec![
-                    ROS.to_string(),
-                    "run".to_string(),
-                    "gripper_grasper_srv".to_string(),
-                    "gripper_grasper_srv".to_string(),
-                ],
-            )
-        }
-    };
-
-    SlotSet::new(
-        name,
-        vec![
-            gz,
-            SlotSpec::long_lived(
-                "rsp",
-                launch("tiago_pro_description", "robot_state_publisher.launch.py"),
-            ),
-            SlotSpec::long_lived("mg", launch("tiago_pro_moveit_config", "move_group.launch.py")),
-            SlotSpec::long_lived(
-                "pm2",
-                launch("tiago_pro_bringup", "tiago_pro_play_motion2.launch.py"),
-            ),
-            grasper("gs1"),
-            grasper("gs2"),
-            oneshot("model-swap", "/opt/demo/model_swap.py"),
-            oneshot("spawners", "/opt/demo/spawner_step.py"),
-        ],
-    )
-}
-
 fn stub_set(name: &str) -> Result<SlotSet, String> {
-    match name {
-        "pal-gripper" => return Ok(pal_set(name, "gripper")),
-        "pal-noee" => return Ok(pal_set(name, "no-end-effector")),
-        _ => {}
-    }
     let long = |tag: &str| {
         let mut slot = SlotSpec::long_lived(tag, vec!["/bin/sleep".into(), "3600".into()]);
         slot.env = vec![format!("SLOT_TAG={tag}")];
@@ -321,6 +275,31 @@ fn stub_set(name: &str) -> Result<SlotSet, String> {
             SlotSet::new(name, vec![moved])
         }
         "stub-two" => SlotSet::new(name, vec![long("keeper"), long("end-effector")]),
+        // The overlap pair (ledger O.1). Four slots; from `order-a` to `order-b`
+        // **two** of them change, and they are neither adjacent nor in
+        // alphabetical order:
+        //
+        //   plan order     zeta  mid  alpha  control
+        //   changes?       yes   no   yes    no
+        //   alphabetical   alpha zeta
+        //
+        // The engine's creates loop walks `self.slots` in Plan order
+        // (`composition.rs:1620-1629`), so zeta's incoming generation is forked
+        // before alpha's. Alphabetical order would be the other way round, and a
+        // closure order (a UUID-keyed map) would be neither — so the measured
+        // order names which rule the engine follows, and a single-changed-slot
+        // pair (`stub-a`->`stub-b`) cannot answer that question at all.
+        "order-a" => SlotSet::new(
+            name,
+            vec![long("zeta"), long("mid"), long("alpha"), long("control")],
+        ),
+        "order-b" => {
+            let mut zeta = long("zeta");
+            zeta.env = vec!["SLOT_TAG=zeta-b".to_string()];
+            let mut alpha = long("alpha");
+            alpha.env = vec!["SLOT_TAG=alpha-b".to_string()];
+            SlotSet::new(name, vec![zeta, long("mid"), alpha, long("control")])
+        }
         "stub-b" => {
             let mut moved = long("end-effector");
             moved.env = vec!["SLOT_TAG=end-effector-b".to_string()];
@@ -338,8 +317,8 @@ fn stub_set(name: &str) -> Result<SlotSet, String> {
         other => {
             return Err(format!(
                 "unknown --set '{other}'; the sets are stub-a, stub-b, stub-c, stub-one, \
-                 stub-one-b, stub-two, variants-a, variants-b, shared-capsule. The TIAGo sets are built by \
-                 demo-b/build-plans.py"
+                 stub-one-b, stub-two, order-a, order-b, variants-a, variants-b, shared-capsule. \
+                 The TIAGo sets are built by demo-b/build-plans.py"
             ));
         }
     };
@@ -348,7 +327,12 @@ fn stub_set(name: &str) -> Result<SlotSet, String> {
 
 /// Point every slot's child at the deployed stub, with the slot's own tag as its
 /// argument so a process table shows which slot a child belongs to.
-fn with_stub_child(set: &SlotSet, stub: &Path) -> SlotSet {
+///
+/// `extra_env` is appended to the one environment the workspace's demo gives a
+/// child. It is part of the slot's configuration, so a measurement fixture that
+/// declares one gives every Plan in its pair the same declaration and the diff
+/// between them stays the slot tags it is measuring.
+fn with_stub_child(set: &SlotSet, stub: &Path, extra_env: &[String]) -> SlotSet {
     let slots = set
         .slots
         .iter()
@@ -370,7 +354,11 @@ fn with_stub_child(set: &SlotSet, stub: &Path) -> SlotSet {
                 // The stub calls `sleep`, so it needs the one environment the
                 // workspace's own demo gives it: what it gets is what the
                 // configuration names, inherited nothing.
-                env: vec![demo::CHILD_ENVIRONMENT.to_string()],
+                env: {
+                    let mut env = vec![demo::CHILD_ENVIRONMENT.to_string()];
+                    env.extend(extra_env.iter().cloned());
+                    env
+                },
                 ..slot.clone()
             }
         })
