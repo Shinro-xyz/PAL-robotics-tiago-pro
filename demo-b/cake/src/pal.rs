@@ -212,6 +212,49 @@ pub fn probe_set(name: &str, wrapper: &Path, _verdict_dir: &Path) -> SlotSet {
     with_ros_wrapper(&set, wrapper)
 }
 
+/// The criterion-3 fault injection: a Plan whose **expectation** is wrong.
+///
+/// It is the no-end-effector Plan with one extra controller named in the spawners slot's
+/// `EXPECTED_CONTROLLERS` — a controller this robot does not have and cannot activate. Nothing
+/// about the robot changes, so the transaction commits exactly as it would have; what changes is
+/// that `spawner_step.py` can no longer reach its expectation and must name what is missing
+/// inside its deadline, the gates then refuse, and the driver has a failed swap to roll back
+/// from. That is the whole of criterion 3: a swap can commit and still be wrong, so the question
+/// is whether the record names the check and whether the rollback puts Plan A back.
+///
+/// It is a real Plan, built the same way, so the fault travels through the same configuration
+/// path as any other change (and shows up in a diff as one slot's environment).
+pub const MISSING_CONTROLLER: &str = "criterion_three_absent_controller";
+
+/// [`pal_set`] with the fault injection applied to the spawners slot.
+pub fn fault_set(name: &str, ee: Ee, wrapper: &Path, verdict_dir: &Path) -> SlotSet {
+    // The expectation the real Plan carries, read before `ee` is moved into `pal_set`.
+    let real = expected_controllers(&ee).len();
+    let mut set = pal_set(name, ee, wrapper, verdict_dir);
+    for slot in &mut set.slots {
+        if slot.name != "spawners" {
+            continue;
+        }
+        slot.env = slot
+            .env
+            .iter()
+            .map(|entry| {
+                if let Some(names) = entry.strip_prefix("EXPECTED_CONTROLLERS=") {
+                    let mut all: Vec<&str> = names.split(',').collect();
+                    all.push(MISSING_CONTROLLER);
+                    all.sort_unstable();
+                    return format!("EXPECTED_CONTROLLERS={}", all.join(","));
+                }
+                if entry.starts_with("EXPECTED_ACTIVATIONS=") {
+                    return format!("EXPECTED_ACTIVATIONS={}", real + 1);
+                }
+                entry.clone()
+            })
+            .collect();
+    }
+    set
+}
+
 /// Every set this builder can make for the TIAGo Pro, or `None` for a stub set.
 ///
 /// One entry point so the binary cannot grow a second idea of what a TIAGo set is, and
@@ -219,6 +262,7 @@ pub fn probe_set(name: &str, wrapper: &Path, _verdict_dir: &Path) -> SlotSet {
 pub fn tia_set(name: &str, wrapper: &Path, verdict_dir: &Path) -> Option<SlotSet> {
     match name {
         "pal-probe" => Some(probe_set(name, wrapper, verdict_dir)),
+        "pal-noee-fault" => pal_value("pal-noee").map(|ee| fault_set(name, ee, wrapper, verdict_dir)),
         _ => pal_value(name).map(|ee| pal_set(name, ee, wrapper, verdict_dir)),
     }
 }

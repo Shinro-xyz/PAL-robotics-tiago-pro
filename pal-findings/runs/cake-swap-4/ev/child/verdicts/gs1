@@ -1,0 +1,1 @@
+fail blocked-by spawners: missing=arm_left_controller,arm_right_controller,gripper_left_controller,gripper_right_controller,head_controller,joint_state_broadcaster

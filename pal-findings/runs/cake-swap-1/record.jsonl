@@ -1,0 +1,8 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]"}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=1e4c02c7e4789f562a769578aca405bee53db28d6b391af34f13b031a500feb0 epoch=2 resources=8 slots=8"}
+{"check":"boot-description","ok":true,"detail":"the gripper link is in /robot_description (present:1)"}
+{"check":"snapshot-before","ok":true,"detail":"gzserver=171 robot_state_publisher=173 move_group-launches=1 gens=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ]"}
+{"check":"rollback-target","ok":true,"detail":"a no-op commit of the active Plan makes it a durable rollback target (phase=COMPLETED)"}
+{"check":"apply-plan","ok":true,"detail":"COMPLETED in 157ms (script clock, docker included)"}
+{"check":"target-stack","ok":false,"detail":"swapped: spawners refused — fail missing=criterion_three_absent_controller"}
+{"check":"verdict","ok":false,"detail":"rolled-back: not up within 420s — model='' spawners='' controllers='arm_left_controller arm_right_controller head_controller joint_state_broadcaster torso_controller' expected='arm_left_controller arm_right_controller gripper_left_controller gripper_right_controller head_controller joint_state_broadcaster torso_controller'"}

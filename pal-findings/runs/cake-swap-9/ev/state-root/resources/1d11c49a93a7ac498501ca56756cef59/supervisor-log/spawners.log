@@ -1,0 +1,71 @@
+spawner_step: waiting up to 180 s for model-swap to succeed
+spawner_step: model-swap succeeded (spawned tiago-pro for no-end-effector (world query unavailable))
+spawner_step: waiting up to 180 s for /controller_manager/list_controllers
+spawner_step: the controller manager is discoverable
+spawner_step: launching ros2 launch tiago_pro_controller_configuration default_controllers.launch.py end_effector_right:=no-end-effector end_effector_left:=no-end-effector use_sim_time:=True
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-18-16-55-52-169557-8020bffc5ba0-3170
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [twist_relay-1]: process started with pid [3186]
+[INFO] [spawner-2]: process started with pid [3188]
+[INFO] [spawner-3]: process started with pid [3190]
+[INFO] [spawner-4]: process started with pid [3193]
+[INFO] [spawner-5]: process started with pid [3196]
+[INFO] [spawner-6]: process started with pid [3199]
+[INFO] [spawner-7]: process started with pid [3203]
+[INFO] [spawner-8]: process started with pid [3206]
+[spawner-5] [INFO] [1795020952.724942017] [spawner_arm_right_controller]: [96mSetting controller param "params_file" to "['/tmp/tmpi1kfjh3a']" for [1marm_right_controller[0m
+[spawner-5] [INFO] [1795020952.730393773] [spawner_arm_right_controller]: [96mSetting controller param "type" to "joint_trajectory_controller/JointTrajectoryController" for [1marm_right_controller[0m
+[spawner-5] [INFO] [1795020952.760833074] [spawner_arm_right_controller]: [94mLoaded [1marm_right_controller[0m
+[spawner-5] [INFO] [1795020952.800359694] [spawner_arm_right_controller]: [92mConfigured and activated [1marm_right_controller[0m
+spawner_step: activated arm_right_controller (1/5)
+[spawner-4] [INFO] [1795020952.848982334] [spawner_head_controller]: waiting for service /controller_manager/list_controllers to become available...
+[spawner-8] [INFO] [1795020952.850560327] [spawner_arm_left_gravity_compensation_controller]: waiting for service /controller_manager/list_controllers to become available...
+[spawner-3] [INFO] [1795020952.870577295] [spawner_torso_controller]: [96mSetting controller param "params_file" to "['/opt/ros/humble/share/tiago_pro_controller_configuration/config/torso_controller.yaml']" for [1mtorso_controller[0m
+[spawner-3] [INFO] [1795020952.875841200] [spawner_torso_controller]: [96mSetting controller param "type" to "joint_trajectory_controller/JointTrajectoryController" for [1mtorso_controller[0m
+[spawner-7] [INFO] [1795020952.889107125] [spawner_arm_left_controller]: [96mSetting controller param "params_file" to "['/tmp/tmpvkl4yx8y']" for [1marm_left_controller[0m
+[spawner-3] [INFO] [1795020952.911917239] [spawner_torso_controller]: [94mLoaded [1mtorso_controller[0m
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[spawner-3] [INFO] [1795020952.940825581] [spawner_torso_controller]: [92mConfigured and activated [1mtorso_controller[0m
+spawner_step: activated torso_controller (2/5)
+[spawner-7] [INFO] [1795020952.988451724] [spawner_arm_left_controller]: [96mSetting controller param "type" to "joint_trajectory_controller/JointTrajectoryController" for [1marm_left_controller[0m
+[INFO] [spawner-5]: process has finished cleanly [pid 3196]
+[spawner-7] [INFO] [1795020953.011260708] [spawner_arm_left_controller]: [94mLoaded [1marm_left_controller[0m
+[spawner-7] [INFO] [1795020953.040828229] [spawner_arm_left_controller]: [92mConfigured and activated [1marm_left_controller[0m
+spawner_step: activated arm_left_controller (3/5)
+[ERROR] [twist_relay-1]: process has died [pid 3186, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[INFO] [twist_relay-1]: process started with pid [3299]
+[INFO] [spawner-3]: process has finished cleanly [pid 3190]
+[INFO] [spawner-7]: process has finished cleanly [pid 3203]
+[twist_relay-1] Traceback (most recent call last):
+[twist_relay-1]   File "/opt/ros/humble/lib/topic_tools/relay_field", line 33, in <module>
+[twist_relay-1]     sys.exit(load_entry_point('topic-tools==1.1.1', 'console_scripts', 'relay_field')())
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 217, in main
+[twist_relay-1]     node = RelayField(args)
+[twist_relay-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/topic_tools/relay_field.py", line 62, in __init__
+[twist_relay-1]     raise RuntimeError(f'ERROR: Wrong input topic: {input_topic_in_ns}')
+[twist_relay-1] RuntimeError: ERROR: Wrong input topic: /mobile_base_controller/cmd_vel
+[spawner-4] [INFO] [1795020953.500886773] [spawner_head_controller]: [96mSetting controller param "params_file" to "['/opt/ros/humble/share/tiago_pro_head_controller_configuration/config/head_controller.yaml']" for [1mhead_controller[0m
+[spawner-8] [INFO] [1795020953.503624357] [spawner_arm_left_gravity_compensation_controller]: [96mSetting controller param "params_file" to "['/tmp/tmpa0lp5y59']" for [1marm_left_gravity_compensation_controller[0m
+[spawner-4] [INFO] [1795020953.505158978] [spawner_head_controller]: [96mSetting controller param "type" to "joint_trajectory_controller/JointTrajectoryController" for [1mhead_controller[0m
+[spawner-4] [INFO] [1795020953.522147341] [spawner_head_controller]: [94mLoaded [1mhead_controller[0m
+[spawner-8] [INFO] [1795020953.522701321] [spawner_arm_left_gravity_compensation_controller]: [96mSetting controller param "type" to "pal_controllers/GravityCompensationController" for [1marm_left_gravity_compensation_controller[0m
+[spawner-2] [INFO] [1795020953.529057074] [spawner_joint_state_broadcaster]: [96mSetting controller param "params_file" to "['/opt/ros/humble/share/tiago_pro_controller_configuration/config/joint_state_broadcaster.yaml']" for [1mjoint_state_broadcaster[0m
+[spawner-6] [INFO] [1795020953.532844761] [spawner_arm_right_gravity_compensation_controller]: [96mSetting controller param "params_file" to "['/tmp/tmpu2yq8x4r']" for [1marm_right_gravity_compensation_controller[0m
+[spawner-8] [FATAL] [1795020953.542606952] [spawner_arm_left_gravity_compensation_controller]: [91mFailed loading controller [1marm_left_gravity_compensation_controller[0m
+[spawner-6] [INFO] [1795020953.543146130] [spawner_arm_right_gravity_compensation_controller]: [96mSetting controller param "type" to "pal_controllers/GravityCompensationController" for [1marm_right_gravity_compensation_controller[0m
+[spawner-2] [INFO] [1795020953.543261137] [spawner_joint_state_broadcaster]: [96mSetting controller param "type" to "joint_state_broadcaster/JointStateBroadcaster" for [1mjoint_state_broadcaster[0m
+[spawner-4] [INFO] [1795020953.561877320] [spawner_head_controller]: [92mConfigured and activated [1mhead_controller[0m
+spawner_step: activated head_controller (4/5)
+[spawner-6] [FATAL] [1795020953.562775400] [spawner_arm_right_gravity_compensation_controller]: [91mFailed loading controller [1marm_right_gravity_compensation_controller[0m
+[spawner-2] [INFO] [1795020953.582313651] [spawner_joint_state_broadcaster]: [94mLoaded [1mjoint_state_broadcaster[0m
+[ERROR] [twist_relay-1]: process has died [pid 3299, exit code 1, cmd 'ros2 run topic_tools relay_field mobile_base_controller/cmd_vel mobile_base_controller/cmd_vel_unstamped geometry_msgs/Twist {linear: m.twist.linear, angular: m.twist.angular}'].
+[spawner-2] [INFO] [1795020953.612242973] [spawner_joint_state_broadcaster]: [92mConfigured and activated [1mjoint_state_broadcaster[0m
+spawner_step: activated joint_state_broadcaster (5/5)
+spawner_step: all 5 controllers active

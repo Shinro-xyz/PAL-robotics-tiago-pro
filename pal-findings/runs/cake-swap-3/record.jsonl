@@ -1,0 +1,3 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]"}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=a44c928794e64cbdca7b8f10c47e1f3a32994a6396c758b710c498e298626b97 epoch=2 resources=8 slots=8"}
+{"check":"verdict","ok":false,"detail":"boot: model-swap refused — fail spawn-failed spawn_entity.py exited 1"}

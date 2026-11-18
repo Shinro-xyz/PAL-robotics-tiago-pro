@@ -1,0 +1,609 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-18-16-57-32-819227-1571c0fec6fa-76
+[INFO] [launch]: Default logging verbosity is set to INFO
+Private gazebo world package not found.
+[INFO] [gzserver-1]: process started with pid [171]
+[gzserver-1] ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+[gzserver-1] ALSA lib conf.c:5178:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+[gzserver-1] ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+[gzserver-1] ALSA lib conf.c:5178:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+[gzserver-1] ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+[gzserver-1] ALSA lib conf.c:5178:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+[gzserver-1] ALSA lib conf.c:5701:(snd_config_expand) Evaluate error: No such file or directory
+[gzserver-1] ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+[gzserver-1] AL lib: (EE) ALCplaybackAlsa_open: Could not open playback device 'default': No such file or directory
+[gzserver-1] [INFO] [1795021055.976549838] [base_imu]: <initial_orientation_as_reference> is unset, using default value of false to comply with REP 145 (world as orientation reference)
+[gzserver-1] [INFO] [1795021075.768106371] [gazebo_ros_planar_move]: Subscribed to [/mobile_base_controller/cmd_vel_unstamped]
+[gzserver-1] [INFO] [1795021075.771822145] [gazebo_ros_planar_move]: Advertise odometry on [/mobile_base_controller/odom]
+[gzserver-1] [INFO] [1795021075.815437954] [gazebo_ros2_control]: Loading gazebo_ros2_control plugin
+[gzserver-1] [INFO] [1795021075.821551298] [gazebo_ros2_control]: Starting gazebo_ros2_control plugin in namespace: /
+[gzserver-1] [INFO] [1795021075.821610611] [gazebo_ros2_control]: Starting gazebo_ros2_control plugin in ros 2 node: gazebo_ros2_control
+[gzserver-1] [INFO] [1795021075.824880890] [gazebo_ros2_control]: connected to service!! robot_state_publisher
+[gzserver-1] [INFO] [1795021075.827819452] [gazebo_ros2_control]: Received urdf from param server, parsing...
+[gzserver-1] [INFO] [1795021075.827888928] [gazebo_ros2_control]: Loading parameter files /opt/ros/humble/share/tiago_pro_description/ros2_control/gazebo_controller_manager_cfg.yaml
+[gzserver-1] [INFO] [1795021075.847669167] [gazebo_ros2_control]: Loading joint: wheel_front_right_joint
+[gzserver-1] [INFO] [1795021075.847766683] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.847789916] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.847812218] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.848315984] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.848690775] [gazebo_ros2_control]: Loading joint: wheel_front_left_joint
+[gzserver-1] [INFO] [1795021075.848725304] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.848742821] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.848760041] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.848796679] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.848945269] [gazebo_ros2_control]: Loading joint: wheel_rear_right_joint
+[gzserver-1] [INFO] [1795021075.848966786] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.848981599] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.848996878] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.849022706] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.849134818] [gazebo_ros2_control]: Loading joint: wheel_rear_left_joint
+[gzserver-1] [INFO] [1795021075.849153547] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.849168951] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.849184634] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.849208979] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.849518561] [gazebo_ros2_control]: Loading joint: torso_lift_joint
+[gzserver-1] [INFO] [1795021075.849557152] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.849576994] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.849597717] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.849614460] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.849630275] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.849645378] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.850088260] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.850312819] [gazebo_ros2_control]: Loading joint: head_1_joint
+[gzserver-1] [INFO] [1795021075.850338486] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.850354483] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.850369828] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.850413226] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.850428350] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.850443049] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.850657858] [gazebo_ros2_control]: Loading joint: head_2_joint
+[gzserver-1] [INFO] [1795021075.850681907] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.850697647] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.850713237] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.850728908] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.850744264] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.850758787] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.850884643] [gazebo_ros2_control]: Loading joint: arm_left_1_joint
+[gzserver-1] [INFO] [1795021075.850918142] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.850936041] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.850952320] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.850968903] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.850984061] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.851034482] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.851308062] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.851644785] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.851691568] [gazebo_ros2_control]: Loading joint: arm_left_2_joint
+[gzserver-1] [INFO] [1795021075.851711257] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.851729356] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.851766482] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.851784424] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.851801063] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.851817982] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.852045952] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.852198880] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.852224191] [gazebo_ros2_control]: Loading joint: arm_left_3_joint
+[gzserver-1] [INFO] [1795021075.852241777] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.852258255] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.852274984] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.852293919] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.852309292] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.852323759] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.852508971] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.852657992] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.852716365] [gazebo_ros2_control]: Loading joint: arm_left_4_joint
+[gzserver-1] [INFO] [1795021075.852735379] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.852751765] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.852766841] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.852782787] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.852799512] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.852814382] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.852998099] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.853154563] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.853177685] [gazebo_ros2_control]: Loading joint: arm_left_5_joint
+[gzserver-1] [INFO] [1795021075.853194204] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.853209264] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.853224189] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.853239352] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.853254865] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.853269891] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.853430728] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.853585311] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.853608388] [gazebo_ros2_control]: Loading joint: arm_left_6_joint
+[gzserver-1] [INFO] [1795021075.853624295] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.853638941] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.853654167] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.853668578] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.853682796] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.853697314] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.853874960] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.854056666] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.854096347] [gazebo_ros2_control]: Loading joint: arm_left_7_joint
+[gzserver-1] [INFO] [1795021075.854117998] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.854133275] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.854147721] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.854163684] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.854178022] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.854191941] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.854369881] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.854566280] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.854590635] [gazebo_ros2_control]: Loading joint: gripper_left_finger_joint
+[gzserver-1] [INFO] [1795021075.854607029] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.854621580] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.854647854] [gazebo_ros2_control]: 			 found initial value: 0.079380
+[gzserver-1] [INFO] [1795021075.854705043] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.854724139] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.854738402] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.854751859] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.854964868] [gazebo_ros2_control]: Loading joint: gripper_left_outer_finger_right_joint
+[gzserver-1] [INFO] [1795021075.855004945] [gazebo_ros2_control]: Joint 'gripper_left_outer_finger_right_joint'is mimicking joint 'gripper_left_finger_joint' with multiplier: -8.28
+[gzserver-1] [INFO] [1795021075.855021807] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.855035577] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.855051585] [gazebo_ros2_control]: Loading joint: gripper_left_inner_finger_right_joint
+[gzserver-1] [INFO] [1795021075.855075824] [gazebo_ros2_control]: Joint 'gripper_left_inner_finger_right_joint'is mimicking joint 'gripper_left_finger_joint' with multiplier: -8.28
+[gzserver-1] [INFO] [1795021075.855090671] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.855104327] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.855120534] [gazebo_ros2_control]: Loading joint: gripper_left_fingertip_right_joint
+[gzserver-1] [INFO] [1795021075.855138806] [gazebo_ros2_control]: Joint 'gripper_left_fingertip_right_joint'is mimicking joint 'gripper_left_finger_joint' with multiplier: 8.28
+[gzserver-1] [INFO] [1795021075.855153453] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.855166992] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.855182454] [gazebo_ros2_control]: Loading joint: gripper_left_finger_right_joint
+[gzserver-1] [INFO] [1795021075.855200582] [gazebo_ros2_control]: Joint 'gripper_left_finger_right_joint'is mimicking joint 'gripper_left_finger_joint' with multiplier: 0.22
+[gzserver-1] [INFO] [1795021075.855215509] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.855228826] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.855245163] [gazebo_ros2_control]: Loading joint: gripper_left_outer_finger_left_joint
+[gzserver-1] [INFO] [1795021075.855262319] [gazebo_ros2_control]: Joint 'gripper_left_outer_finger_left_joint'is mimicking joint 'gripper_left_finger_joint' with multiplier: -8.28
+[gzserver-1] [INFO] [1795021075.855276857] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.855290110] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.855305386] [gazebo_ros2_control]: Loading joint: gripper_left_inner_finger_left_joint
+[gzserver-1] [INFO] [1795021075.855322097] [gazebo_ros2_control]: Joint 'gripper_left_inner_finger_left_joint'is mimicking joint 'gripper_left_finger_joint' with multiplier: -8.28
+[gzserver-1] [INFO] [1795021075.855336007] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.855348947] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.855363598] [gazebo_ros2_control]: Loading joint: gripper_left_fingertip_left_joint
+[gzserver-1] [INFO] [1795021075.855380869] [gazebo_ros2_control]: Joint 'gripper_left_fingertip_left_joint'is mimicking joint 'gripper_left_finger_joint' with multiplier: 8.28
+[gzserver-1] [INFO] [1795021075.855393971] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.855406841] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.855427442] [gazebo_ros2_control]: Loading joint: arm_right_1_joint
+[gzserver-1] [INFO] [1795021075.855441841] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.855455635] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.855469526] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.855482745] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.855495963] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.855509168] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.855746625] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.855893659] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.855932485] [gazebo_ros2_control]: Loading joint: arm_right_2_joint
+[gzserver-1] [INFO] [1795021075.855948002] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.855961695] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.855974895] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.855988416] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.856001244] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.856014927] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.856172442] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.856335240] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.856357305] [gazebo_ros2_control]: Loading joint: arm_right_3_joint
+[gzserver-1] [INFO] [1795021075.856371600] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.856384550] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.856396985] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.856409897] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.856422768] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.856435432] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.856592492] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.856746026] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.856768214] [gazebo_ros2_control]: Loading joint: arm_right_4_joint
+[gzserver-1] [INFO] [1795021075.856781848] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.856795083] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.856808144] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.856820607] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.856832969] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.856845261] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.857058685] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.857260829] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.857285473] [gazebo_ros2_control]: Loading joint: arm_right_5_joint
+[gzserver-1] [INFO] [1795021075.857299951] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.857313798] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.857326899] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.857339473] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.857351993] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.857363903] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.857555068] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.857708042] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.857729478] [gazebo_ros2_control]: Loading joint: arm_right_6_joint
+[gzserver-1] [INFO] [1795021075.857742244] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.857754047] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.857765511] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.857777145] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.857788419] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.857799731] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.857980072] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.858116313] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.858137363] [gazebo_ros2_control]: Loading joint: arm_right_7_joint
+[gzserver-1] [INFO] [1795021075.858151607] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.858164870] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.858179503] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.858193036] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.858205010] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.858217211] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.858363077] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.858504128] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.858524639] [gazebo_ros2_control]: Loading joint: gripper_right_finger_joint
+[gzserver-1] [INFO] [1795021075.858538495] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.858551788] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.858566330] [gazebo_ros2_control]: 			 found initial value: 0.079380
+[gzserver-1] [INFO] [1795021075.858583812] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021075.858596661] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021075.858608872] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.858620136] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021075.858804963] [gazebo_ros2_control]: Loading joint: gripper_right_outer_finger_right_joint
+[gzserver-1] [INFO] [1795021075.858829864] [gazebo_ros2_control]: Joint 'gripper_right_outer_finger_right_joint'is mimicking joint 'gripper_right_finger_joint' with multiplier: -8.28
+[gzserver-1] [INFO] [1795021075.858844129] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.858855992] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.858875088] [gazebo_ros2_control]: Loading joint: gripper_right_inner_finger_right_joint
+[gzserver-1] [INFO] [1795021075.858914877] [gazebo_ros2_control]: Joint 'gripper_right_inner_finger_right_joint'is mimicking joint 'gripper_right_finger_joint' with multiplier: -8.28
+[gzserver-1] [INFO] [1795021075.858931191] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.858943596] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.858961294] [gazebo_ros2_control]: Loading joint: gripper_right_fingertip_right_joint
+[gzserver-1] [INFO] [1795021075.858977528] [gazebo_ros2_control]: Joint 'gripper_right_fingertip_right_joint'is mimicking joint 'gripper_right_finger_joint' with multiplier: 8.28
+[gzserver-1] [INFO] [1795021075.858990176] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.859009857] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.859026806] [gazebo_ros2_control]: Loading joint: gripper_right_finger_right_joint
+[gzserver-1] [INFO] [1795021075.859042384] [gazebo_ros2_control]: Joint 'gripper_right_finger_right_joint'is mimicking joint 'gripper_right_finger_joint' with multiplier: 0.22
+[gzserver-1] [INFO] [1795021075.859054644] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.859065719] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.859081959] [gazebo_ros2_control]: Loading joint: gripper_right_outer_finger_left_joint
+[gzserver-1] [INFO] [1795021075.859096660] [gazebo_ros2_control]: Joint 'gripper_right_outer_finger_left_joint'is mimicking joint 'gripper_right_finger_joint' with multiplier: -8.28
+[gzserver-1] [INFO] [1795021075.859109691] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.859121037] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.859136115] [gazebo_ros2_control]: Loading joint: gripper_right_inner_finger_left_joint
+[gzserver-1] [INFO] [1795021075.859150269] [gazebo_ros2_control]: Joint 'gripper_right_inner_finger_left_joint'is mimicking joint 'gripper_right_finger_joint' with multiplier: -8.28
+[gzserver-1] [INFO] [1795021075.859162040] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.859173520] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.859188412] [gazebo_ros2_control]: Loading joint: gripper_right_fingertip_left_joint
+[gzserver-1] [INFO] [1795021075.859203172] [gazebo_ros2_control]: Joint 'gripper_right_fingertip_left_joint'is mimicking joint 'gripper_right_finger_joint' with multiplier: 8.28
+[gzserver-1] [INFO] [1795021075.859215742] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021075.859226963] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021075.859375899] [resource_manager]: Initialize hardware 'ros2_control_gazebo_system' 
+[gzserver-1] [INFO] [1795021075.859731899] [resource_manager]: Successful initialization of hardware 'ros2_control_gazebo_system'
+[gzserver-1] [INFO] [1795021075.859979083] [resource_manager]: 'configure' hardware 'ros2_control_gazebo_system' 
+[gzserver-1] [INFO] [1795021075.859997197] [resource_manager]: Successful 'configure' of hardware 'ros2_control_gazebo_system'
+[gzserver-1] [INFO] [1795021075.860034401] [resource_manager]: 'activate' hardware 'ros2_control_gazebo_system' 
+[gzserver-1] [INFO] [1795021075.860043993] [resource_manager]: Successful 'activate' of hardware 'ros2_control_gazebo_system'
+[gzserver-1] [INFO] [1795021075.860187742] [gazebo_ros2_control]: Loading controller_manager
+[gzserver-1] [WARN] [1795021075.879885055] [gazebo_ros2_control]:  Desired controller update period (0.01 s) is slower than the gazebo simulation period (0.001 s).
+[gzserver-1] [INFO] [1795021075.880177946] [gazebo_ros2_control]: Loaded gazebo_ros2_control.
+[gzserver-1] [INFO] [1795021205.186042585] [controller_manager]: Loading controller 'arm_left_controller'
+[gzserver-1] [WARN] [1795021205.224403539] [arm_left_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021205.238563421] [controller_manager]: Configuring controller 'arm_left_controller'
+[gzserver-1] [INFO] [1795021205.239481436] [arm_left_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021205.239556637] [arm_left_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021205.239631570] [arm_left_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021205.243260041] [arm_left_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021205.256958028] [arm_left_controller]: Action status changes will be monitored at 20.00 Hz.
+[gzserver-1] [WARN] [1795021205.395378948] [controller_manager.rclcpp]: failed to send response to /controller_manager/list_controllers (timeout): client will not receive response, at ./src/rmw_response.cpp:154, at ./src/rcl/service.c:314
+[gzserver-1] [INFO] [1795021205.825320493] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[gzserver-1] [WARN] [1795021205.954156452] [controller_manager.rclcpp]: failed to send response to /controller_manager/list_controllers (timeout): client will not receive response, at ./src/rmw_response.cpp:154, at ./src/rcl/service.c:314
+[gzserver-1] [INFO] [1795021205.954733148] [controller_manager]: Loading controller 'gripper_left_controller'
+[gzserver-1] [WARN] [1795021205.972413133] [gripper_left_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021205.981856715] [controller_manager]: Configuring controller 'joint_state_broadcaster'
+[gzserver-1] [INFO] [1795021205.982214302] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[gzserver-1] [INFO] [1795021205.993356437] [controller_manager]: Configuring controller 'gripper_left_controller'
+[gzserver-1] [INFO] [1795021205.993537987] [gripper_left_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021205.993572737] [gripper_left_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021205.993596033] [gripper_left_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021205.994525244] [gripper_left_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021205.996665448] [gripper_left_controller]: Action status changes will be monitored at 20.00 Hz.
+[gzserver-1] [WARN] [1795021206.003053825] [controller_manager]: The controller : gripper_left_controller update rate : 1000 Hz should be less than or equal to controller manager's update rate : 100 Hz!. The controller will be updated at controller_manager's update rate.
+[gzserver-1] [INFO] [1795021206.033459512] [controller_manager]: Loading controller 'torso_controller'
+[gzserver-1] [WARN] [1795021206.052125948] [torso_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021206.074322104] [controller_manager]: Configuring controller 'torso_controller'
+[gzserver-1] [INFO] [1795021206.074545121] [torso_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021206.074578307] [torso_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021206.074601662] [torso_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021206.075815547] [torso_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021206.078778098] [torso_controller]: Action status changes will be monitored at 20.00 Hz.
+[gzserver-1] [INFO] [1795021206.135966654] [controller_manager]: Loading controller 'gripper_right_controller'
+[gzserver-1] [WARN] [1795021206.147415673] [gripper_right_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021206.159971403] [controller_manager]: Loading controller 'arm_right_gravity_compensation_controller'
+[gzserver-1] [ERROR] [1795021206.160066463] [controller_manager]: Loader for controller 'arm_right_gravity_compensation_controller' (type 'pal_controllers/GravityCompensationController') not found.
+[gzserver-1] [INFO] [1795021206.160092293] [controller_manager]: Available classes:
+[gzserver-1] [INFO] [1795021206.160110573] [controller_manager]:   controller_manager/test_controller
+[gzserver-1] [INFO] [1795021206.160123126] [controller_manager]:   controller_manager/test_controller_failed_activate
+[gzserver-1] [INFO] [1795021206.160134819] [controller_manager]:   controller_manager/test_controller_failed_init
+[gzserver-1] [INFO] [1795021206.160145343] [controller_manager]:   controller_manager/test_controller_with_interfaces
+[gzserver-1] [INFO] [1795021206.160155951] [controller_manager]:   diff_drive_controller/DiffDriveController
+[gzserver-1] [INFO] [1795021206.160166348] [controller_manager]:   force_torque_sensor_broadcaster/ForceTorqueSensorBroadcaster
+[gzserver-1] [INFO] [1795021206.160176836] [controller_manager]:   forward_command_controller/ForwardCommandController
+[gzserver-1] [INFO] [1795021206.160188049] [controller_manager]:   forward_command_controller/MultiInterfaceForwardCommandController
+[gzserver-1] [INFO] [1795021206.160198522] [controller_manager]:   joint_state_broadcaster/JointStateBroadcaster
+[gzserver-1] [INFO] [1795021206.160208753] [controller_manager]:   joint_trajectory_controller/JointTrajectoryController
+[gzserver-1] [INFO] [1795021206.160219030] [controller_manager]:   position_controllers/JointGroupPositionController
+[gzserver-1] [INFO] [1795021206.160230755] [controller_manager]:   controller_manager/test_chainable_controller
+[gzserver-1] [INFO] [1795021206.160323336] [controller_manager]: Configuring controller 'gripper_right_controller'
+[gzserver-1] [INFO] [1795021206.160444727] [gripper_right_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021206.160472148] [gripper_right_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021206.160492284] [gripper_right_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021206.161224146] [gripper_right_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021206.164162444] [gripper_right_controller]: Action status changes will be monitored at 20.00 Hz.
+[gzserver-1] [WARN] [1795021206.168764693] [controller_manager]: The controller : gripper_right_controller update rate : 1000 Hz should be less than or equal to controller manager's update rate : 100 Hz!. The controller will be updated at controller_manager's update rate.
+[gzserver-1] [INFO] [1795021206.222369390] [controller_manager]: Loading controller 'arm_right_controller'
+[gzserver-1] [WARN] [1795021206.237918080] [arm_right_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021206.245615003] [controller_manager]: Configuring controller 'arm_right_controller'
+[gzserver-1] [INFO] [1795021206.246025610] [arm_right_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021206.246068688] [arm_right_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021206.246099256] [arm_right_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021206.246772213] [arm_right_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021206.248404652] [arm_right_controller]: Action status changes will be monitored at 20.00 Hz.
+[gzserver-1] [INFO] [1795021215.150188079] [controller_manager]: Loading controller 'head_controller'
+[gzserver-1] [WARN] [1795021215.171104307] [head_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021215.180203806] [controller_manager]: Loading controller 'arm_left_gravity_compensation_controller'
+[gzserver-1] [ERROR] [1795021215.180278242] [controller_manager]: Loader for controller 'arm_left_gravity_compensation_controller' (type 'pal_controllers/GravityCompensationController') not found.
+[gzserver-1] [INFO] [1795021215.180494703] [controller_manager]: Available classes:
+[gzserver-1] [INFO] [1795021215.180534805] [controller_manager]:   controller_manager/test_controller
+[gzserver-1] [INFO] [1795021215.180541842] [controller_manager]:   controller_manager/test_controller_failed_activate
+[gzserver-1] [INFO] [1795021215.180547806] [controller_manager]:   controller_manager/test_controller_failed_init
+[gzserver-1] [INFO] [1795021215.180553410] [controller_manager]:   controller_manager/test_controller_with_interfaces
+[gzserver-1] [INFO] [1795021215.180558362] [controller_manager]:   diff_drive_controller/DiffDriveController
+[gzserver-1] [INFO] [1795021215.180562352] [controller_manager]:   force_torque_sensor_broadcaster/ForceTorqueSensorBroadcaster
+[gzserver-1] [INFO] [1795021215.180567540] [controller_manager]:   forward_command_controller/ForwardCommandController
+[gzserver-1] [INFO] [1795021215.180572815] [controller_manager]:   forward_command_controller/MultiInterfaceForwardCommandController
+[gzserver-1] [INFO] [1795021215.180576713] [controller_manager]:   joint_state_broadcaster/JointStateBroadcaster
+[gzserver-1] [INFO] [1795021215.180580637] [controller_manager]:   joint_trajectory_controller/JointTrajectoryController
+[gzserver-1] [INFO] [1795021215.180587242] [controller_manager]:   position_controllers/JointGroupPositionController
+[gzserver-1] [INFO] [1795021215.180592537] [controller_manager]:   controller_manager/test_chainable_controller
+[gzserver-1] [INFO] [1795021215.184125671] [controller_manager]: Configuring controller 'head_controller'
+[gzserver-1] [INFO] [1795021215.184271531] [head_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021215.184287887] [head_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021215.184302630] [head_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021215.186453467] [head_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021215.189985379] [head_controller]: Action status changes will be monitored at 20.00 Hz.
+[gzserver-1] [INFO] [1795021225.537331360] [base_imu]: <initial_orientation_as_reference> is unset, using default value of false to comply with REP 145 (world as orientation reference)
+[gzserver-1] [INFO] [1795021225.582548401] [gazebo_ros_planar_move]: Subscribed to [/mobile_base_controller/cmd_vel_unstamped]
+[gzserver-1] [INFO] [1795021225.584657330] [gazebo_ros_planar_move]: Advertise odometry on [/mobile_base_controller/odom]
+[gzserver-1] [INFO] [1795021225.584955858] [gazebo_ros2_control]: Loading gazebo_ros2_control plugin
+[gzserver-1] [INFO] [1795021225.595131958] [gazebo_ros2_control]: Starting gazebo_ros2_control plugin in namespace: /
+[gzserver-1] [INFO] [1795021225.595195229] [gazebo_ros2_control]: Starting gazebo_ros2_control plugin in ros 2 node: gazebo_ros2_control
+[gzserver-1] [INFO] [1795021225.609372291] [gazebo_ros2_control]: connected to service!! robot_state_publisher
+[gzserver-1] [INFO] [1795021225.610566747] [gazebo_ros2_control]: Received urdf from param server, parsing...
+[gzserver-1] [INFO] [1795021225.610662463] [gazebo_ros2_control]: Loading parameter files /opt/ros/humble/share/tiago_pro_description/ros2_control/gazebo_controller_manager_cfg.yaml
+[gzserver-1] [INFO] [1795021225.639633848] [gazebo_ros2_control]: Loading joint: wheel_front_right_joint
+[gzserver-1] [INFO] [1795021225.639729853] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.639742284] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.639755320] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.639799744] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.641827841] [gazebo_ros2_control]: Loading joint: wheel_front_left_joint
+[gzserver-1] [INFO] [1795021225.641868972] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.641879664] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.641897755] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.641933295] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.643043778] [gazebo_ros2_control]: Loading joint: wheel_rear_right_joint
+[gzserver-1] [INFO] [1795021225.643074544] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.643083931] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.643092956] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.643112863] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.644781738] [gazebo_ros2_control]: Loading joint: wheel_rear_left_joint
+[gzserver-1] [INFO] [1795021225.644823459] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.644834204] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.644842551] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.644863613] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.646316682] [gazebo_ros2_control]: Loading joint: torso_lift_joint
+[gzserver-1] [INFO] [1795021225.646349126] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.646358067] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.646367122] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.646374945] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.646381464] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.646389156] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.647469747] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.649578654] [gazebo_ros2_control]: Loading joint: head_1_joint
+[gzserver-1] [INFO] [1795021225.649616092] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.649624418] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.649632134] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.649649880] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.649685726] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.649691955] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.651057968] [gazebo_ros2_control]: Loading joint: head_2_joint
+[gzserver-1] [INFO] [1795021225.651089758] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.651098285] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.651105451] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.651111673] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.651117706] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.651123718] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.651974818] [gazebo_ros2_control]: Loading joint: arm_left_1_joint
+[gzserver-1] [INFO] [1795021225.652004984] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.652013008] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.652046970] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.652054035] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.652060291] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.652066255] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.654170924] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.655006279] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.655038199] [gazebo_ros2_control]: Loading joint: arm_left_2_joint
+[gzserver-1] [INFO] [1795021225.655046496] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.655053175] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.655063714] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.655070320] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.655076333] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.655081844] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.657423799] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.659562076] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.659599401] [gazebo_ros2_control]: Loading joint: arm_left_3_joint
+[gzserver-1] [INFO] [1795021225.659608208] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.659616122] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.659623111] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.659629800] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.659636585] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.659643071] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.660573742] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.661405260] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.661434451] [gazebo_ros2_control]: Loading joint: arm_left_4_joint
+[gzserver-1] [INFO] [1795021225.661443427] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.661450646] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.661457822] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.661464130] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.661470657] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.661476841] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.662249621] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.663001319] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.663028944] [gazebo_ros2_control]: Loading joint: arm_left_5_joint
+[gzserver-1] [INFO] [1795021225.663036785] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.663043706] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.663050544] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.663056808] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.663063074] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.663069945] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.664497518] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.665333455] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.665362272] [gazebo_ros2_control]: Loading joint: arm_left_6_joint
+[gzserver-1] [INFO] [1795021225.665371451] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.665378482] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.665385819] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.665391997] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.665398601] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.665404436] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.666360269] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.667125579] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.667154670] [gazebo_ros2_control]: Loading joint: arm_left_7_joint
+[gzserver-1] [INFO] [1795021225.667170050] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.667178145] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.667185145] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.667194272] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.667200973] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.667207479] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.668022336] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.668926511] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.668961781] [gazebo_ros2_control]: Loading joint: arm_right_1_joint
+[gzserver-1] [INFO] [1795021225.668971650] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.669005496] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.669014133] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.669021034] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.669028015] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.669034434] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.669979179] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.670872684] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.670900571] [gazebo_ros2_control]: Loading joint: arm_right_2_joint
+[gzserver-1] [INFO] [1795021225.670925435] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.670932462] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.670939042] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.670949939] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.670956546] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.670962601] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.671781429] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.672601326] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.672629268] [gazebo_ros2_control]: Loading joint: arm_right_3_joint
+[gzserver-1] [INFO] [1795021225.672638111] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.672645079] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.672651892] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.672658046] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.672664083] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.672671218] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.673477149] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.674407495] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.674435115] [gazebo_ros2_control]: Loading joint: arm_right_4_joint
+[gzserver-1] [INFO] [1795021225.674442717] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.674449537] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.674455610] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.674461584] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.674467575] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.674473766] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.675216063] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.676038258] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.676073862] [gazebo_ros2_control]: Loading joint: arm_right_5_joint
+[gzserver-1] [INFO] [1795021225.676082332] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.676088620] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.676094267] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.676100124] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.676105372] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.676110938] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.677006688] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.677757386] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.677784355] [gazebo_ros2_control]: Loading joint: arm_right_6_joint
+[gzserver-1] [INFO] [1795021225.677792499] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.677798470] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.677804676] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.677809276] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.677813746] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.677818617] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.678522902] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.679362128] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.679389441] [gazebo_ros2_control]: Loading joint: arm_right_7_joint
+[gzserver-1] [INFO] [1795021225.679396265] [gazebo_ros2_control]: 	State:
+[gzserver-1] [INFO] [1795021225.679402401] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.679408085] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.679413312] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.679418428] [gazebo_ros2_control]: 	Command:
+[gzserver-1] [INFO] [1795021225.679423510] [gazebo_ros2_control]: 		 position
+[gzserver-1] [INFO] [1795021225.680127550] [gazebo_ros2_control]: 		 velocity
+[gzserver-1] [INFO] [1795021225.680770381] [gazebo_ros2_control]: 		 effort
+[gzserver-1] [INFO] [1795021225.680865661] [resource_manager]: Initialize hardware 'ros2_control_gazebo_system' 
+[gzserver-1] [INFO] [1795021225.680977241] [resource_manager]: Successful initialization of hardware 'ros2_control_gazebo_system'
+[gzserver-1] [INFO] [1795021225.681053393] [resource_manager]: 'configure' hardware 'ros2_control_gazebo_system' 
+[gzserver-1] [INFO] [1795021225.681060922] [resource_manager]: Successful 'configure' of hardware 'ros2_control_gazebo_system'
+[gzserver-1] [INFO] [1795021225.681082071] [resource_manager]: 'activate' hardware 'ros2_control_gazebo_system' 
+[gzserver-1] [INFO] [1795021225.681087638] [resource_manager]: Successful 'activate' of hardware 'ros2_control_gazebo_system'
+[gzserver-1] [INFO] [1795021225.681145416] [gazebo_ros2_control]: Loading controller_manager
+[gzserver-1] [WARN] [1795021225.719878429] [gazebo_ros2_control]:  Desired controller update period (0.01 s) is slower than the gazebo simulation period (0.001 s).
+[gzserver-1] [INFO] [1795021225.720431632] [gazebo_ros2_control]: Loaded gazebo_ros2_control.
+[gzserver-1] [WARN] [1795021375.792645359] [controller_manager.rclcpp]: failed to send response to /controller_manager/list_controllers (timeout): client will not receive response, at ./src/rmw_response.cpp:154, at ./src/rcl/service.c:314
+[gzserver-1] [WARN] [1795021375.893040683] [controller_manager.rclcpp]: failed to send response to /controller_manager/list_controllers (timeout): client will not receive response, at ./src/rmw_response.cpp:154, at ./src/rcl/service.c:314
+[gzserver-1] [INFO] [1795021376.084511993] [controller_manager]: Loading controller 'arm_right_gravity_compensation_controller'
+[gzserver-1] [ERROR] [1795021376.084597415] [controller_manager]: Loader for controller 'arm_right_gravity_compensation_controller' (type 'pal_controllers/GravityCompensationController') not found.
+[gzserver-1] [INFO] [1795021376.084640427] [controller_manager]: Available classes:
+[gzserver-1] [INFO] [1795021376.084657057] [controller_manager]:   controller_manager/test_controller
+[gzserver-1] [INFO] [1795021376.084667878] [controller_manager]:   controller_manager/test_controller_failed_activate
+[gzserver-1] [INFO] [1795021376.084677558] [controller_manager]:   controller_manager/test_controller_failed_init
+[gzserver-1] [INFO] [1795021376.084686447] [controller_manager]:   controller_manager/test_controller_with_interfaces
+[gzserver-1] [INFO] [1795021376.084693688] [controller_manager]:   diff_drive_controller/DiffDriveController
+[gzserver-1] [INFO] [1795021376.084701240] [controller_manager]:   force_torque_sensor_broadcaster/ForceTorqueSensorBroadcaster
+[gzserver-1] [INFO] [1795021376.084708924] [controller_manager]:   forward_command_controller/ForwardCommandController
+[gzserver-1] [INFO] [1795021376.084717778] [controller_manager]:   forward_command_controller/MultiInterfaceForwardCommandController
+[gzserver-1] [INFO] [1795021376.084725559] [controller_manager]:   joint_state_broadcaster/JointStateBroadcaster
+[gzserver-1] [INFO] [1795021376.084735252] [controller_manager]:   joint_trajectory_controller/JointTrajectoryController
+[gzserver-1] [INFO] [1795021376.084744156] [controller_manager]:   position_controllers/JointGroupPositionController
+[gzserver-1] [INFO] [1795021376.084753987] [controller_manager]:   controller_manager/test_chainable_controller
+[gzserver-1] [INFO] [1795021376.096646993] [controller_manager]: Loading controller 'arm_left_gravity_compensation_controller'
+[gzserver-1] [ERROR] [1795021376.096716700] [controller_manager]: Loader for controller 'arm_left_gravity_compensation_controller' (type 'pal_controllers/GravityCompensationController') not found.
+[gzserver-1] [INFO] [1795021376.096788676] [controller_manager]: Available classes:
+[gzserver-1] [INFO] [1795021376.096810553] [controller_manager]:   controller_manager/test_controller
+[gzserver-1] [INFO] [1795021376.096824430] [controller_manager]:   controller_manager/test_controller_failed_activate
+[gzserver-1] [INFO] [1795021376.096838839] [controller_manager]:   controller_manager/test_controller_failed_init
+[gzserver-1] [INFO] [1795021376.096852248] [controller_manager]:   controller_manager/test_controller_with_interfaces
+[gzserver-1] [INFO] [1795021376.096865580] [controller_manager]:   diff_drive_controller/DiffDriveController
+[gzserver-1] [INFO] [1795021376.096877793] [controller_manager]:   force_torque_sensor_broadcaster/ForceTorqueSensorBroadcaster
+[gzserver-1] [INFO] [1795021376.096890031] [controller_manager]:   forward_command_controller/ForwardCommandController
+[gzserver-1] [INFO] [1795021376.096910262] [controller_manager]:   forward_command_controller/MultiInterfaceForwardCommandController
+[gzserver-1] [INFO] [1795021376.096925009] [controller_manager]:   joint_state_broadcaster/JointStateBroadcaster
+[gzserver-1] [INFO] [1795021376.096936349] [controller_manager]:   joint_trajectory_controller/JointTrajectoryController
+[gzserver-1] [INFO] [1795021376.096948109] [controller_manager]:   position_controllers/JointGroupPositionController
+[gzserver-1] [INFO] [1795021376.096962107] [controller_manager]:   controller_manager/test_chainable_controller
+[gzserver-1] [INFO] [1795021376.165008222] [controller_manager]: Loading controller 'torso_controller'
+[gzserver-1] [WARN] [1795021376.185054592] [torso_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021376.194383466] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[gzserver-1] [INFO] [1795021376.227362972] [controller_manager]: Configuring controller 'joint_state_broadcaster'
+[gzserver-1] [INFO] [1795021376.227620196] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[gzserver-1] [INFO] [1795021376.280116799] [controller_manager]: Configuring controller 'torso_controller'
+[gzserver-1] [INFO] [1795021376.280416829] [torso_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021376.280469335] [torso_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021376.280533117] [torso_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021376.281835104] [torso_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021376.283936379] [torso_controller]: Action status changes will be monitored at 20.00 Hz.
+[gzserver-1] [INFO] [1795021376.294204043] [controller_manager]: Loading controller 'head_controller'
+[gzserver-1] [WARN] [1795021376.306378804] [head_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021376.334515237] [controller_manager]: Configuring controller 'head_controller'
+[gzserver-1] [INFO] [1795021376.334734181] [head_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021376.334766790] [head_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021376.334788349] [head_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021376.335725495] [head_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021376.338174120] [head_controller]: Action status changes will be monitored at 20.00 Hz.
+[gzserver-1] [INFO] [1795021385.070943812] [controller_manager]: Loading controller 'arm_right_controller'
+[gzserver-1] [WARN] [1795021385.085655849] [arm_right_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021385.094345544] [controller_manager]: Configuring controller 'arm_right_controller'
+[gzserver-1] [INFO] [1795021385.094586789] [arm_right_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021385.094612520] [arm_right_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021385.094630801] [arm_right_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021385.095170693] [arm_right_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021385.096517428] [arm_right_controller]: Action status changes will be monitored at 20.00 Hz.
+[gzserver-1] [INFO] [1795021385.101594124] [controller_manager]: Loading controller 'arm_left_controller'
+[gzserver-1] [WARN] [1795021385.114308512] [arm_left_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.
+[gzserver-1] [INFO] [1795021385.141625053] [controller_manager]: Configuring controller 'arm_left_controller'
+[gzserver-1] [INFO] [1795021385.142001500] [arm_left_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gzserver-1] [INFO] [1795021385.142043402] [arm_left_controller]: Command interfaces are [position] and state interfaces are [position].
+[gzserver-1] [INFO] [1795021385.142070421] [arm_left_controller]: Using 'splines' interpolation method.
+[gzserver-1] [INFO] [1795021385.143246528] [arm_left_controller]: Controller state will be published at 50.00 Hz.
+[gzserver-1] [INFO] [1795021385.146521450] [arm_left_controller]: Action status changes will be monitored at 20.00 Hz.
