@@ -89,6 +89,22 @@ def publish_late(path: Path, body: str, after: float) -> None:
     threading.Thread(target=publish, daemon=True).start()
 
 
+def stub_ros2(directory: Path, services: list[str]) -> str:
+    """A fake `ros2` that answers `service list`, and nothing else.
+
+    `spawner_step.py` waits for the controller manager's service to be *discoverable* before
+    it starts PAL's launch (measured: without that wait, spawners race the service's discovery
+    and some wait forever). On a host there is no ROS, so the tests supply the one answer that
+    wait needs — the real code path, no knob in the production script.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / "ros2"
+    body = "#!/bin/sh\n" + "".join(f'echo "{service}"\n' for service in services)
+    path.write_text(body, encoding="utf-8")
+    path.chmod(0o755)
+    return str(directory)
+
+
 def fail_unless(condition: bool, message: str) -> None:
     """A case fails by raising, so the runner can print where it stopped."""
     if not condition:
@@ -104,6 +120,7 @@ def ordering() -> None:
         verdicts.mkdir()
         fake = root / "fake"
         fake.mkdir()
+        bin_dir = stub_ros2(root / "bin", ["/controller_manager/list_controllers"])
         (fake / "gazebo.json").write_text(json.dumps({"models": []}), encoding="utf-8")
 
         # A description exists at once, but *without* the gripper link: the step must
@@ -140,6 +157,7 @@ def ordering() -> None:
             WAIT_DEADLINE_S="15",
             PER_CONTROLLER_DEADLINE_S="10",
             TOTAL_DEADLINE_S="20",
+            PATH=f"{bin_dir}:{BASE_ENV['PATH']}",
             SPAWNERS_LAUNCH_CMD=f"{PYTHON} {FAKE_LAUNCH} --names "
             "arm_left_controller,arm_right_controller,head_controller,"
             "joint_state_broadcaster,torso_controller --hang",
@@ -225,6 +243,7 @@ def deadline_names() -> None:
     with tempfile.TemporaryDirectory() as room:
         verdicts = Path(room)
         contract.write(verdicts, "model-swap", True, "spawned tiago-pro for gripper")
+        bin_dir = stub_ros2(Path(room) / "bin", ["/controller_manager/list_controllers"])
 
         started = time.time()
         proc = start(
@@ -240,6 +259,7 @@ def deadline_names() -> None:
                 WAIT_DEADLINE_S="5",
                 PER_CONTROLLER_DEADLINE_S="2",
                 TOTAL_DEADLINE_S="10",
+                PATH=f"{bin_dir}:{BASE_ENV['PATH']}",
                 SPAWNERS_LAUNCH_CMD=f"{PYTHON} {FAKE_LAUNCH} --names "
                 "arm_left_controller,head_controller --never arm_right_controller --hang",
             ),
@@ -264,6 +284,7 @@ def teardown() -> None:
     with tempfile.TemporaryDirectory() as room:
         verdicts = Path(room)
         contract.write(verdicts, "model-swap", True, "spawned tiago-pro for gripper")
+        bin_dir = stub_ros2(Path(room) / "bin", ["/controller_manager/list_controllers"])
         proc = start(
             DEMO / "spawner_step.py",
             [],
@@ -277,6 +298,7 @@ def teardown() -> None:
                 WAIT_DEADLINE_S="5",
                 PER_CONTROLLER_DEADLINE_S="30",
                 TOTAL_DEADLINE_S="60",
+                PATH=f"{bin_dir}:{BASE_ENV['PATH']}",
                 SPAWNERS_LAUNCH_CMD=f"{PYTHON} {FAKE_LAUNCH} --grandchild --hang",
             ),
         )
