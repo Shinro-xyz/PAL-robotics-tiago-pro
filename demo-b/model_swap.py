@@ -1,0 +1,383 @@
+#!/usr/bin/python3
+"""The `model-swap` slot: put the target end effector's robot into the running world.
+
+This is the step that makes the swap a swap rather than a restart. `gz` is untouched by
+the transaction (its configuration is byte-identical across the two Plans, so the
+closure leaves it alone and criterion 1 holds by construction) — which means the *world
+inside* gzserver has to change, and no slot but this one can do it.
+
+What it does, in order, each bounded:
+
+1. **wait** for `/robot_description` to carry the target end effector. The retiring
+   `robot_state_publisher` is dead before this process is forked
+   (`../FINDING-transaction-ordering.md`), so there is nothing to race: this is a wait
+   for the *new* one, and the marker test is the whole predicate
+   (`EE_MARKER` present for a gripper, absent for `no-end-effector`).
+2. wait for gazebo's `/delete_entity`, which is how "the world is up" is asked.
+3. `DeleteEntity` the robot. **A robot that is not there is not an error** — the first
+   transaction of a session runs this step too, and deleting nothing is how it starts.
+4. spawn from `/robot_description` with gazebo's own `spawn_entity.py`, the same tool
+   PAL's `robot_spawn.launch.py` uses, so the entity name and the topic are PAL's
+   choices and not copies of them here.
+5. confirm the entity is in `GetWorldProperties`, because "spawn_entity printed
+   something" is not the same claim.
+
+Exit codes: 0 (verdict `ok`), 10 (verdict `fail <reason>`), 143 (the module asked this
+step to stop — no verdict, deliberately: a step nobody finished must not leave an `ok`
+behind for the next generation's gate to read).
+
+Configuration: `TARGET_EE`, `EE_MARKER`, `EE_MARKER_PRESENT` (0/1), `ENTITY`,
+`VERDICT_DIR`, `WAIT_DEADLINE_S`, and optionally `SPAWN_DEADLINE_S` (default 90).
+
+`MODEL_SWAP_BACKEND=fake` with `MODEL_SWAP_FAKE_DIR` swaps the ROS half for a file-driven
+stand-in, which is how `tests/test_helpers.py` exercises the ordering, the staleness
+rule and the deadlines on a host with no ROS. A deployment must not set it, and if it
+does the verdict says `ok` about a file rather than about a robot — which is why the
+override is named here rather than discovered later.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import importlib
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from helpers import contract  # noqa: E402
+
+#: gazebo_ros's own spawner, the one `robot_spawn.launch.py` runs as a node.
+SPAWN_ENTITY = "/opt/ros/humble/lib/gazebo_ros/spawn_entity.py"
+
+#: How long the spawner process gets before it is killed. The rehearsal measured the
+#: real work at 1.5 s; this is the deadline for the failure, not for the work.
+SPAWN_DEADLINE_S = 90.0
+
+#: How often a predicate is re-read. Small enough to be responsive, large enough that
+#: the wait does not spin.
+POLL_S = 0.1
+
+
+class Stop:
+    """Set by SIGTERM/SIGINT: the module is abandoning this transaction."""
+
+    asked = False
+
+    @classmethod
+    def install(cls) -> None:
+        def handler(_signal, _frame):
+            cls.asked = True
+
+        signal.signal(signal.SIGTERM, handler)
+        signal.signal(signal.SIGINT, handler)
+
+
+class FakeBackend:
+    """A file-driven stand-in for gazebo and the description topic.
+
+    `$MODEL_SWAP_FAKE_DIR/description.urdf` is the published description (a test writes
+    it, late or early), and `$MODEL_SWAP_FAKE_DIR/gazebo.json` is the world:
+    `{"models": ["tiago-pro", ...]}`. Nothing here knows about ROS, which is the point:
+    the control flow around it is what the host test is about.
+    """
+
+    def __init__(self, root: str) -> None:
+        self.root = root
+        self.description = os.path.join(root, "description.urdf")
+        self.world = os.path.join(root, "gazebo.json")
+
+    def wait_description(self, marker: str, present: bool, until: float) -> None:
+        while True:
+            text = self._read_description()
+            if text and (marker in text) == present:
+                return
+            if contract.expired(until):
+                raise contract.Timeout(
+                    f"/robot_description did not come to carry {marker}"
+                    f"{'' if present else ' absent'}"
+                )
+            time.sleep(min(POLL_S, contract.remaining(until)))
+
+    def _read_description(self) -> str:
+        """The published description, or the empty string while a test has not written it."""
+        try:
+            with open(self.description, encoding="utf-8") as handle:
+                return handle.read()
+        except OSError:
+            return ""
+
+    def wait_gazebo(self, until: float) -> None:
+        while not os.path.exists(self.world):
+            if contract.expired(until):
+                raise contract.Timeout("gazebo never appeared")
+            time.sleep(min(POLL_S, contract.remaining(until)))
+
+    def _models(self) -> list[str]:
+        try:
+            with open(self.world, encoding="utf-8") as handle:
+                return list(json.load(handle).get("models", []))
+        except (OSError, ValueError):
+            return []
+
+    def delete(self, name: str, until: float) -> bool:
+        models = [model for model in self._models() if model != name]
+        self._write_world(models)
+        return name not in models
+
+    def spawn(self, name: str, until: float) -> None:
+        models = self._models()
+        if name not in models:
+            models.append(name)
+        self._write_world(models)
+
+    def _write_world(self, models: list[str]) -> None:
+        """Replace the fake world, naming the path if it cannot be written."""
+        try:
+            with open(self.world, "w", encoding="utf-8") as handle:
+                json.dump({"models": models}, handle)
+        except OSError as error:
+            raise RuntimeError(f"cannot write the fake world at {self.world}: {error}") from error
+
+    def has(self, name: str, until: float) -> bool:
+        while True:
+            if name in self._models():
+                return True
+            if contract.expired(until):
+                return False
+            time.sleep(min(POLL_S, contract.remaining(until)))
+
+
+class RosBackend:
+    """The container's own gazebo and description, through rclpy and gazebo_ros.
+
+    One node for the whole step, never a `ros2` CLI per poll: the rehearsal measured a
+    poll every two seconds during the controller respawn window and lost a controller
+    (`../pal-findings/TIMING-swap-vs-relaunch.md`), and while that poll was not the
+    cause, adding participants to that window is not a habit worth keeping.
+    """
+
+    def __init__(self) -> None:
+        # Imported through `importlib` rather than by name: these four packages exist in
+        # the container and nowhere else, and a static import would make this module
+        # unloadable on the host — which is exactly where the ordering and deadline logic
+        # is tested. The refusal below names what a deployment is missing instead of
+        # raising an ImportError out of a slot child.
+        try:
+            rclpy = importlib.import_module("rclpy")
+            qos = importlib.import_module("rclpy.qos")
+            gazebo = importlib.import_module("gazebo_msgs.srv")
+            std_msgs = importlib.import_module("std_msgs.msg")
+        except ImportError as error:
+            raise SystemExit(
+                "model_swap.py: the ROS backend needs rclpy, gazebo_msgs and std_msgs; "
+                f"this process cannot import them ({error}). Inside the simulation "
+                "container they come from /opt/ros/humble/setup.bash, which the slot's "
+                "ros-env.sh wrapper sources; on a host, MODEL_SWAP_BACKEND=fake is the test path."
+            ) from error
+
+        self.rclpy = rclpy
+        self.DeleteEntity = gazebo.DeleteEntity
+        self.GetWorldProperties = gazebo.GetWorldProperties
+        self.description_text = ""
+        rclpy.init(args=None)
+        self.node = rclpy.create_node("cake_model_swap")
+        profile = qos.QoSProfile(
+            depth=1,
+            durability=qos.DurabilityPolicy.TRANSIENT_LOCAL,
+            reliability=qos.ReliabilityPolicy.RELIABLE,
+        )
+        self.node.create_subscription(
+            std_msgs.String, "/robot_description", self._on_description, profile
+        )
+
+    def _on_description(self, message) -> None:
+        self.description_text = message.data
+
+    def _pump(self, seconds: float) -> None:
+        """Spin the node for a bounded moment so callbacks and services progress."""
+        until = contract.deadline(seconds)
+        while not contract.expired(until):
+            self.rclpy.spin_once(self.node, timeout_sec=min(0.05, contract.remaining(until)))
+
+    def wait_description(self, marker: str, present: bool, until: float) -> None:
+        while True:
+            if self.description_text and (marker in self.description_text) == present:
+                return
+            if contract.expired(until):
+                raise contract.Timeout(
+                    f"/robot_description did not come to carry {marker}"
+                    f"{'' if present else ' absent'}"
+                )
+            self._pump(min(POLL_S, contract.remaining(until)))
+
+    def _client(self, kind, name: str, until: float):
+        client = self.node.create_client(kind, name)
+        while not client.service_is_ready():
+            if contract.expired(until):
+                raise contract.Timeout(f"service {name} never appeared")
+            self._pump(min(POLL_S, contract.remaining(until)))
+        return client
+
+    def wait_gazebo(self, until: float) -> None:
+        self._client(self.DeleteEntity, "/delete_entity", until)
+
+    def delete(self, name: str, until: float) -> bool:
+        client = self._client(self.DeleteEntity, "/delete_entity", until)
+        request = self.DeleteEntity.Request()
+        request.name = name
+        future = client.call_async(request)
+        self.rclpy.spin_until_future_complete(self.node, future, timeout_sec=contract.remaining(until))
+        if not future.done() or future.result() is None:
+            raise contract.Timeout("/delete_entity did not answer within the deadline")
+        response = future.result()
+        # A robot that is not in the world is not a failure: the first transaction of a
+        # session reaches this line with nothing to delete.
+        print(f"model_swap: delete {name}: success={response.success} {response.status_message}", flush=True)
+        return bool(response.success)
+
+    def spawn(self, name: str, until: float) -> None:
+        argv = [sys.executable, SPAWN_ENTITY, "-topic", "robot_description", "-entity", name]
+        print(f"model_swap: spawning {' '.join(argv)}", flush=True)
+        try:
+            done = subprocess.run(  # noqa: S603 - the argv is built here from the configuration
+                argv,
+                capture_output=True,
+                text=True,
+                timeout=contract.remaining(until),
+                check=False,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise contract.Timeout("spawn_entity.py did not finish within the deadline") from error
+        for line in (done.stdout + done.stderr).splitlines():
+            print(f"model_swap:   {line}", flush=True)
+        if done.returncode != 0:
+            raise RuntimeError(f"spawn_entity.py exited {done.returncode}")
+
+    def has(self, name: str, until: float) -> bool:
+        client = self._client(self.GetWorldProperties, "/get_world_properties", until)
+        while True:
+            future = client.call_async(self.GetWorldProperties.Request())
+            self.rclpy.spin_until_future_complete(
+                self.node, future, timeout_sec=min(5.0, contract.remaining(until))
+            )
+            if future.done() and future.result() is not None:
+                names = list(future.result().model_names)
+                if name in names:
+                    return True
+            if contract.expired(until):
+                return False
+            self._pump(min(POLL_S, contract.remaining(until)))
+
+    def shutdown(self) -> None:
+        with contextlib.suppress(Exception):
+            self.node.destroy_node()
+            self.rclpy.shutdown()
+
+
+def backend():
+    """The ROS backend, or the file-driven one when a test asked for it."""
+    if os.environ.get("MODEL_SWAP_BACKEND", "ros") == "fake":
+        return FakeBackend(contract.env("MODEL_SWAP_FAKE_DIR"))
+    return RosBackend()
+
+
+def main() -> int:
+    Stop.install()
+    verdict_dir = contract.env("VERDICT_DIR")
+    slot = os.environ.get("SLOT", "model-swap")
+    value = contract.env("TARGET_EE")
+    marker = contract.env("EE_MARKER")
+    present = contract.env("EE_MARKER_PRESENT") == "1"
+    entity = contract.env("ENTITY")
+    wait_deadline = contract.env_seconds("WAIT_DEADLINE_S")
+    spawn_deadline = (
+        contract.env_seconds("SPAWN_DEADLINE_S")
+        if os.environ.get("SPAWN_DEADLINE_S")
+        else SPAWN_DEADLINE_S
+    )
+    # **One overall deadline for the whole step**, and every stage inside it is bounded
+    # by `min(this stage's cap, what is left)`. Separate budgets per stage would make this
+    # step's worst case their sum, and a consumer that waits for this step's verdict has to
+    # know that number: the slot table's chain is
+    # `model-swap 150 <= spawners 180 (+90 for the controllers) <= gate 300`, and a step
+    # whose worst case is three hidden sums cannot take part in that arithmetic.
+    overall = contract.deadline(wait_deadline)
+
+    say = lambda line=None: print(line or "", flush=True)  # noqa: E731
+    say(
+        f"model_swap: target={value} entity={entity} "
+        f"marker={marker} {'present' if present else 'absent'}"
+    )
+
+    world = backend()
+
+    def fail(reason: str, code: int = 10) -> int:
+        contract.write(verdict_dir, slot, False, reason)
+        say(f"model_swap: FAIL {reason}")
+        return code
+
+    try:
+        # 1. The description must be the target's. The old publisher is already dead, so
+        #    this is a wait and not a race.
+        say(f"model_swap: waiting up to {wait_deadline:.0f} s for /robot_description")
+        try:
+            world.wait_description(marker, present, overall)
+        except contract.Timeout as timeout:
+            return fail(f"description-not-ready {one_line(timeout)}")
+        if Stop.asked:
+            return 143
+        say("model_swap: /robot_description carries the target end effector")
+
+        # 2. Gazebo, because a spawn into nothing is the failure the deadline would
+        #    otherwise report as a model problem.
+        try:
+            world.wait_gazebo(overall)
+        except contract.Timeout as timeout:
+            return fail(f"gazebo-not-ready {one_line(timeout)}")
+        if Stop.asked:
+            return 143
+        say("model_swap: gazebo is up")
+
+        # 3. Remove the old robot. Absent is fine; absent *and* an error is not.
+        try:
+            world.delete(entity, min(overall, contract.deadline(spawn_deadline)))
+        except contract.Timeout as timeout:
+            return fail(f"delete-timeout {one_line(timeout)}")
+        if Stop.asked:
+            return 143
+
+        # 4. Put the new one in, from the topic PAL's launch also uses.
+        try:
+            world.spawn(entity, min(overall, contract.deadline(spawn_deadline)))
+        except (contract.Timeout, RuntimeError) as error:
+            return fail(f"spawn-failed {one_line(error)}")
+        if Stop.asked:
+            return 143
+
+        # 5. Say it only after asking the world.
+        try:
+            if not world.has(entity, overall):
+                return fail(f"entity-not-present {entity}")
+        except contract.Timeout as timeout:
+            return fail(f"world-query-failed {one_line(timeout)}")
+
+        contract.write(verdict_dir, slot, True, f"spawned {entity} for {value}")
+        say(f"model_swap: {entity} is in the world for {value}")
+        return 0
+    finally:
+        with contextlib.suppress(Exception):
+            world.shutdown()  # type: ignore[attr-defined]
+
+
+def one_line(error: Exception) -> str:
+    """Detail for a verdict: one line, because a reader splits on whitespace."""
+    return " ".join(str(error).split())
+
+
+if __name__ == "__main__":
+    sys.exit(main())
