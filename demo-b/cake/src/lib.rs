@@ -50,7 +50,9 @@
 pub mod capsule;
 pub mod config;
 pub mod key;
+pub mod pal;
 pub mod payload;
+pub mod ros;
 pub mod slots;
 
 pub use slots::{build, slot_uuid, BuildOptions, SlotSet, SlotSpec, Staged};
