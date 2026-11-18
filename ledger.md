@@ -48,6 +48,25 @@ May touch: `README.md` only.
 
 ### Status log
 
+**2026-11-19 (early) — criterion 3 half-proven: the failure is named, the revert is not there.**
+`run-swap.sh --fault` injects a Plan whose **expectation** is wrong (`pal-noee-fault` names a controller
+this robot cannot activate), so the transaction commits and the checks fail. Measured:
+
+- **named:** `spawners refused — fail missing=criterion_three_absent_controller`, in the slot's verdict
+  and in the record — criterion 3's "the record names the failed check" holds;
+- **not fooled:** `apply-plan` COMPLETED in 131 ms and the failure surfaced afterwards, which is why
+  the driver verifies at all;
+- **no recovery:** `RequestRollback` answers COMPLETED and re-applying the previous Plan answers
+  COMPLETED, but in three runs **no new generation of the step slots re-ran its child** — the
+  `spawners` slot's own log records one run. The driver records `engine-rollback: false` and
+  `revert: false` and exits 1 rather than claiming a revert it cannot see.
+
+Two candidate causes, one probe each (not guessed at in the write-up): the payload's per-instance
+terminal give-up state (`gave_up[i]`, set when a one-shot child exits) and the engine's re-creation of
+a slot whose child has already exited. **This is my design's gap, not Cake's**: the helper chain is
+made of one-shot slots, and a step that must re-run on every transaction needs a re-run story.
+Write-up: `demo-b/FINDING-first-swap-run.md` §"Criterion 3".
+
 **2026-11-18 (late) — N.4 measured: the swap holds, criteria 1 and 2 green, and two waits were
 missing.** `run-swap.sh` run 9 (`pal-findings/runs/cake-swap-9/record.jsonl`): eight slots under the
 resident, one `apply-plan` `COMPLETED` in 130 ms, and then
@@ -71,8 +90,6 @@ Four findings (`demo-b/FINDING-first-swap-run.md`):
 
 `cargo test --offline` 11/11 + 9/9; `tests/test_helpers.py` 5/5. Next: inject F1's fault on purpose
 and prove the rollback (criterion 3), then Phase 3's min-of-3.
-
-### Status log
 
 **2026-11-18 (night) — O.4 measured: placement HOLDS in the container, and the first contact found two
 more table defects.** `demo-b/probe-placement.sh` runs 14 and 15 (evidence:
