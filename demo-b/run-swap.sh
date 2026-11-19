@@ -27,11 +27,19 @@
 #   --no-rollback   keep a failed swap in place and exit 4, instead of rolling back
 #   --fault         apply the criterion-3 injection (`pal-noee-fault`: a Plan whose spawners
 #                   expectation names a controller this robot cannot activate), so the swap
-#                   commits and the checks fail — the case the rollback path exists for
+#                   commits and the checks fail — the case the revert path exists for
 #
 # Exit codes: 0 every criterion held and the shutdown was clean · 1 a criterion failed and was
-# rolled back · 2 usage · 3 blocked by the environment, named in the output · 4 failed with
-# rollback disabled · 5 the swap held but the shutdown left processes behind.
+# reverted (or the revert itself failed) · 2 usage · 3 blocked by the environment, named in the
+# output · 4 failed with rollback disabled · 5 the swap held but the shutdown left processes
+# behind · 6 **a `--fault` run did its job** — the injected check was named and the revert
+# recovered the stack. The 6 exists because a fault run is a *proving* run: its record contains an
+# `ok:false` row on purpose, so without it a consumer would read the demonstration of criterion 3
+# as a failed swap. `teardown` is excluded from the proof, exactly as 5 excludes it from "the swap
+# held" — it is a separate axis (F2, an upstream drain bound) and it is still printed and recorded;
+# the only `ok:false` rows a 6 may carry are `target-stack` (the injected fault), `verdict` (the
+# rollback path's own summary) and `teardown`. Any other one means the fault run also broke
+# something, and that is exit 1.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -41,14 +49,15 @@ FROM_SET="pal-gripper"
 TO_SET="pal-noee"
 KEEP=0
 ROLLBACK=1
+FAULT=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --from) FROM_SET="${2-}"; shift 2 ;;
         --to) TO_SET="${2-}"; shift 2 ;;
         --keep) KEEP=1; shift ;;
         --no-rollback) ROLLBACK=0; shift ;;
-        --fault) TO_SET="pal-noee-fault"; shift ;;
-        -h | --help) sed -n '2,31p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        --fault) TO_SET="pal-noee-fault"; FAULT=1; shift ;;
+        -h | --help) sed -n '2,42p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) echo "usage: ./demo-b/run-swap.sh [--from SET] [--to SET] [--keep] [--no-rollback]" >&2; exit 2 ;;
     esac
 done
@@ -383,42 +392,26 @@ else
     fi
     say ""
     say "--- $FAILED check(s) failed; restoring $FROM_SET"
-    # Two mechanisms, tried in order, and the record says which one recovered the stack.
+    # **A revert is a forward apply.** `RequestRollback` is not one, and using it here would make
+    # the revert impossible: measured with `tests/fixture-oneshot.sh`, a rollback restores the
+    # Plan the *last commit replaced* and recreates nothing — the generation and the configuration
+    # digest of every slot stay exactly where the failed swap left them. So the record would name
+    # Plan A while the deployment still ran Plan B's children, and a following `apply-plan A` would
+    # then be a no-op (the active plan is already A) and could never recover the chain. That is
+    # precisely what the fault run showed before this comment existed.
     #
-    # `RequestRollback` is the engine's own. It restores the Plan and re-creates most slots — but
-    # it does **not** re-run a one-shot slot whose child had already exited (measured: after the
-    # rollback `spawners` ran twice and `model-swap` once, so the chain stalled on its first step
-    # and the gates refused). So it is attempted, measured, and reported.
-    #
-    # Applying the previous Plan is a forward transaction and is what run 9 proved: every changed
-    # slot gets a new generation and the whole chain re-runs. A declarative system's revert is
-    # "make it so again", and that is what this is.
-    #
-    # NOT `local`: this block is at the script's top level, not inside a function, and bash
-    # refuses `local` there at run time — which is exactly how it failed once (`local: can only
-    # be used in a function`, after the fault had already been named and recorded).
-    recovered="none"
-    if probe request-rollback > /dev/null 2>&1; then
-        if STACK_MSG="$(wait_stack "$FROM_SET" request-rollback 120)"; then
-            recovered="request-rollback"
-            check engine-rollback true "$STACK_MSG"
-        else
-            check engine-rollback false "$STACK_MSG"
-        fi
+    # Applying the previous Plan is an ordinary transaction: seven slots change configuration, so
+    # seven new generations are created and the whole helper chain re-runs. That is run 9's
+    # mechanism, in the other direction, and it is what "make it so again" means.
+    say "  reverting by applying $FROM_SET (a forward transaction), not by RequestRollback"
+    probe apply-plan --payload "$PLAN_A" > /dev/null || fail "the revert apply did not answer ok"
+    REVERT_PHASE="$(sed -nE 's/^transaction_phase (.*)$/\1/p' "$RUN/probe-apply-plan.out")"
+    [ "$REVERT_PHASE" = COMPLETED ] || fail "the revert did not commit: phase='${REVERT_PHASE:-none}'"
+    if STACK_MSG="$(wait_stack "$FROM_SET" revert)"; then
+        recovered="apply-previous-plan"
+        check revert-apply true "the previous Plan applied as a forward transaction (COMPLETED): $STACK_MSG"
     else
-        check engine-rollback false "the rollback request was refused: $(sed -nE 's/^refusal_code (.*)$/refusal_code=\1/p' "$RUN/probe-request-rollback.out" 2>/dev/null)"
-    fi
-    if [ "$recovered" = none ]; then
-        say "  the engine's rollback did not recover the stack; applying $FROM_SET instead"
-        probe apply-plan --payload "$PLAN_A" > /dev/null || fail "the revert apply did not answer ok"
-        REVERT_PHASE="$(sed -nE 's/^transaction_phase (.*)$/\1/p' "$RUN/probe-apply-plan.out")"
-        if STACK_MSG="$(wait_stack "$FROM_SET" revert)"; then
-            recovered="apply-previous-plan"
-            check revert-apply "$([ "$REVERT_PHASE" = COMPLETED ] && echo true || echo false)" \
-                "the previous Plan applied as a forward transaction (phase=${REVERT_PHASE:-none}): $STACK_MSG"
-        else
-            fail "neither mechanism recovered the stack: $STACK_MSG"
-        fi
+        fail "the revert applied but the stack did not recover: $STACK_MSG"
     fi
     GZ_C="$(snapshot "$RUN/processes-C.txt"; pid_of gzserver "$RUN/processes-C.txt")"
     DESC_C="$(wait_description gripper_right_grasping_link 1 180 || true)"
@@ -449,7 +442,29 @@ say ""
 say "==== record ===="
 cat "$RECORD"
 say ""
-if ! grep -q '"check":"verdict","ok":true' "$RECORD"; then exit 1; fi
+if ! grep -q '"check":"verdict","ok":true' "$RECORD"; then
+    # A `--fault` run is a **proving** run: the check it fails is the fault it injected, and the
+    # revert that recovers the stack is the thing being demonstrated. Exit 6 says exactly that, so
+    # Phase 3's fault matrix never has to read a record to disambiguate an exit code — the mistake
+    # `rswap-2` taught us to avoid, in the other direction. The extra rows are what make it a
+    # proof and not an excuse: the only `ok:false` rows allowed are the injected `target-stack`, the
+    # rollback path's own `verdict`, and `teardown`; the recovery must be measured (`revert-apply`
+    # and `reverted` both true). `teardown` is carved out because it is F2's upstream drain bound —
+    # reported here and never allowed to decide a swap's verdict, the same separation exit 5 makes on
+    # the normal path. Any other `ok:false` row still exits 1.
+    OTHER_FAILS="$(grep '"ok":false' "$RECORD" | grep -v '"check":"\(target-stack\|verdict\|teardown\)"' | wc -l || true)"
+    if [ "$FAULT" -eq 1 ] && [ "${OTHER_FAILS// /}" -eq 0 ] \
+        && grep -q '"check":"target-stack","ok":false' "$RECORD" \
+        && grep -q '"check":"revert-apply","ok":true' "$RECORD" \
+        && grep -q '"check":"reverted","ok":true' "$RECORD"; then
+        say "fault run proved: the injected check was named and the revert recovered $FROM_SET ($RUN)"
+        if grep -q '"check":"teardown","ok":false' "$RECORD"; then
+            say "  ...and the shutdown left processes behind (F2) — the fault proved regardless ($RUN)"
+        fi
+        exit 6
+    fi
+    exit 1
+fi
 if grep -q '"check":"teardown","ok":false' "$RECORD"; then
     # The swap held; the *shutdown* did not. Kept apart on purpose: criteria 1 and 2 are the
     # demo's claims, and the orphan question is a separate finding with its own cause

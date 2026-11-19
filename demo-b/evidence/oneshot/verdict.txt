@@ -1,0 +1,7 @@
+admitted plan-a slots=2
+boot runs=1 gens=step:1:ACTIVE witness:1:ACTIVE 
+after-b runs=2 gens=step:2:ACTIVE witness:1:ACTIVE 
+after-a runs=3 gens=step:3:ACTIVE witness:1:ACTIVE 
+ring child-started-events=3
+rollback phase=COMPLETED runs=3->3 gens=[step:3:ACTIVE witness:1:ACTIVE ]->[step:3:ACTIVE witness:1:ACTIVE ] step_config=444ff2c3c4077e36
+rollback-plan plan-record-is-B(the-last-replaced-plan) step-config-unchanged-444ff2c3c4077e36 gen-unchanged

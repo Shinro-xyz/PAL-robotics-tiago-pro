@@ -96,6 +96,13 @@ host-level I/O. **Consequence for the demo, regardless of the cause:** any readi
 slot table must be seconds, not tens of milliseconds, and `rswap-2`'s stall now has a second, milder
 relative on the same host.
 
+**19 Nov — third occurrence, and the ordering property held through it.** The O.1 fixture re-run
+(the criterion-3 change set's regression pass) hit the stall again: `apply_ms=3912`, both slots'
+`stop-before-start` **+3839.7 / +3859.7 ms**, start wave 0.0 ms, and still `no two live children at any
+point`. So the stall is reproducible at roughly 1 run in 3–10 on this host, and it stays on the
+*inside* of the transaction: the property the swap's ordering rests on is unaffected, only the
+clock is. Treat the frequency as `[unverified]` — the sample is small and the host is shared.
+
 ## Reproducing
 
 ```bash

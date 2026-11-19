@@ -151,7 +151,7 @@ fn build(args: &[String]) -> Result<(), String> {
             Some(script) => PathBuf::from(script),
             None => demo::write_deployed_stub_child(&out_dir)?,
         };
-        with_stub_child(&set, &stub, &flags(args, "--child-env"))
+        with_stub_child(&set, &stub, &flags(args, "--child-env"), &out_dir)
     };
 
     let staged = slots::build(&BuildOptions::new(out_dir.clone()), &set, &key)?;
@@ -275,6 +275,30 @@ fn stub_set(name: &str) -> Result<SlotSet, String> {
             SlotSet::new(name, vec![moved])
         }
         "stub-two" => SlotSet::new(name, vec![long("keeper"), long("end-effector")]),
+        // The one-shot re-run probe: ONE step slot whose child appends a line each time it runs,
+        // and a long-lived witness. `oneshot-a` -> `oneshot-b` changes only the step's `ROUND`,
+        // so the closure recreates exactly that slot; `oneshot-b` -> `oneshot-a` changes it back.
+        // If every generation runs its child, the file has three lines.
+        //
+        // The child is named here rather than being the deployed stub (`keep_argv`), because the
+        // question is how many times *this* command ran.
+        "oneshot-a" | "oneshot-b" => {
+            let round = if name == "oneshot-a" { "a" } else { "b" };
+            let mut step = SlotSpec::one_shot(
+                "step",
+                vec![
+                    "/bin/sh".to_string(),
+                    "-c".to_string(),
+                    "printf '%s\\n' \"$ROUND\" >> \"$ONESHOT_FILE\"".to_string(),
+                ],
+            );
+            step.keep_argv = true;
+            step.env = vec![
+                format!("ONESHOT_FILE={}", "oneshot-runs.log"),
+                format!("ROUND={round}"),
+            ];
+            SlotSet::new(name, vec![step, long("witness")])
+        }
         // The overlap pair (ledger O.1). Four slots; from `order-a` to `order-b`
         // **two** of them change, and they are neither adjacent nor in
         // alphabetical order:
@@ -332,11 +356,29 @@ fn stub_set(name: &str) -> Result<SlotSet, String> {
 /// child. It is part of the slot's configuration, so a measurement fixture that
 /// declares one gives every Plan in its pair the same declaration and the diff
 /// between them stays the slot tags it is measuring.
-fn with_stub_child(set: &SlotSet, stub: &Path, extra_env: &[String]) -> SlotSet {
+fn with_stub_child(set: &SlotSet, stub: &Path, extra_env: &[String], out_dir: &Path) -> SlotSet {
     let slots = set
         .slots
         .iter()
         .map(|slot| {
+            if slot.keep_argv {
+                // A slot whose own command is the measurement: only its deployment-relative
+                // paths are made absolute, so the child can be found and its output lands in the
+                // deployment rather than in whatever the child's cwd happens to be.
+                let mut kept = slot.clone();
+                kept.env = kept
+                    .env
+                    .iter()
+                    .map(|entry| match entry.strip_prefix("ONESHOT_FILE=") {
+                        Some(name) if !name.starts_with('/') => {
+                            format!("ONESHOT_FILE={}", out_dir.join(name).display())
+                        }
+                        _ => entry.clone(),
+                    })
+                    .chain(extra_env.iter().cloned())
+                    .collect();
+                return kept;
+            }
             let tag = slot
                 .env
                 .iter()

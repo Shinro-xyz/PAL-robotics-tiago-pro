@@ -48,6 +48,47 @@ May touch: `README.md` only.
 
 ### Status log
 
+**2026-11-19 (later) — criterion 3's two candidate causes are now measured, and the revert exists.**
+In-flight, uncommitted: `tests/fixture-oneshot.sh` (new, run once, green), `keep_argv` in
+`slots.rs`/`tiago-plan.rs`, the forward-apply revert in `run-swap.sh`, a fault run
+(`pal-findings/runs/cake-swap-12/`), and the finding doc not yet updated. What the fixture answered:
+
+- one-shot slots **do** re-run their child in every generation (runs log a→b→a, three child-started
+  ring events) — the `gave_up[i]` terminal-give-up hypothesis is refuted;
+- `RequestRollback` restores **the Plan record** and recreates nothing (after an A-over-B apply it
+  moved the record to B while the step's config digest and generation stayed A's) — so in the fault
+  runs the rollback had already moved the record to Plan A, and the following re-apply of A was a
+  no-op. The chain could never recover by that route; the earlier "the revert does not exist"
+  observation was an ordering artifact, not an engine gap.
+- cake-swap-12 (with the fix): the injected fault is named (`spawners refused —
+  criterion_three_absent_controller`), the revert is a **forward apply** of pal-gripper — 7
+  controllers active, gripper link back, `gzserver` pid 172 unchanged.
+
+Residuals: the finding doc's §Criterion 3 still says the recovery is not there, and the teardown check
+remains false (4 process kinds outliving the resident — F2, upstream ask, exit-5 path unchanged).
+
+**Update (same day, later) — C3.1–C3.3 are done and verified; only the commit boundary remains.**
+
+| suite | result |
+| --- | --- |
+| `cargo test --offline` (`demo-b/cake`) | **21/21** (pal 12 + plan 9); one pre-existing warning, `tests/pal.rs:18` imports `PER_CONTROLLER_S` unused |
+| `tests/fixture-oneshot.sh` | green, reproduced exactly: runs `a,b,a`, ring 3, `rollback plan-record-is-B … step-config-unchanged` |
+| `tests/fixture-swap.sh --resident fork` | `all properties held (fork resident)` |
+| `tests/fixture-overlap.sh` | held — and hit the ~4 s stall again (`apply_ms=3912`, gaps 3839.7/3859.7 ms, start wave 0.0 ms, no two live children); third occurrence recorded in `FINDING-transaction-ordering.md` |
+| `demo-b/tests/test_helpers.py` | **5/5** |
+| `tiago-plan diff --a pal-gripper --b pal-noee` | unchanged `gz`, changed 7 — `keep_argv` is inert for the PAL sets |
+| `run-swap.sh --fault` (container) | **exit 6** — fault named (`criterion_three_absent_controller`), `apply-plan COMPLETED in 82 ms`, revert as a forward apply, 7 controllers, gripper link back, `gzserver` pid 173 unchanged → `pal-findings/runs/cake-swap-13/` |
+
+Exit-6 decision taken (owner's call, recorded in C3.3 above). One bug found in my own change while
+testing it: the "other failures" probe used a `grep | grep -v | wc -l` pipeline under `pipefail`, which
+returns 1 when `grep -v` matches nothing — i.e. the script would have exited 1 silently exactly in the
+case it was meant to pass. Fixed with `|| true` and then exercised against five record shapes.
+
+Evidence committed with the finding: `demo-b/evidence/oneshot/{verdict.txt,runs.log}` (the fixture's
+owner output lives under the gitignored `cake/work/`, so it is copied out per the repo's rule).
+
+Remaining: C3.4 (one commit, on "go"), then C3.5/Phase 3.
+
 **2026-11-19 (early) — criterion 3 half-proven: the failure is named, the revert is not there.**
 `run-swap.sh --fault` injects a Plan whose **expectation** is wrong (`pal-noee-fault` names a controller
 this robot cannot activate), so the transaction commits and the checks fail. Measured:
@@ -861,6 +902,80 @@ Assumptions and risks, stated:
 - Date pressure stands: G2 Fri 20 Nov; O.1–O.5 are the only steps between the host fixture and a
   demonstrable criteria-1+2 run.
 
+## Part 2.5 — close criterion 3: prove which revert recovers a helper chain, then commit it
+
+Where the last session left off: the fix is written and measured once, nothing is committed, and two
+docs still state the refuted answer. This part is small by design — record, verify, commit — and is
+the gate to Phase 3 (N.8).
+
+**C3.1 — Re-verify the whole change set on the host, not just the new fixture.**
+What changes: nothing in code; a verification pass over the uncommitted edits (`slots.rs`
+`keep_argv`, `tiago-plan.rs` `oneshot-a/oneshot-b` + `with_stub_child(..., out_dir)`,
+`run-swap.sh`'s forward-apply revert).
+Why: `keep_argv` must be inert for every existing set (all others default `keep_argv = false`), and
+cake-swap-12 predates the working tree's final state — the run's evidence must be re-derivable.
+How checked: `cargo test --offline` in `demo-b/cake` (**21/21** — `tests/pal.rs` 12 + `tests/plan.rs` 9;
+the 16/16 in O.3's entry was before the container findings added five pins);
+`bash demo-b/cake/tests/fixture-oneshot.sh` (expect a,b,a + the rollback rows of `work/fixture-oneshot/verdict.txt`); `bash tests/fixture-swap.sh --resident fork`,
+`bash tests/fixture-overlap.sh` (the overlap columns must not move); `python3
+demo-b/tests/test_helpers.py` (5/5). Failure looks like any suite exiting non-zero, and C3.4 stops.
+May touch: nothing.
+
+**C3.2 — Record the answer in the finding doc, corrections in place.**
+What changes: `demo-b/FINDING-first-swap-run.md` §"Criterion 3" — the header sentence "the recovery
+is not there" is marked superseded (kept, per repo rule, with a pointer), two measured tables added:
+(a) `fixture-oneshot`'s verdicts (boot 1 run / after-b 2 / after-a 3; ring events 3; the
+rollback row: `plan-record-is-B ... step-config-unchanged ... gen-unchanged`); (b) cake-swap-12's
+revert rows (`target-stack` false with the named fault, `revert-apply` true, `reverted` true,
+`gzserver pid 172 unchanged`). The §"Open question" about the `spawners` slot's single run is closed
+with the ordering-artifact explanation.
+Why: evidence discipline — the doc currently asserts the refuted position as final.
+How checked: read-back; §Criterion 3's claim table's "restores the stack" row answers yes-measured
+and cites `runs/cake-swap-12`; the rollback semantics table cites the fixture's verdict file.
+May touch: `demo-b/FINDING-first-swap-run.md` only.
+
+**C3.3 — One fault-run exit-semantics decision, stated not argued.** **DECIDED 19 Nov (owner): a new
+exit code 6** for a proving fault run, so Phase 3's matrix never has to read a record to disambiguate
+an exit code. 0 keeps meaning "the swap held". `teardown` is carved out of the 6 decision exactly as
+exit 5 carves it out of the 0 — otherwise F2's upstream drain bound would make criterion 3 unprovable
+on this build. Any other `ok:false` row still exits 1.
+What changes: the verdict block of `run-swap.sh` (+`FAULT`, set by `--fault`) and the header's exit-code
+list; the finding doc names the same convention.
+Why: Phase 3's fault matrix must consume these runs programmatically; an ambiguous exit code is
+exactly the `rswap-2` mistake repeated in the other direction.
+How checked: the decision block was extracted and run against five record shapes — the real
+`cake-swap-12` row set with and without `--fault` (6 / 1), a proving run with a second broken check
+(1), a proving run whose revert did not recover (1), an all-green record (1); then observed end to end:
+`run-swap.sh --fault` → **exit 6** on `runs/cake-swap-13`.
+May touch: `demo-b/run-swap.sh` (comment or one exit line), finding doc.
+
+**C3.4 — Commit boundary (AGENTS.md: present → "go" → commit + push).**
+What changes: one commit — `tests/fixture-oneshot.sh`, `slots.rs`, `tiago-plan.rs`, `run-swap.sh`,
+the finding doc, the ledger, `pal-findings/runs/cake-swap-12/` — message like `(feat): prove which
+revert recovers a helper chain, and make the fault run use it`.
+Why: C3.1–C3.3 are one coherent change set; splitting them would separate a fix from its evidence.
+How checked: `git status --short` clean afterwards; `git log -1` names the set; push to origin/main.
+May touch: git history only.
+
+**C3.5 — Phase 3 / N.8, amended only where criterion 3's matrix changed.**
+What changes: unchanged from Part 1's N.8 (min-of-3 per direction, `record.py`, criteria 1–5 fresh
+container) except the criterion-3 matrix is now: (1) bad-controller fault → forward apply recovers
+(measured once, cake-swap-12; needs the min-of-N); (2) transaction-internal abort → nothing commits
+(abort semantics, untouched); (3) stall → the F1 fix's deadline names the controller — the old
+"rollback" wording for this row is wrong on this build and becomes "revert by forward apply".
+Why: those are the roadmap's criteria 1–5 commitments; nothing else is between here and the demo page.
+How checked: `runs/cake-swap-P3-N/` artifacts as N.4/N.8 specify; the fault matrix's three cells
+record per-run.
+May touch: `demo-b/**`, `runs/*`.
+
+Assumptions and risks: cake-swap-12's record is assumed to have been produced by today's working-tree
+`run-swap.sh` (its `detail` phrasings match the new code verbatim) — C3.1's re-run of the fixture and
+a cheap `--fault` re-run settle it before C3.4 if in doubt. Not determinable from here: whether the
+driver's `--no-rollback` flag (finding doc line 134) still exists after the request-rollback path was
+removed; if a test or doc references a flag that is gone, C3.2's read-back must catch it.
+
+
+
 ## Open questions (carried, not solved by this plan)
 
 **Open question 9 — new, decided in Part 1.5's own terms:** if #47 has not merged by the session date,
@@ -918,3 +1033,7 @@ Adil, with the patch visible. Decided when the session date is fixed, not now.
 - Rehearsal: `pal-findings/test-swap.sh` (host; container from the pin in `pal-findings/runs/README.txt`)
 - Part 1 N.0 on: `cargo test` in `exchange/demo-b/cake` (the vendored path deps resolve without
   shinro-cake involvement), plus the fixture-swap script over the copied resident exiting 0.
+- The swap's checks (Part 2.5): `bash demo-b/cake/tests/fixture-oneshot.sh` (one-shot slots re-run;
+  a rollback is not a revert), then `./demo-b/run-swap.sh --fault` in the container — **exit 6** means
+  the injected check was named and the revert recovered the stack; `runs/cake-swap-13/` is the
+  reference run.
