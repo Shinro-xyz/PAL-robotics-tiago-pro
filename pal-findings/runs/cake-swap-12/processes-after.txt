@@ -1,0 +1,22 @@
+1: tail -f /dev/null 
+1385: 
+1390: 
+172: gzserver -s libgazebo_ros_init.so -s libgazebo_ros_factory.so /opt/ros/humble/share/pal_gazebo_worlds/worlds/empty.world --ros-args --param publish_rate:=200.0 
+1780: 
+1782: 
+1845: /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastrtps_cpp 
+4370: 
+4372: 
+4432: 
+4434: 
+4435: 
+4437: 
+4448: 
+4514: /opt/ros/humble/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_c64we4g5 
+5521: 
+5939: /usr/bin/python3 /opt/ros/humble/lib/pal_pro_gripper_wrapper/gripper_grasper_srv --ros-args -r __node:=gripper_left_grasper_srv --params-file /tmp/tmpekpp8ny3 
+5943: /usr/bin/python3 /opt/ros/humble/lib/pal_pro_gripper_wrapper/gripper_grasper_srv --ros-args -r __node:=gripper_right_grasper_srv --params-file /tmp/tmpvdjz9nq7 
+5964: /opt/ros/humble/lib/play_motion2/play_motion2_node --ros-args --params-file /tmp/tmpbckq0dsy --params-file /opt/ros/humble/share/tiago_pro_bringup/config/motion_planner/motion_planner_pal-pro-gripper_pal-pro-gripper.yaml --params-file /tmp/launch_params_stvhy09z -r /play_motion2_executor/robot_description:=/robot_description -r /play_motion2_executor/robot_description_semantic:=/robot_description_semantic 
+5987: /opt/ros/humble/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params_wznhub3b --params-file /tmp/launch_params_oytrjd61 
+6200: /bin/sh -c for p in /proc/[0-9]*; do printf "%s: " "${p#/proc/}"; tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
+76: 

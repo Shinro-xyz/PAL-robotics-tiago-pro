@@ -12,6 +12,8 @@ capture; nothing here was edited after the run.
 | `probe2-resident.out` | the one-slot resident used for the configuration experiment (activates, then clean shutdown) |
 | `manual-resident.out` | the three-slot resident whose flight ring carries the aborted transaction |
 | `manual-resident-apply.out` | the same run after `apply-plan` — `transaction_phase ABORTED` |
+| `oneshot/verdict.txt` | `tests/fixture-oneshot.sh`: a one-shot slot runs `a,b,a`, and `RequestRollback` moves the plan record without recreating anything |
+| `oneshot/runs.log` | that fixture's child output — one line per generation, `a` `b` `a` |
 
 The apply/refusal results themselves (A→A `COMPLETED`, A→one-b `ABORTED`) were printed by
 `admin-probe` and are quoted in `../FINDING-configuration-not-held.md`; the flight-ring

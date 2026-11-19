@@ -1,8 +1,9 @@
 # Finding — the first real swap: criteria 1 and 2 hold, and two waits were missing
 
-**Date:** 18 Nov 2026 · **Owner:** Adil · **Status:** **measured** — `run-swap.sh` run 9
-(`pal-findings/runs/cake-swap-9/record.jsonl`), with runs 6, 7 and 8 kept for the failures they
-show · **Answers:** ledger N.4
+**Date:** 18 Nov 2026, amended 19 Nov · **Owner:** Adil · **Status:** **measured** — `run-swap.sh` run 9
+(`pal-findings/runs/cake-swap-9/record.jsonl`) for the swap, run 13 (`runs/cake-swap-13/`) for
+criterion 3, with runs 6, 7, 8 and 12 kept for the failures they show · **Answers:** ledger N.4,
+and Part 2.5 for the criterion-3 correction
 
 ## What held
 
@@ -78,6 +79,14 @@ it; that assertion is what run 10 must show, because run 9 kept its swap and nev
 
 ## Criterion 3: the fault is named, and the recovery is not there
 
+> **Amended 19 Nov 2026 — the second half of this heading is superseded.** The fault naming
+> (§below) stands. The "recovery is not there" conclusion was measured on a *misordered* revert
+> path: the rollback had already moved the plan record, so the following re-apply was a no-op.
+> A one-shot slot does re-run in every generation, a revert **is** a forward apply, and
+> `run-swap.sh --fault` now proves the whole of criterion 3 end to end (exit 6). Details in
+> "Amended: what the two probes answered" at the end of this section; the original text is kept
+> below unedited so the correction is visible rather than overwritten.
+
 The injection is a Plan whose **expectation** is wrong — `pal-noee-fault` names a controller this
 robot cannot activate (`criterion_three_absent_controller`), so nothing about the robot changes and the
 transaction commits exactly as it would have. Measured (runs 4, 5, 11 of this driver):
@@ -94,6 +103,10 @@ The driver refuses to claim recovery it cannot see: its record has `engine-rollb
 successful revert. That is the behaviour criterion 3 wants from the *record*; what it exposes is that
 the demo has no working revert for a helper chain.
 
+> **Superseded (19 Nov):** that driver shape is gone, and it *was* the bug — the rollback moved the
+> plan record before the re-apply could be a real transaction. `engine-rollback` is no longer a row:
+> a revert is a forward apply, measured in the amendment below.
+
 **What is established** (measured, not inferred):
 - a one-shot step slot does re-run when a transaction *changes its configuration* — run 9 took
   `model-swap` and `spawners` from generation 1 to 2 and both ran again;
@@ -101,28 +114,79 @@ the demo has no working revert for a helper chain.
   runs, and the stale-verdict rule (`fresh_verdict_of`) is what made the driver notice instead of
   trusting an old `ok`.
 
-**What is not established,** stated as the open question rather than guessed: whether the later
-generation was created and its child declined to run, or never created at all. The evidence is a
+**What is not established** (as written on 18 Nov): whether the later
+generation was created and its child declined to run, or never created at all. This is now closed —
+it was **neither** candidate cause below; see the amendment. The evidence is a
 missing log line per run, which bounds the question but does not answer it. Two candidate causes are
 worth one probe each: the payload's terminal give-up state per instance (`gave_up[i]` is set when a
 one-shot child exits and is not cleared by a new generation in the same mapping), and the engine's
 re-creation of a slot whose child has already exited.
 
+### Amended: what the two probes answered (measured 19 Nov 2026)
+
+Both candidate causes above were wrong, and the third possibility neither of them covered was the
+right one: **the rollback and the re-apply were fighting over the plan record.**
+
+**Probe 1 — a one-shot slot does re-run in every generation.** `demo-b/cake/tests/fixture-oneshot.sh`
+is two slots (`step`, one-shot, appends one line per execution; `witness`, long-lived) and three
+Plans' worth of applies: A → B → A, each changing only `step`'s `ROUND`, plus a `RequestRollback` at
+the end. Verdicts in `evidence/oneshot/verdict.txt`, the log itself in `evidence/oneshot/runs.log`:
+
+| step | runs | generations |
+| --- | --- | --- |
+| boot, plan A | 1 (`a`) | `step:1` `witness:1` |
+| apply B | 2 (`b`) | `step:2` `witness:1` |
+| apply A | 3 (`a`) | `step:3` `witness:1` |
+| `RequestRollback` | **3, unchanged** | `step:3` `witness:1` — and `step`'s **config digest unchanged** |
+
+Log `a,b,a`, three `child-started` events in the flight ring, so the count does not rest on one file.
+The payload's terminal give-up state is therefore **not** what stalled the chain: a new generation
+runs its child.
+
+**Probe 2 — `RequestRollback` restores the plan record and recreates nothing.** The last row is the
+measurement: after A-on-top-of-B, the rollback put the **record** back to B ("the Plan the last
+commit replaced") while `step`'s generation stayed 3 and its configuration digest did not move. A
+rollback is a *record* operation; it is not a deployment operation. So in the fault runs the driver's
+sequence was self-defeating: `request-rollback` moved the record to Plan A, the following
+`apply-plan A` was then a no-op (the active plan was already A) and no slot was recreated — which is
+exactly the "no helper re-runs" the original text above reports. The defect was in the driver's
+**ordering**, not the engine and not the payload.
+
+**The fix, and criterion 3 end to end.** A revert is a forward apply: `run-swap.sh` no longer calls
+`RequestRollback` on the failure path, it applies the previously active Plan as an ordinary
+transaction (seven slots change configuration, seven generations are created, the helper chain re-runs
+from the top). Observed on `pal-findings/runs/cake-swap-13/record.jsonl`:
+
+| check | row |
+| --- | --- |
+| the fault is named, and the transaction still commits | `target-stack ok:false — "swapped: spawners refused — fail missing=criterion_three_absent_controller"`, after `apply-plan … COMPLETED in 82ms` |
+| the revert is a transaction | `revert-apply ok:true — "the previous Plan applied as a forward transaction (COMPLETED): revert: 7 controllers active"` |
+| the stack is back, and the witness never moved | `reverted ok:true — "pal-gripper is active again via apply-previous-plan: gripper link back (present:1), gzserver pid 173 (was 173)"` |
+
+The driver exits **6** for this shape and says so: "fault run proved: the injected check was named and
+the revert recovered pal-gripper". 6 exists because a proving run's record contains an `ok:false` row
+*on purpose* — without a distinct code, Phase 3's fault matrix would read the demonstration of
+criterion 3 as a failed swap. `teardown` is carved out of that decision exactly as exit 5 carves it
+out of "the swap held"; any other `ok:false` row still exits 1.
+
 ## What it changes
 
 - `spawner_step.py` gains the controller-manager discovery predicate (F1); the host suite covers it
   with a stub `ros2` rather than a production knob, and still holds 5/5.
-- `run-swap.sh` gains waiting reads and the freshness rule (F3), the warm-up commit (F4), and a
-  separate exit code for a shutdown that does not drain (F2).
+- `run-swap.sh` gains waiting reads and the freshness rule (F3), the warm-up commit (F4), a
+  separate exit code for a shutdown that does not drain (F2), and — 19 Nov — the revert as a forward
+  apply with its own exit code (6) for a proving fault run.
 - **Nothing in Cake.** F2 is written up here for the upstream conversation
   (`shinro-cake#47` is the existing thread; this is a second, smaller ask about the drain bound).
+  Criterion 3's fix turned out to be ours alone: the engine and the payload both behaved correctly.
 
 ## Open
 
-- Criterion 3's recovery is blocked on the open question above. Until it is answered, the demo's
-  honest statement is "the failure is named and the transaction is not fooled; a revert for a helper
-  chain is not yet demonstrated", not "the swap rolls back".
-- The swap number this driver reports (130 ms apply, + ~40 s of children and waits) is not a
+- ~~Criterion 3's recovery is blocked on the open question above.~~ **Closed 19 Nov** (measured, see
+  the amendment): the failure is named, the transaction is not fooled, and the revert recovers the
+  stack by applying the previous Plan forward — `cake-swap-13`, exit 6. What remains open is
+  criterion 3's *matrix* (≥3 fault shapes, and the min-of-N), which is Phase 3, not this finding.
+- The swap number this driver reports (80–140 ms apply, + ~40 s of children and waits) is not a
   criterion-4 comparison: criterion 4's numbers are the shell rehearsal's, on the log clock.
   Phase 3 does the min-of-3.
 
@@ -131,5 +195,7 @@ re-creation of a slot whose child has already exited.
 ```bash
 cd ~/exchange
 ./demo-b/run-swap.sh                 # exit 5 on this build: the swap holds, the shutdown does not
-./demo-b/run-swap.sh --no-rollback   # exit 4 instead of rolling a failed swap back
+./demo-b/run-swap.sh --fault         # exit 6: the injected check is named and the revert recovers
+./demo-b/run-swap.sh --no-rollback   # exit 4 instead of reverting a failed swap
+cd demo-b/cake && bash tests/fixture-oneshot.sh   # a,b,a + the rollback-is-not-a-revert rows
 ```

@@ -70,6 +70,14 @@ pub struct SlotSpec {
     pub terminate_deadline_ns: Option<u64>,
     /// Run once per observed child exit, whatever ended it.
     pub safe_stop_argv: Vec<String>,
+    /// Whether this slot's `argv` survives the builder's stub substitution.
+    ///
+    /// The stub sets exist to prove the transaction's shape with a child that needs nothing,
+    /// and the builder replaces every slot's command with the deployed stub so a Plan always
+    /// names a file that exists. A fixture that is *about* the child — the one-shot re-run
+    /// probe (`tests/fixture-oneshot.sh`) — sets this, because what it measures is how many
+    /// times the child it named was actually executed.
+    pub keep_argv: bool,
     /// Which capsule this slot selects, when that is **not** the slot's own
     /// name.
     ///
@@ -96,6 +104,7 @@ impl SlotSpec {
             terminate_deadline_ns: None,
             safe_stop_argv: Vec::new(),
             capsule_variant: None,
+            keep_argv: false,
         }
     }
 

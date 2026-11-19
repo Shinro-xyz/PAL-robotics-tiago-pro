@@ -1,0 +1,11 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]"}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=04b4c66cd831a8cb269340b6be10273fb08883bc07a4e3c4052da95c0ccc25b9 epoch=2 resources=8 slots=8"}
+{"check":"boot-description","ok":true,"detail":"the gripper link is in /robot_description (present:1)"}
+{"check":"snapshot-before","ok":true,"detail":"gzserver=172 robot_state_publisher=174 move_group-launches=1 gens=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ]"}
+{"check":"rollback-target","ok":true,"detail":"a no-op commit of the active Plan makes it a durable rollback target (phase=COMPLETED)"}
+{"check":"apply-plan","ok":true,"detail":"COMPLETED in 144ms (script clock, docker included)"}
+{"check":"target-stack","ok":false,"detail":"swapped: spawners refused — fail missing=criterion_three_absent_controller"}
+{"check":"revert-apply","ok":true,"detail":"the previous Plan applied as a forward transaction (COMPLETED): revert: 7 controllers active"}
+{"check":"reverted","ok":true,"detail":"pal-gripper is active again via apply-previous-plan: gripper link back (present:1), gzserver pid 172 (was 172)"}
+{"check":"verdict","ok":false,"detail":"1 check(s) failed; pal-gripper restored via apply-previous-plan — the record names them above"}
+{"check":"teardown","ok":false,"detail":"kinds of process outliving the resident=4"}
