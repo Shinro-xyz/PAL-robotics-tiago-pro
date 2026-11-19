@@ -121,14 +121,20 @@ start where the command leaves the shell. Measured today, one host, one clock, o
 | --- | --- | --- |
 | cold relaunch of the whole sim at the target EE | 3 | **10.3 s** (17.7 · 15.4 · 10.3) |
 | hand restart of the affected set (`test-swap.sh`, what Module Manager does) | 3 | **37.5 s** (37.5 · 42.2 · 41.5) |
-| Cake swap (`apply-plan`, helpers in-process) | 2 | **19.0 s** (19.0 · 19.2) |
+| Cake swap (`apply-plan`, helpers in-process) | 3 | **19.0 s** (19.0 · 19.2 · 20.6) |
 
 So: **~2× faster than the like-for-like restart**, ~1.8× slower than relaunching everything, and the
 value stays custody + a record. Write-up: `pal-findings/COMPARISON-three-arms.md`; the old doc's
-pairing is marked superseded in place. Two caveats recorded there: C is min-of-2 (Phase 3 owes
-min-of-3), and today's `test-swap.sh` controller polls answer nothing (`ros2 control list_controllers`
-without `--no-daemon`, C5), so arm B's numbers come from its stage stamps, not its `swap_seconds`
-field (185–196 s is the 120 s-timeout artifact).
+pairing is marked superseded in place. Every arm is min-of-3 now. Two further findings: today's
+`test-swap.sh` controller polls answer nothing (`ros2 control list_controllers` without
+`--no-daemon`, C5), so arm B's numbers come from its stage stamps, not its `swap_seconds` field
+(185–196 s is the 120 s-timeout artifact); and one further Cake attempt (`cake-swap-28`) failed at
+boot on the manager race — `gzserver` logging 18 `Loading/Configuring controller` lines while every
+spawner printed `Could not contact service`, i.e. the state was right and the readiness *lines* were
+wrong. The fix (make the step's predicate the manager's state with one in-process `ListControllers`
+client, PAL's launch only as the means) is designed, attempted, and NOT shipped: the scripted splice
+broke `spawner_step.py`, it was reverted to the committed version, and the demo keeps working the
+line-based way until that lands deliberately.
 
 Not committed. Cited runs kept: `pal-findings/runs/cake-swap-{19,21,23,24,27}/`; the other runs of
 this afternoon (14–18, 20, 22, 25, 26) are the failures that produced those findings and are

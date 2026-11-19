@@ -1,0 +1,28 @@
+1: tail -f /dev/null 
+1375: 
+1389: 
+1468: /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastrtps_cpp 
+1820: 
+1821: 
+1822: 
+1825: 
+1832: 
+1916: /opt/ros/humble/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_yqlc8szx 
+2007: 
+2012: 
+2016: 
+2019: 
+2021: 
+2023: 
+2160: 
+2164: 
+2203: /opt/ros/humble/lib/play_motion2/play_motion2_node --ros-args --params-file /tmp/tmpg8zm5tmz --params-file /opt/ros/humble/share/tiago_pro_bringup/config/motion_planner/motion_planner_no-ee_no-ee.yaml --params-file /tmp/launch_params_4xz7jg1g -r /play_motion2_executor/robot_description:=/robot_description -r /play_motion2_executor/robot_description_semantic:=/robot_description_semantic 
+2228: /opt/ros/humble/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params_tlmqvct7 --params-file /tmp/launch_params_l7dvhhc7 
+2496: /bin/sh -c for p in /proc/[0-9]*; do printf "%s: " "${p#/proc/}"; tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
+357: 
+360: 
+366: 
+370: 
+374: 
+378: 
+76: 
