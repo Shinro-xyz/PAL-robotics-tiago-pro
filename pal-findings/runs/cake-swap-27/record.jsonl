@@ -1,0 +1,15 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]"}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=433747427cef404885fd334c4a558a5e7d5228d7f6d36763474ce28907cd0fcc epoch=2 resources=8 slots=8"}
+{"check":"boot-description","ok":true,"detail":"the gripper link is in /robot_description (present:1)"}
+{"check":"snapshot-before","ok":true,"detail":"gzserver=178 robot_state_publisher=227 move_group-launches=1 gens=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ]"}
+{"check":"rollback-target","ok":true,"detail":"a no-op commit of the active Plan makes it a durable rollback target (phase=COMPLETED)"}
+{"check":"world-object-planted","ok":true,"detail":"world_probe: planted swap_probe_box at 1.0,-0.8,0.4"}
+{"check":"engine-refusal","ok":true,"detail":"refused with nothing started: transaction_phase=ABORTED — the engine reports the phase, not the cause (34 plan/transaction events in refusal-flight.txt; see FINDING-refusal-is-silent.md)"}
+{"check":"refusal-nothing-moved","ok":true,"detail":"generations=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ] active plan unchanged=433747427cef4048… gzserver pid 178 -> 178"}
+{"check":"apply-plan","ok":true,"detail":"COMPLETED in 317ms (script clock, docker included)"}
+{"check":"target-stack","ok":false,"detail":"swapped: spawners refused — fail missing=criterion_three_absent_controller"}
+{"measure":"criterion-4-clock","detail":"unmeasured: the spawners verdict carried no ROS stamp (none) — the clock is stated, not invented"}
+{"check":"revert-apply","ok":true,"detail":"the previous Plan applied as a forward transaction (COMPLETED): revert: 7 controllers active"}
+{"check":"reverted","ok":true,"detail":"pal-gripper is active again via apply-previous-plan: gripper link back (present:1), gzserver pid 178 (was 178)"}
+{"check":"verdict","ok":false,"detail":"1 check(s) failed; pal-gripper restored via apply-previous-plan — the record names them above"}
+{"check":"teardown","ok":false,"detail":"kinds of process outliving the resident=4"}

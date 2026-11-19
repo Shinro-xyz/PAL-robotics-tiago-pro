@@ -1,0 +1,24 @@
+1: tail -f /dev/null 
+1062: 
+1146: /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastrtps_cpp 
+1491: 
+1493: 
+1495: 
+1496: 
+1508: 
+1588: /opt/ros/humble/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_7w7_937k 
+1683: 
+1686: 
+170: gzserver -s libgazebo_ros_init.so -s libgazebo_ros_factory.so /opt/ros/humble/share/pal_gazebo_worlds/worlds/empty.world --ros-args --param publish_rate:=200.0 
+1824: 
+1839: 
+1850: /opt/ros/humble/lib/play_motion2/play_motion2_node --ros-args --params-file /tmp/tmp9n5o9xhj --params-file /opt/ros/humble/share/tiago_pro_bringup/config/motion_planner/motion_planner_no-ee_no-ee.yaml --params-file /tmp/launch_params_gotpcl5w -r /play_motion2_executor/robot_description:=/robot_description -r /play_motion2_executor/robot_description_semantic:=/robot_description_semantic 
+1889: /opt/ros/humble/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params_qytl9myx --params-file /tmp/launch_params_lxhh_gub 
+2145: /bin/sh -c for p in /proc/[0-9]*; do printf "%s: " "${p#/proc/}"; tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
+355: 
+357: 
+360: 
+363: 
+364: 
+367: 
+75: 

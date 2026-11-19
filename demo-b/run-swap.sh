@@ -91,8 +91,15 @@ check() {
     printf '{"check":"%s","ok":%s,"detail":"%s"}\n' "$name" "$ok" "$detail" >> "$RECORD"
     if [ "$ok" = true ]; then say "  ok   $name — $detail"; else say "  FAIL $name — $detail"; fi
 }
-collect_logs() {
-    for name in resident.out resident.err; do
+# A **measurement**, not a check: a time is not pass/fail, and a record whose `ok` column
+# carried it would either fail a run for being slow or hide a number behind a green tick.
+# Same file, different key, so `grep '"ok":false'` (the verdict rule) can never see one.
+measure() {
+    local name="$1" detail="${2//\"/\'}"
+    printf '{"measure":"%s","detail":"%s"}\n' "$name" "$detail" >> "$RECORD"
+    say "  ..   $name — $detail"
+}
+collect_logs() {    for name in resident.out resident.err; do
         docker exec "$CONTAINER" cat "$LOGS/$name" > "$RUN/$name" 2>/dev/null || true
     done
     docker exec "$CONTAINER" /bin/sh -c \
@@ -129,6 +136,7 @@ docker run -d --name "$CONTAINER" \
     -v "$HERE/model_swap.py:/opt/demo/model_swap.py:ro" \
     -v "$HERE/spawner_step.py:/opt/demo/spawner_step.py:ro" \
     -v "$HERE/gated_launch.py:/opt/demo/gated_launch.py:ro" \
+    -v "$HERE/world_probe.py:/opt/demo/world_probe.py:ro" \
     -v "$HERE/helpers:/opt/demo/helpers:ro" \
     -v "$PLAN_CHECK:/opt/demo/probe-plan-check.py:ro" \
     "$IMAGE" tail -f /dev/null > "$RUN/docker-run.txt" \
@@ -203,6 +211,18 @@ snapshot() {
 pid_of() { grep -F -- "$1" "$2" 2>/dev/null | head -1 | cut -d: -f1; }
 count_of() { grep -cF -- "$1" "$2" 2>/dev/null || true; }
 
+# Criterion 4's other side, from `../pal-findings/BASELINE-relaunch-2026-10-29.md` (log
+# clock, min-of-3, cold start → all controllers active): 4.5 s for the gripper, 3.0 s for
+# no end effector. Read by the value the swap lands on, because that is the stack whose
+# controllers the swap itself has to bring up, and quoting the other one would compare the
+# swap against a cheaper boot than the one it replaces.
+baseline_relaunch_seconds() {
+    case "$1" in
+        *gripper*) echo "4.5" ;;
+        *) echo "3.0" ;;
+    esac
+}
+
 # The controllers a value ends with are measured facts, not assumptions
 # (../pal-findings/runs/*/after/controllers.txt): 7 with the gripper, 5 without.
 # Each list on ONE line: a `\`-continued string keeps the next line's indentation, and an
@@ -247,6 +267,24 @@ wait_description() {
     return 1
 }
 verdict_of() { docker exec "$CONTAINER" cat "$CT_ROOT/child/verdicts/$1" 2>/dev/null | head -1 || true; }
+# Every slot's generation, one line, comparable between two calls. A refusal is only
+# proved to have moved nothing by reading this before and after, not by the absence of
+# a complaint.
+gens_now() {
+    probe list-slots > /dev/null 2>&1 || true
+    sed -nE 's/^slot .*generation=([0-9]+).* name=([^ ]+) .*/\2:\1/p' "$RUN/probe-list-slots.out" | sort | tr '\n' ' '
+}
+# The world witness, run in the container because it needs an rclpy participant and the
+# simulation's own services. `$1` is `plant` or `check`; the state file it writes and
+# reads lives in the container's deployment root, beside the resident's own state.
+world_probe() {
+    docker exec "$CONTAINER" bash -lc \
+        "source /opt/ros/humble/setup.bash && WORLD_PROBE_STATE='$CT_ROOT/world-probe.state' \
+         timeout 180 python3 /opt/demo/world_probe.py $1" 2>&1 || true
+}
+# The line of a helper's output that answers the question, for a record's `detail`.
+probe_line() { printf '%s\n' "$1" | grep -E 'planted|survived|fail|moved' | tail -1; }
+
 # A verdict this call can trust: one written since it started. Without this, a rollback reads the
 # swap's own verdict and concludes the stack is up when it is not (measured: run 8).
 fresh_verdict_of() {
@@ -328,6 +366,66 @@ WARM_PHASE="$(sed -nE 's/^transaction_phase (.*)$/\1/p' "$RUN/probe-apply-plan.o
 check rollback-target "$([ "$WARM_PHASE" = COMPLETED ] && echo true || echo false)" \
     "a no-op commit of the active Plan makes it a durable rollback target (phase=${WARM_PHASE:-none})"
 
+# --- 1b. the world witness, planted before anything is swapped -------------------------
+# Custody is the claim, so the demo has to show something *in the world* surviving the
+# swap: a PID that never changed says the process is the same, and an object still
+# standing where it was left says the world is. Static box, so the only thing that can
+# move it is a world reset — which is the event this witness exists to catch.
+say ""
+say "--- the world witness: an object planted before the swap"
+WORLD_PLANT="$(world_probe plant)"
+check world-object-planted \
+    "$(printf '%s\n' "$WORLD_PLANT" | grep -q '^world_probe: planted' && echo true || echo false)" \
+    "$(probe_line "$WORLD_PLANT")"
+
+# --- 1c. the engine's own refusal, before anything stops -------------------------------
+# Module Manager's only check waits on *pre-existing* diagnostics, before a module starts;
+# Cake judges a whole Plan and refuses one it cannot honour without starting anything. The
+# candidate here is a Plan of the same slots built into a **different store root**: the fork
+# resident stages a candidate's configuration from its own store, so a configuration it was
+# never given is refused rather than composed (`FINDING-configuration-not-held.md`, and the
+# staging patch in `cake/engine-fork/`). It is not an injected fault — the driver does not
+# touch the resident between the two calls.
+#
+# What it says, measured on the host first and then here, is **`transaction_phase ABORTED`
+# and nothing else**: the response names the phase and not the cause, and the flight ring
+# carries `EVT_TXN_TRANSITION` (a state) rather than a typed refusal like `RequestRollback`'s
+# `refusal_code`. That is a finding, not a defect of this demo (`FINDING-refusal-is-silent.md`),
+# and the row says so instead of dressing the silence up as a named refusal.
+# What still has to hold for the refusal to be worth showing: nothing moved.
+say ""
+say "--- the engine's refusal: a Plan whose configuration this resident never admitted"
+docker exec "$CONTAINER" mkdir -p "$CT_ROOT/refused" || fail "could not create $CT_ROOT/refused"
+docker exec "$CONTAINER" "$PLAN_BIN" build --out-dir "$CT_ROOT/refused" --set "$TO_SET" --gate-fixture-key \
+    > "$RUN/refused-manifest.txt" 2>&1 \
+    || fail "could not build the refused Plan (see refused-manifest.txt)"
+REFUSED_PLAN="$(field "$RUN/refused-manifest.txt" plan_artifact)"
+snapshot "$RUN/processes-refusal-before.txt"
+GENS_REFUSAL_BEFORE="$(gens_now)"
+PLAN_REFUSAL_BEFORE="$(probe get-active-plan > /dev/null 2>&1; field "$RUN/probe-get-active-plan.out" plan_digest)"
+UUID_SEQ=$((UUID_SEQ + 1))
+docker exec "$CONTAINER" "$PROBE" request "$SOCK" apply-plan \
+    --uuid "$(printf 'f7%030x' "$UUID_SEQ")" --payload "$REFUSED_PLAN" \
+    > "$RUN/probe-refusal-plan.out" 2>&1 || true
+REFUSAL_PHASE="$(sed -nE 's/^transaction_phase (.*)$/\1/p' "$RUN/probe-refusal-plan.out")"
+# The engine's own account of it, kept as evidence: the flight ring is the only place the
+# resident says anything at all, and what it says is a *state*, not a cause (`EVT_TXN_TRANSITION`).
+docker exec "$CONTAINER" "$PROBE" request "$SOCK" read-flight \
+    --uuid "$(printf 'f7%030x' $((UUID_SEQ + 100)))" > "$RUN/refusal-flight.txt" 2>&1 || true
+REFUSAL_EVENTS="$(grep -c 'event=0x0300' "$RUN/refusal-flight.txt" 2>/dev/null || true)"
+check engine-refusal "$([ "$REFUSAL_PHASE" = ABORTED ] && echo true || echo false)" \
+    "refused with nothing started: transaction_phase=${REFUSAL_PHASE:-none} — the engine reports the phase, not the cause ($REFUSAL_EVENTS plan/transaction events in refusal-flight.txt; see FINDING-refusal-is-silent.md)"
+snapshot "$RUN/processes-refusal-after.txt"
+GENS_REFUSAL_AFTER="$(gens_now)"
+PLAN_REFUSAL_AFTER="$(probe get-active-plan > /dev/null 2>&1; field "$RUN/probe-get-active-plan.out" plan_digest)"
+GZ_REFUSAL_AFTER="$(pid_of gzserver "$RUN/processes-refusal-after.txt")"
+REFUSAL_MOVED=true
+[ "$GENS_REFUSAL_AFTER" = "$GENS_REFUSAL_BEFORE" ] || REFUSAL_MOVED=false
+[ "$PLAN_REFUSAL_AFTER" = "$PLAN_REFUSAL_BEFORE" ] || REFUSAL_MOVED=false
+[ "$GZ_REFUSAL_AFTER" = "$GZ_A" ] || REFUSAL_MOVED=false
+check refusal-nothing-moved "$REFUSAL_MOVED" \
+    "generations=[$GENS_REFUSAL_AFTER] active plan unchanged=${PLAN_REFUSAL_AFTER:0:16}… gzserver pid $GZ_A -> $GZ_REFUSAL_AFTER"
+
 # --- 2. the transaction ---------------------------------------------------------------
 say ""
 say "--- apply-plan $TO_SET"
@@ -347,6 +445,12 @@ say "--- the target stack: the helpers must produce it before any criterion can 
 STACK_FAILED=0
 if STACK_MSG="$(wait_stack "$TO_SET" swapped)"; then
     say "  $STACK_MSG"
+    # Criterion 4's end stamp, read **here** and not later: the verdict file is overwritten by
+    # every later generation of this slot (the revert's own spawners write to the same path),
+    # so a number read after the rollback block would be the revert's clock wearing the swap's
+    # name. One read, at the instant the swap's stack came up.
+    SWAP_VERDICT="$(verdict_of spawners)"
+    SWAP_LAST_ACTIVATION="$(printf '%s' "$SWAP_VERDICT" | sed -nE 's/.*last_activation_at=([0-9]+(\.[0-9]+)?).*/\1/p')"
 else
     # The transaction committed; the children could not deliver what was asked. Criterion 3's
     # case, reached on purpose with --fault.
@@ -372,14 +476,62 @@ check description "$([ "${DESC_B%%:*}" = absent ] && echo true || echo false)" \
 
 # MoveIt's own answer, which is the check `rswap-2` needed and a PID count cannot give: a
 # reachable target by construction, so a failure is the model and not the geometry.
-if docker exec "$CONTAINER" bash -lc \
-    "source /opt/ros/humble/setup.bash && timeout 180 python3 /opt/demo/probe-plan-check.py arm_right_7_link arm_right" \
-    > "$RUN/plan-check.txt" 2>&1; then
-    check plan-check true "$(grep -c . "$RUN/plan-check.txt") lines; ik and plan both answered"
+#
+# **Retried, because the swap got fast.** A single shot passed while the new stack took ~25 s to
+# come up, and failed once it took 19 s (cake-swap-23: `error_code=1`, one failure) — i.e. MoveIt
+# was asked before its planning scene had settled, so the check was measuring its own timing
+# rather than the model. Each attempt is bounded and the attempts are bounded; the record says
+# which attempt answered.
+PLAN_ATTEMPTS=3
+PLAN_ATTEMPT_TIMEOUT_S=90
+plan_ok=false
+plan_attempt=0
+for plan_attempt in $(seq 1 "$PLAN_ATTEMPTS"); do
+    if docker exec "$CONTAINER" bash -lc \
+        "source /opt/ros/humble/setup.bash && timeout $PLAN_ATTEMPT_TIMEOUT_S python3 /opt/demo/probe-plan-check.py arm_right_7_link arm_right" \
+        > "$RUN/plan-check-$plan_attempt.txt" 2>&1; then
+        plan_ok=true
+        cp "$RUN/plan-check-$plan_attempt.txt" "$RUN/plan-check.txt"
+        say "  attempt $plan_attempt answered: $(grep -c . "$RUN/plan-check.txt") lines, ik and plan both"
+        break
+    fi
+    say "  attempt $plan_attempt failed: $(tail -1 "$RUN/plan-check-$plan_attempt.txt")"
+    [ "$plan_attempt" -lt "$PLAN_ATTEMPTS" ] && sleep 10
+done
+if [ "$plan_ok" = true ]; then
+    check plan-check true "$(grep -c . "$RUN/plan-check.txt") lines; ik and plan both answered on attempt $plan_attempt of $PLAN_ATTEMPTS"
 else
-    check plan-check false "$(tail -2 "$RUN/plan-check.txt" | tr '\n' ' ')"
+    check plan-check false "$PLAN_ATTEMPTS attempt(s) failed: $(tail -2 "$RUN/plan-check.txt" | tr '\n' ' ')"
 fi
 
+fi
+
+# --- 3b. the world, after the swap -----------------------------------------------------
+say ""
+say "--- the world after the swap: the object, and the swap's own clock"
+if [ "$STACK_FAILED" -eq 0 ]; then
+    WORLD_CHECK="$(world_probe check)"
+    check world-object-survived \
+        "$(printf '%s\n' "$WORLD_CHECK" | grep -q '^world_probe: survived' && echo true || echo false)" \
+        "the box is where it was left, and the world process never moved: $(probe_line "$WORLD_CHECK") · gzserver $GZ_A -> $GZ_B"
+fi
+# **Criterion 4's own number.** One clock, one predicate: the request that started the
+# transaction, to the ROS stamp of the last `Configured and activated` line — the same line
+# the relaunch baseline reads (`../pal-findings/timing-report.py`). The rehearsal's 25–27 s
+# is NOT this number: it is a shell script whose sleeps and CLI calls the composition layer
+# does not pay, and quoting it as a Cake transaction is the one thing
+# `TIMING-swap-vs-relaunch.md` asked us not to do. Recorded as a `measure`, not a check: a
+# time is not pass/fail, and a slow swap is not a failed swap.
+LAST_ACTIVATION="${SWAP_LAST_ACTIVATION:-}"
+BASELINE_RELAUNCH_S="$(baseline_relaunch_seconds "$TO_SET")"
+T0_S="$(awk -v n="$T0" 'BEGIN{printf "%.3f", n/1000000000}')"
+SWAP_S="$(awk -v a="$T0_S" -v b="${LAST_ACTIVATION:-0}" 'BEGIN{ if (b>a) printf "%.1f", b-a; else print "" }')"
+if [ -n "$SWAP_S" ]; then
+    measure criterion-4-clock \
+        "apply request -> last 'Configured and activated' = ${SWAP_S} s; the baseline's relaunch on the same line = ${BASELINE_RELAUNCH_S} s (pal-findings/TIMING-swap-vs-relaunch.md) · spawners said: ${SWAP_VERDICT:-none}"
+else
+    measure criterion-4-clock \
+        "unmeasured: the spawners verdict carried no ROS stamp (${SWAP_VERDICT:-none}) — the clock is stated, not invented"
 fi
 
 FAILED="$(grep -c '"ok":false' "$RECORD" || true)"
@@ -407,6 +559,11 @@ else
     probe apply-plan --payload "$PLAN_A" > /dev/null || fail "the revert apply did not answer ok"
     REVERT_PHASE="$(sed -nE 's/^transaction_phase (.*)$/\1/p' "$RUN/probe-apply-plan.out")"
     [ "$REVERT_PHASE" = COMPLETED ] || fail "the revert did not commit: phase='${REVERT_PHASE:-none}'"
+    # What the resident and the step actually hold after the revert, recorded *before* the
+    # verdict on it: a revert that did not recreate the slot and a revert whose step ran is a
+    # difference the driver has to be able to see (cake-swap-25/26 could not tell the two apart
+    # from their records alone).
+    say "  after the revert: gens=[$(gens_now)] spawners verdict='$(verdict_of spawners)'"
     if STACK_MSG="$(wait_stack "$FROM_SET" revert)"; then
         recovered="apply-previous-plan"
         check revert-apply true "the previous Plan applied as a forward transaction (COMPLETED): $STACK_MSG"

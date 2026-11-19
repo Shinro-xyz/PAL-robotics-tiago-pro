@@ -53,6 +53,30 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 ACTIVATED = re.compile(r"Configured and activated (?!all the parsed)(\S+)")
 ACTIVATED_GROUP = re.compile(r"Configured and activated all the parsed controllers list : \[(.*)\]")
 
+#: The ROS log stamp a line carries, `[1732021234.567890123]`, in seconds since the epoch.
+#: This is criterion 4's **instrument**: the relaunch baseline reads the same stamp off the
+#: same `Configured and activated` line (`../pal-findings/timing-report.py`), so a swap timed
+#: to this stamp is measured on one clock with the 4.5 s / 3.0 s baseline — not against a
+#: poller, which the baseline found runs 3.4–4.0 s late.
+LOG_STAMP = re.compile(r"\[(\d{10}(?:\.\d+)?)\]")
+
+
+def log_stamp(line: str) -> float | None:
+    """The line's own ROS timestamp, or `None` when it carries none.
+
+    Only the first bracketed epoch is read: a logged command line inside the message could
+    carry another, and the header's is the one the process stamped. A header that matches the
+    shape but does not parse is `None`, not an exception: this is an instrument, and a step
+    should not die because a log line was malformed.
+    """
+    match = LOG_STAMP.search(line)
+    if match is None:
+        return None
+    try:
+        return float(match.group(1))
+    except ValueError:
+        return None
+
 
 class Timeout(Exception):
     """A bounded wait ran out. The message says what was being waited for."""

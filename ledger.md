@@ -89,6 +89,51 @@ owner output lives under the gitignored `cake/work/`, so it is copied out per th
 
 Remaining: C3.4 (one commit, on "go"), then C3.5/Phase 3.
 
+**2026-11-19 (later still) — the three improvements, and four of our own defects.** Tier 1.1 + 2.6 +
+3.7 of the "make it better" list are in, measured in runs 19–27:
+
+- **criterion 4 has its own number**: **19.0 s** (run 24) to 23.8 s (run 20), on the baseline's own
+  instrument (the ROS stamp of the last `Configured and activated`), against 3.0 s / 4.5 s for a
+  relaunch. The first measurement said **158 s**; every second of that was ours — six defects, all in
+  the helpers, written up in `demo-b/FINDING-swap-clock-2026-11-19.md` (W1 corroborate waiting for a
+  service this image never advertises; W2 `spawn_entity.py -topic` joining too late; W3 a `ros2` poll
+  draining forever; W4 gating on discovery while the controller manager — hosted *inside* `gzserver` —
+  was silent; W5 a single-shot plan check that the faster swap outran; W6 the retry pass writing a
+  verdict after a stop, which is what made the fault run's revert read the dead swap's failure);
+- **the engine's refusal is a row, and a finding**: `transaction_phase=ABORTED` with nothing moved
+  (generations, active plan and `gzserver` PID all unchanged), and **no cause named** —
+  `demo-b/FINDING-refusal-is-silent.md`, plus the upstream ask;
+- **the world witness works**: a static box planted before the swap, and afterwards the world refuses a
+  second one of that name (`Entity [swap_probe_box] already exists`) with `gzserver` 177 → 177. No pose
+  claim: this image advertises no state plugin, so presence is what is proved (`demo-b/world_probe.py`);
+- the normal swap (`cake-swap-24`) keeps its stack with every criterion green except `teardown` (F2),
+  and `--fault` (`cake-swap-27`) exits **6**: the fault named, the forward apply reverting, 7
+  controllers back, `gzserver` 178 → 178.
+
+**2026-11-19 (late) — criterion 4 rebuilt as an apples-to-apples comparison.** The old pairing
+(25.3 s swap vs 3.0 s relaunch) started from different events: the relaunch column began at the
+launch's first log line, i.e. *after* `ros2 launch` startup. `test-ee.sh` now writes
+`cmd_issue.stamp` and `timing-report.py` prints a **command → controllers** column, so both sides can
+start where the command leaves the shell. Measured today, one host, one clock, one end predicate
+(last `Configured and activated`):
+
+| arm | N | measured |
+| --- | --- | --- |
+| cold relaunch of the whole sim at the target EE | 3 | **10.3 s** (17.7 · 15.4 · 10.3) |
+| hand restart of the affected set (`test-swap.sh`, what Module Manager does) | 3 | **37.5 s** (37.5 · 42.2 · 41.5) |
+| Cake swap (`apply-plan`, helpers in-process) | 2 | **19.0 s** (19.0 · 19.2) |
+
+So: **~2× faster than the like-for-like restart**, ~1.8× slower than relaunching everything, and the
+value stays custody + a record. Write-up: `pal-findings/COMPARISON-three-arms.md`; the old doc's
+pairing is marked superseded in place. Two caveats recorded there: C is min-of-2 (Phase 3 owes
+min-of-3), and today's `test-swap.sh` controller polls answer nothing (`ros2 control list_controllers`
+without `--no-daemon`, C5), so arm B's numbers come from its stage stamps, not its `swap_seconds`
+field (185–196 s is the 120 s-timeout artifact).
+
+Not committed. Cited runs kept: `pal-findings/runs/cake-swap-{19,21,23,24,27}/`; the other runs of
+this afternoon (14–18, 20, 22, 25, 26) are the failures that produced those findings and are
+untracked on disk.
+
 **2026-11-19 (early) — criterion 3 half-proven: the failure is named, the revert is not there.**
 `run-swap.sh --fault` injects a Plan whose **expectation** is wrong (`pal-noee-fault` names a controller
 this robot cannot activate), so the transaction commits and the checks fail. Measured:
