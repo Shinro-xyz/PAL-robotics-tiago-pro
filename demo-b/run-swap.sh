@@ -561,8 +561,8 @@ else
     [ "$REVERT_PHASE" = COMPLETED ] || fail "the revert did not commit: phase='${REVERT_PHASE:-none}'"
     # What the resident and the step actually hold after the revert, recorded *before* the
     # verdict on it: a revert that did not recreate the slot and a revert whose step ran is a
-    # difference the driver has to be able to see (cake-swap-25/26 could not tell the two apart
-    # from their records alone).
+    # difference the driver has to be able to see (two fault runs could not tell the two apart from
+    # their records alone — W6 in `demo-b/FINDING-swap-clock-2026-11-19.md`).
     say "  after the revert: gens=[$(gens_now)] spawners verdict='$(verdict_of spawners)'"
     if STACK_MSG="$(wait_stack "$FROM_SET" revert)"; then
         recovered="apply-previous-plan"

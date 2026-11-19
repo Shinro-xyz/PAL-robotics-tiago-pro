@@ -154,8 +154,8 @@ def deadline_from_env() -> float:
 def spawn_until_answer(ros: Ros, until: float) -> tuple[bool, str]:
     """Ask for the spawn, retrying until the deadline, and return the world's answer.
 
-    Gazebo's factory is busy while a swap is finishing: measured (cake-swap-20), the first check
-    after a swap got *no answer at all* within 60 s while the world was settling. A no-answer is
+    Gazebo's factory is busy while a swap is finishing: measured, the first check after a swap got
+    *no answer at all* within 60 s while the world was settling. A no-answer is
     not an answer about the object, so it is retried inside the budget instead of being read as
     "gone". What ends the loop is the world saying yes or no, or the deadline.
     """

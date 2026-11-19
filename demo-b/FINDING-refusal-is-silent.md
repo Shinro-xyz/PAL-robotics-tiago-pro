@@ -1,7 +1,8 @@
 # Finding — the engine refuses a Plan and does not say why
 
-**Date:** 19 Nov 2026 · **Owner:** Adil · **Status:** **measured** (host fixture, `/tmp` probe, then
-`pal-findings/runs/cake-swap-14/`) · **Answers:** the criterion-3 gap, from the engine's side
+**Date:** 19 Nov 2026 · **Owner:** Adil · **Status:** **measured** (host fixture with two store roots, then in the container: the
+`engine-refusal` / `refusal-nothing-moved` rows in `runs/cake-swap-{24,27,29}/record.jsonl`) ·
+**Answers:** the criterion-3 gap, from the engine's side
 
 ## The claim
 
