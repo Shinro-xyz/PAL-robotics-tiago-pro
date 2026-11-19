@@ -1,0 +1,32 @@
+1: tail -f /dev/null 
+1024: /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastrtps_cpp 
+178: gzserver -s libgazebo_ros_init.so -s libgazebo_ros_factory.so /opt/ros/humble/share/pal_gazebo_worlds/worlds/empty.world --ros-args --param publish_rate:=200.0 
+2309: 
+2321: 
+2359: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_moveit_config move_group.launch.py end_effector_right:=pal-pro-gripper end_effector_left:=pal-pro-gripper use_sim_time:=True 
+2361: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_bringup tiago_pro_play_motion2.launch.py end_effector_right:=pal-pro-gripper end_effector_left:=pal-pro-gripper use_sim_time:=True 
+2362: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch pal_pro_gripper_wrapper pal_pro_gripper_wrapper.launch.py side:=left 
+2363: 
+2364: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_description robot_state_publisher.launch.py end_effector_right:=pal-pro-gripper end_effector_left:=pal-pro-gripper use_sim_time:=True 
+2367: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch pal_pro_gripper_wrapper pal_pro_gripper_wrapper.launch.py side:=right 
+2465: /opt/ros/humble/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_rc1_348q 
+2569: 
+2571: 
+2574: 
+2575: 
+2577: 
+2701: 
+2708: 
+2767: /usr/bin/python3 /opt/ros/humble/lib/pal_pro_gripper_wrapper/gripper_grasper_srv --ros-args -r __node:=gripper_left_grasper_srv --params-file /tmp/tmp12uq1sb0 
+2769: /usr/bin/python3 /opt/ros/humble/lib/pal_pro_gripper_wrapper/gripper_grasper_srv --ros-args -r __node:=gripper_right_grasper_srv --params-file /tmp/tmpwk7g0ta1 
+2779: /opt/ros/humble/lib/play_motion2/play_motion2_node --ros-args --params-file /tmp/tmpmeh7e7iv --params-file /opt/ros/humble/share/tiago_pro_bringup/config/motion_planner/motion_planner_pal-pro-gripper_pal-pro-gripper.yaml --params-file /tmp/launch_params_p2manyg1 -r /play_motion2_executor/robot_description:=/robot_description -r /play_motion2_executor/robot_description_semantic:=/robot_description_semantic 
+2822: /bin/sh -c for p in /proc/[0-9]*; do printf "%s: " "${p#/proc/}"; tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
+430: 
+434: 
+435: 
+438: 
+444: 
+452: 
+65: /home/adilfaisal01/exchange/demo-b/cake/bin/plan-resident-fork --config /opt/demo/swap-27/resident.conf 
+76: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch pal_gazebo_worlds pal_gazebo.launch.py world_name:=empty gzclient:=False gazebo_version:=classic 
+955: 

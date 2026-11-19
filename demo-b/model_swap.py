@@ -45,6 +45,7 @@ import os
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -57,6 +58,25 @@ SPAWN_ENTITY = "/opt/ros/humble/lib/gazebo_ros/spawn_entity.py"
 #: How long the spawner process gets before it is killed. The rehearsal measured the
 #: real work at 1.5 s; this is the deadline for the failure, not for the work.
 SPAWN_DEADLINE_S = 90.0
+
+#: How long the delete half of delete-then-spawn gets. Its own bound, because a hung
+#: `/delete_entity` must not consume the spawn's budget, and because the two halves are not
+#: equally cheap to retry: a delete is idempotent and instant, a spawn is 1.5 s of real work.
+DELETE_DEADLINE_S = 20.0
+
+#: Where the description handed to `spawn_entity.py` is written. Inside the container, one file
+#: per step, because each slot's child has its own mapping (`MAX_INSTANCES = 2`).
+#: Prefix for the description handed to `spawn_entity.py`. The file itself is made with
+#: `mkstemp`, so its name is unique per process and created O_EXCL — a fixed path in a shared
+#: `/tmp` is a symlink the deployment does not own.
+DESCRIPTION_PREFIX = "cake-model-swap-"
+
+#: How long the *corroboration* query may spend waiting for a world query service that this
+#: stack does not advertise. Its own, short bound: `corroborate` is a corroboration, not a
+#: condition of success, and waiting out the step's whole budget for a service that will never
+#: appear is how the swap's clock read ~157 s while the actual work took ~6 s (measured:
+#: cake-swap-19, `t+149.8s the model verdict is in`).
+CORROBORATE_WAIT_S = 5.0
 
 #: How many delete-then-spawn attempts the step makes before refusing. Gazebo's spawn service
 #: answers "pushed to spawn queue" and then times out waiting for the entity, which is a queue
@@ -246,18 +266,42 @@ class RosBackend:
         return bool(response.success)
 
     def spawn(self, name: str, until: float) -> None:
-        argv = [sys.executable, SPAWN_ENTITY, "-topic", "robot_description", "-entity", name]
-        print(f"model_swap: spawning {' '.join(argv)}", flush=True)
+        # **From a file, not from the topic.** `spawn_entity.py -topic robot_description` makes
+        # the spawner its own late subscriber, and the publisher latches once: when that
+        # subscription joins after `rsp`'s single publish it prints "Waiting for entity xml on
+        # robot_description" and never returns, so the step burns its whole attempt budget
+        # (measured: 90 s in cake-swap-18, attempt 1, while attempt 2 succeeded — that is why the
+        # swap's clock read 159 s). This process already holds the description in its own
+        # TRANSIENT_LOCAL subscription *and* has waited for it to carry the target end effector,
+        # so handing the spawner the same bytes removes the race instead of widening a timeout
+        # around it.
+        handle = tempfile.NamedTemporaryFile(  # noqa: SIM115 - the spawner reads it by path
+            mode="w",
+            suffix=".urdf",
+            prefix=DESCRIPTION_PREFIX,
+            delete=False,
+            encoding="utf-8",
+        )
         try:
-            done = subprocess.run(  # noqa: S603 - the argv is built here from the configuration
-                argv,
-                capture_output=True,
-                text=True,
-                timeout=contract.remaining(until),
-                check=False,
-            )
-        except subprocess.TimeoutExpired as error:
-            raise contract.Timeout("spawn_entity.py did not finish within the deadline") from error
+            with handle:
+                handle.write(self.description_text)
+            argv = [sys.executable, SPAWN_ENTITY, "-file", handle.name, "-entity", name]
+            print(f"model_swap: spawning {' '.join(argv)}", flush=True)
+            try:
+                done = subprocess.run(  # noqa: S603 - the argv is built here from the configuration
+                    argv,
+                    capture_output=True,
+                    text=True,
+                    timeout=contract.remaining(until),
+                    check=False,
+                )
+            except subprocess.TimeoutExpired as error:
+                raise contract.Timeout(
+                    "spawn_entity.py did not finish within the deadline"
+                ) from error
+        finally:
+            with contextlib.suppress(OSError):
+                os.unlink(handle.name)
         for line in (done.stdout + done.stderr).splitlines():
             print(f"model_swap:   {line}", flush=True)
         if done.returncode != 0:
@@ -280,7 +324,11 @@ class RosBackend:
         reason to fail a swap that worked.
         """
         try:
-            client = self._client(self.GetWorldProperties, "/get_world_properties", until)
+            client = self._client(
+                self.GetWorldProperties,
+                "/get_world_properties",
+                min(until, contract.deadline(CORROBORATE_WAIT_S)),
+            )
         except contract.Timeout:
             return None
         while True:
@@ -379,7 +427,7 @@ def main() -> int:
             if Stop.asked:
                 return 143
             try:
-                world.delete(entity, min(overall, contract.deadline(spawn_deadline)))
+                world.delete(entity, min(overall, contract.deadline(DELETE_DEADLINE_S)))
                 if Stop.asked:
                     return 143
                 world.spawn(entity, min(overall, contract.deadline(spawn_deadline)))
