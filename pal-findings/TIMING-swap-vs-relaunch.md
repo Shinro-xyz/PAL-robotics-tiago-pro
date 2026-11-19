@@ -12,6 +12,13 @@ gripper), `runs/rswap-2/` (**a failed swap, kept on purpose**), `runs/baseline-{
 
 ## The number
 
+> **Superseded 19 Nov 2026 — see `COMPARISON-three-arms.md`.** The two sides below start from
+> different events: this table's relaunch column begins at the launch's *first log line* (after
+> `ros2 launch` has started up and built its description), while the swap column begins at the stop
+> command. Re-measured on one shared start event, the same relaunch is **10.3 s** and the same hand
+> restart is **37.5 s**, so the "8.4×" below is mostly the mismatch, not the swap. The numbers here
+> stay as measured; the *pairing* is what was wrong.
+
 Both sides end at the same predicate — **every expected controller active** — read off the same line
 (`Configured and activated` on the `spawner` line) with its own ROS log stamp. Min-of-3.
 
