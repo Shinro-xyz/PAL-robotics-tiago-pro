@@ -36,14 +36,25 @@ Two more came from the swap getting **faster**, which is the interesting part:
 
 ## What the numbers say about the demo
 
-- **19 s, of which the work is ~6 s**: spawn 1.5 s + spawners 2.1 s + move_group/play_motion2 2.0 s
+- **19–21 s, of which the work is ~6 s**: spawn 1.5 s + spawners 2.1 s + move_group/play_motion2 2.0 s
   (the rehearsal's own breakdown still holds), plus the controller manager being silent for a few
-  seconds while the model loads.
+  seconds while the model loads. Three good runs: 19.0 · 19.2 · 20.6 s.
 - **The baseline is 3.0 s.** A PAL engineer will say "so relaunch". The answer is not speed:
   `gzserver` keeps its PID (177 → 177), the world's contents survive (run 24's witness box), 7 of 8
   slots are the only things replaced, and the change has a record.
 - **Variance is the remaining risk** (19–24 s across runs, driven by how long `gazebo_ros2_control`
   keeps the manager busy). Any readiness deadline in a session script must stay in tens of seconds.
+
+## The next defect, and it is the last one this number will show
+
+`cake-swap-28` failed at **boot**, not at the swap, and its evidence names the cause: `gzserver`
+logged 18 `Loading/Configuring controller` lines from the controller manager *inside* it while every
+spawner in the step printed `Could not contact service /controller_manager/list_controllers`. **The
+state was right and the readiness lines were wrong.** So the step's verdict must become the manager's
+state (one in-process `ListControllers` client, PAL's launch only as the means of loading what is
+missing), which is `rswap-2`'s lesson in its final form. That change is designed and not shipped — a
+first attempt broke `spawner_step.py` and was reverted — so today a boot can still fail on this race,
+with the record naming it.
 
 ## Reproducing
 

@@ -31,7 +31,7 @@ activated` — and, now, the same start event: the instant the command leaves th
 | --- | --- | --- | --- | --- |
 | **A. cold relaunch** | the whole simulation from scratch at the target end effector (`ros2 launch tiago_pro_gazebo … no-end-effector`) | command issue → last activation | 3 | **10.3 s** (17.7 · 15.4 · 10.3) |
 | **B. hand restart of the affected set** | what Module Manager does today: stop `rsp`/`move_group`/`play_motion2`/graspers, delete the entity, respawn it, relaunch the five, run the spawners (`test-swap.sh`) | stop command → last activation | 3 | **37.5 s** (37.5 · 42.2 · 41.5) |
-| **C. Cake swap** | one `apply-plan` over the admin socket; the helpers do the delete/respawn and the spawners in-process, the engine stops and starts the seven slots | apply request → last activation | 2 | **19.0 s** (19.0 · 19.2) |
+| **C. Cake swap** | one `apply-plan` over the admin socket; the helpers do the delete/respawn and the spawners in-process, the engine stops and starts the seven slots | apply request → last activation | 3 | **19.0 s** (19.0 · 19.2 · 20.6) |
 
 ## What the table says
 
@@ -53,8 +53,14 @@ activated` — and, now, the same start event: the instant the command leaves th
 
 ## Caveats, stated
 
-- **N is 2–3, not 3 each.** C is min-of-2 (only two post-fix runs exist: 19.0, 19.2); A and B are
-  min-of-3 from today. Phase 3 owes min-of-3 for C.
+- **N=3 for every arm now.** C's third run is `cake-swap-29` (20.6 s). One further attempt
+  (`cake-swap-28`) failed at **boot** and is kept: its `gzserver` log shows the controller manager
+  loading and configuring 18 controllers in-process while every spawner in the step printed `Could
+  not contact service /controller_manager/list_controllers`, i.e. **the state was right and the
+  readiness lines were wrong** — `rswap-2`'s lesson in its final form. The fix is designed and not
+  yet shipped: make the step's predicate the manager's state (one in-process `ListControllers`
+  client) and use PAL's launch only as the means of loading what is genuinely missing. Until that
+  lands, a boot can fail on this race, and the record names it rather than hiding it.
 - **Arms A and B ran minutes apart, not interleaved**, on a host this session had already loaded with
   containers and builds. Absolute seconds would move on an idle machine; the *ratios* between arms
   measured the same day are the claim.
