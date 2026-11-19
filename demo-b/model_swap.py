@@ -270,8 +270,8 @@ class RosBackend:
         # the spawner its own late subscriber, and the publisher latches once: when that
         # subscription joins after `rsp`'s single publish it prints "Waiting for entity xml on
         # robot_description" and never returns, so the step burns its whole attempt budget
-        # (measured: 90 s in cake-swap-18, attempt 1, while attempt 2 succeeded — that is why the
-        # swap's clock read 159 s). This process already holds the description in its own
+        # (measured: 90 s on attempt 1 while attempt 2 succeeded, which is why one swap's clock
+        # read 159 s — W2 in `FINDING-swap-clock-2026-11-19.md`). This process already holds it in its own
         # TRANSIENT_LOCAL subscription *and* has waited for it to carry the target end effector,
         # so handing the spawner the same bytes removes the race instead of widening a timeout
         # around it.

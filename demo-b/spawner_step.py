@@ -78,7 +78,8 @@ SPAWNER_BIN = "/opt/ros/humble/lib/controller_manager/spawner"
 #: How long one *retried* spawner gets to find the controller manager, and to wait for its
 #: service call. The launch's seven spawners start together and each does its own discovery;
 #: the loser waits forever for `/controller_manager/list_controllers` rather than failing
-#: (measured: `missing=joint_state_broadcaster`, cake-swap-14, and the rehearsal's `rswap-2`).
+#: (measured: `missing=joint_state_broadcaster`, and the rehearsal's `rswap-2`; the whole afternoon's
+#: runs are summarised in `FINDING-swap-clock-2026-11-19.md`).
 #: What such a spawner needs is a fresh process with its own view of discovery and a deadline,
 #: not a longer wait inside the process that already lost. Both defaults in the CLI are
 #: deliberately larger; these two are the *failure* budget, so a retry cannot swallow the
@@ -182,14 +183,15 @@ def retry_controller(names: list[str], overall: float, say, stop_check) -> dict[
 
     **One process for all of them, not one per name.** `spawner` takes a list and resolves the
     controller manager once; a process per name pays the discovery and the two timeouts again
-    each time, which turned a five-controller straggle into ~150 s in `cake-swap-15`. The
+    each time, which turned a five-controller straggle into ~150 s (the run is summarised in
+    `FINDING-swap-clock-2026-11-19.md`). The
     timeouts below are the failure budget, so a spawner that cannot find the manager fails
     fast and says so.
 
     This exists for one measured failure mode: seven spawners start at once against a
     controller manager that is still forming, six activate, and the seventh waits forever on
     `/controller_manager/list_controllers` — no error, no exit, no verdict
-    (`missing=joint_state_broadcaster`, cake-swap-14; the rehearsal saw the same stall in
+    (`missing=joint_state_broadcaster`; the rehearsal saw the same stall in
     `rswap-2`). A retry is a new process with a new discovery attempt, which is what the loser
     needs; the process that lost cannot be talked into retrying.
     """
@@ -227,7 +229,8 @@ def retry_controller(names: list[str], overall: float, say, stop_check) -> dict[
         # A step that has been asked to stop must not write a verdict: the reader would
         # accept it as this generation's answer (freshness is mtime, and mtime moves),
         # which is exactly how the fault run's revert read the aborted swap's failure as
-        # its own (cake-swap-25). `stop_check` raises SystemExit(143) here.
+        # its own — see W6 in `FINDING-swap-clock-2026-11-19.md`. `stop_check` raises
+        # SystemExit(143) here.
         stop_check()
         line = output.readline(timeout=min(STOP_POLL_S, contract.remaining(overall)))
         if line is None:
@@ -263,9 +266,9 @@ def main() -> int:
 
     say = lambda line=None: print(line or "", flush=True)  # noqa: E731
     # Elapsed, on this step's own clock, for the lines that mark a phase. The slot's log is kept
-    # as evidence and it is the only place the *inside* of a step is visible: `cake-swap-16`
-    # showed a 150 s gap between the model verdict and the launch's first node and the log could
-    # not say which line it happened between.
+    # as evidence and it is the only place the *inside* of a step is visible: one run showed a
+    # 150 s gap between the model verdict and the launch's first node and the log could not say
+    # which line it happened between (W1 in `FINDING-swap-clock-2026-11-19.md`).
     mark = lambda line: print(f"spawner_step: t+{time.time() - started:.1f}s {line}", flush=True)  # noqa: E731
 
     # The stop request is honoured by every wait in this step, not only by the launch loop: a
@@ -305,7 +308,7 @@ def main() -> int:
     #    new model loads, so three probes were tried and two were lies: `ros2 service list` lists
     #    the service throughout the silence (cake-swap-21: eight spawners logging `Failed getting a
     #    result ... in 10.0`, all seven missing), and `ros2 control list_controllers` never
-    #    answered at all in the window even when the manager was fine — cake-swap-22 waited its
+    #    answered at all in the window even when the manager was fine — one run waited its
     #    whole 60 s budget and the launch then activated in 4.7 s. What *does* work is the launch's
     #    own retries (`Attempt 1 of 3` in PAL's spawner) plus the bounded retry pass below, which
     #    is a fresh process with a fresh discovery attempt.
