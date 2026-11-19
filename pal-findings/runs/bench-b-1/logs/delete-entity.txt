@@ -1,0 +1,6 @@
+waiting for service to become available...
+requester: making request: gazebo_msgs.srv.DeleteEntity_Request(name='tiago-pro')
+
+response:
+gazebo_msgs.srv.DeleteEntity_Response(success=True, status_message='Successfully deleted entity [tiago-pro]')
+

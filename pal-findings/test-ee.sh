@@ -129,6 +129,14 @@ if [ -n "${PATCH_CHOICES:-}" ]; then
     echo "patch_target=$CONF"
 fi
 
+# **The same start instant the swap arms use.** `timing-report.py`'s log clock starts at the
+# launch's *first log line*, which is after `ros2 launch` has started, imported ament and built its
+# description — seconds of work that the swap's clock (command issue) includes. Measuring the two
+# arms from different start events is how "3.0 s vs 25.3 s" became a comparison of nothing. This
+# stamp is the command-issue instant: taken immediately before the launch, in the same shell and
+# the same container as everything else, so the two arms share a start event and an end event.
+date +%s.%N > "$OUT/cmd_issue.stamp"
+
 setsid ros2 launch tiago_pro_gazebo tiago_pro_gazebo.launch.py \
     world_name:=empty is_public_sim:=True navigation:=False rviz:=False gzclient:=False \
     moveit:=True tuck_arm:=False \
