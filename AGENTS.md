@@ -73,3 +73,32 @@ demo-a/                       Demo A: end-effector blocks and the mapping
 
 - In scope: x86-64 and Raspberry Pi 5 hosts; public simulation; Demo A declaration + Demo B transaction.
 - Out of scope: physical gripper hot-plug over EtherCAT, over-the-air delivery, real hardware.
+
+## PAL demo findings that change what you build (migrated 2026-11-20)
+
+Full detail, verbatim, in `lab-notes/2026-11-20-memory-migration.md`.
+
+- **In-place model swap is viable** — `delete_entity` + `spawn_entity` leaves
+  gzserver's PID unchanged (62 -> 62) and re-creates `/controller_manager`
+  inside that process; ~25–30 s vs ~110 s to steady state for a relaunch. But it
+  only works as an activation step inside a gz slot whose config does NOT change:
+  a config change forces a new generation (CAKE-UPD-002) which Recreates gzserver.
+- **PAL Module Manager is the real-robot boot supervisor and is absent from the
+  public sim.** It covers stop/start/restart of a named list, dependency-ordered
+  start and graceful stop; it has no derived affected set, no pre-flight refusal,
+  no post-start health predicate, no rollback and no transaction record.
+- **A Cake transaction is stop-then-start at the child**, never two live children
+  (overlap 0/8). The gap is the child's SIGTERM->exit latency (3–25 ms), the start
+  wave forks in one loop (0.0–0.1 ms), apply-plan request->answer is 55–77 ms. One
+  run in eight stalled ~4.1 s between last retire and first create, so readiness
+  deadlines must be SECONDS, not milliseconds.
+- **"Spawned" is not "healthy".** ~1 in 4 swaps loses a controller whose spawner
+  sits on "waiting for service /controller_manager/list_controllers" with no error
+  and no exit — steps need a DEADLINE, not an exit code.
+- **Never `strace -f` the resident**: the supervisor's per-instance poll loops
+  turn it into a ptrace storm (one attempt hung a traced resident for 44 min).
+  Have the CHILD stamp its own times into a file and time the apply around the
+  admin request.
+- The six upstream PAL clones live in `pal-findings/repos/` (branch humble-devel);
+  `tiago_pro_gazebo` is INSIDE `tiago_pro_simulation`, and the SRDF collision files
+  and `motion_planner_*.yaml` are generated, not hand-maintained.
