@@ -76,7 +76,7 @@ demo-a/                       Demo A: end-effector blocks and the mapping
 
 ## PAL demo findings that change what you build (migrated 2026-11-20)
 
-Full detail, verbatim, in ``notes/exchange-memory-2026-11-20.md` (platform vault)`.
+Full detail, verbatim, in `notes/exchange-memory-2026-11-20.md` (platform vault).
 
 - **In-place model swap is viable** — `delete_entity` + `spawn_entity` leaves
   gzserver's PID unchanged (62 -> 62) and re-creates `/controller_manager`
