@@ -1,0 +1,109 @@
+name: checks
+
+# What can be checked without ROS, docker or the engine workspace, is checked
+# here; what cannot, is not pretended to be. The four jobs below run on a bare
+# checkout:
+#
+#   tests    demo-b's ordering/helper contract, and the capture panel
+#   demo-a   the four Demo A checks (blocks, coverage, parity, admission)
+#   docs     every relative link and every `pal-findings/runs/<tag>` citation
+#   lint     the fatal class of Python error only (see below)
+#
+# There is deliberately **no Rust job**. `demo-b/cake/Cargo.toml` is generated
+# by `generate.sh` with absolute path dependencies into a sibling checkout
+# (`shinro-cake/`), and `demo-b/cake/engine-fork/shinro-cake/` is untracked by
+# rule (`FORK.md` pins it: commit + one patch). A CI that cloned the engine
+# would be testing a different tree from the one the demo runs, so the Rust
+# build stays where it is verified: on a host that has the workspace, via
+# `demo-b/cake/engine-fork/check-fork.sh` and `run-gate.sh`.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: python tests (no ROS, no docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The five properties the ordering design rests on: ordering,
+      # stale-verdict, deadline-names, teardown, atomic-write.
+      - name: helper contract
+        run: python3 demo-b/tests/test_helpers.py
+      # What the panel renders, including the row it is allowed to invent and
+      # the verdict file it must survive being empty.
+      - name: capture panel
+        run: python3 demo-b/capture/test_panel.py
+
+  demo-a:
+    name: Demo A checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # 61/61 assertions against the block artefacts.
+      - name: blocks
+        run: python3 demo-a/tools/verify_blocks.py
+      # Every declaration file PAL ships → the block field that answers it.
+      - name: coverage
+        run: python3 demo-a/tools/check_coverage.py
+      # 4/4 parity between a block and the measurement it claims.
+      - name: parity
+        run: python3 demo-a/tools/parity.py
+      # 5/5 pre-flight admission, including the two values that must be refused.
+      - name: admission
+        run: python3 demo-a/tools/admit.py
+
+  docs:
+    name: claims are on disk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Relative links and `pal-findings/runs/<tag>` citations resolve. The
+      # README once cited a run that never existed; this is the cheapest way to
+      # make that class of error fail loudly.
+      - name: links and citations
+        run: python3 .github/scripts/check-docs.py
+
+  lint:
+    name: python lint (fatal only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ruff
+        run: |
+          python3 -m pip install --quiet ruff
+          # E9 + F63/F7/F82: syntax errors, undefined names, bad __future__.
+          # The tree is not clean under the default rule set and does not need
+          # to be; these are the rules whose violation means a script is broken
+          # rather than untidy.
+          ruff check --select E9,F63,F7,F82 demo-b demo-a/tools .github/scripts
