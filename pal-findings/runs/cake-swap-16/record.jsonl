@@ -1,0 +1,13 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]","at":1795451718.718}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=7267550849432dca3682ce163ed429e5172e985a4d56367aa6c223728129da63 epoch=2 resources=8 slots=8","at":1795451719.246}
+{"check":"boot-description","ok":true,"detail":"the gripper link is in /robot_description (present:1)","at":1795451765.849}
+{"measure":"viewer","detail":"gzclient pid 74 — a viewer exec'd beside the resident, outside the slot set","at":1795451766.165}
+{"check":"snapshot-before","ok":true,"detail":"gzserver=171 robot_state_publisher=204 move_group-launches=1 gens=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ]","at":1795451806.432}
+{"check":"rollback-target","ok":true,"detail":"a no-op commit of the active Plan makes it a durable rollback target (phase=COMPLETED)","at":1795451806.569}
+{"check":"world-object-planted","ok":true,"detail":"world_probe: planted swap_probe_box at 1.0,-0.8,0.4","at":1795451808.891}
+{"check":"engine-refusal","ok":true,"detail":"refused with nothing started: transaction_phase=ABORTED — the engine reports the phase, not the cause (34 plan/transaction events in refusal-flight.txt; see FINDING-refusal-is-silent.md)","at":1795451810.134}
+{"check":"refusal-nothing-moved","ok":true,"detail":"generations=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ] active plan unchanged=7267550849432dca… gzserver pid 171 -> 171","at":1795451810.456}
+{"check":"apply-plan","ok":true,"detail":"COMPLETED in 109ms (script clock, docker included)","at":1795451810.587}
+{"check":"target-stack","ok":false,"detail":"swapped: spawners refused — fail missing=criterion_three_absent_controller","at":1795451865.890}
+{"measure":"criterion-4-clock","detail":"unmeasured: the spawners verdict carried no ROS stamp (none) — the clock is stated, not invented","at":1795451865.904}
+{"check":"verdict","ok":false,"detail":"the revert applied but the stack did not recover: revert: not up within 420s — model='' spawners='' controllers='arm_left_controller arm_right_controller head_controller joint_state_broadcaster torso_controller' expected='arm_left_controller arm_right_controller gripper_left_controller gripper_right_controller head_controller joint_state_broadcaster torso_controller'","at":1795452288.693}

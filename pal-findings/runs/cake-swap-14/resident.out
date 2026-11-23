@@ -1,0 +1,4 @@
+plan-resident: journal at start format version 1, records read 0, torn tail none, journal created, next sequence 1
+plan-resident: durable start fresh install, no committed record to recover
+plan-resident: plan active bindings=0 digest=6815026658a3843c0c1c340c6b8688d7ee451dd8353dc0fd00667e2c3311ea42 epoch=2 resources=8 slots=8
+plan-resident: ready pid=65

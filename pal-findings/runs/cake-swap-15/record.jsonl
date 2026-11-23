@@ -1,0 +1,13 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]","at":1795451579.166}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=86332ffbfab72d8db065bb24f63a5f7f88f990fefb54cf1d0d94127dc99fbe99 epoch=2 resources=8 slots=8","at":1795451579.482}
+{"check":"boot-description","ok":true,"detail":"the gripper link is in /robot_description (present:1)","at":1795451611.980}
+{"measure":"viewer","detail":"gzclient pid 75 — a viewer exec'd beside the resident, outside the slot set","at":1795451612.235}
+{"check":"snapshot-before","ok":true,"detail":"gzserver=171 robot_state_publisher=173 move_group-launches=1 gens=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ]","at":1795451652.516}
+{"check":"rollback-target","ok":true,"detail":"a no-op commit of the active Plan makes it a durable rollback target (phase=COMPLETED)","at":1795451652.640}
+{"check":"world-object-planted","ok":true,"detail":"world_probe: planted swap_probe_box at 1.0,-0.8,0.4","at":1795451655.861}
+{"check":"engine-refusal","ok":true,"detail":"refused with nothing started: transaction_phase=ABORTED — the engine reports the phase, not the cause (34 plan/transaction events in refusal-flight.txt; see FINDING-refusal-is-silent.md)","at":1795451657.282}
+{"check":"refusal-nothing-moved","ok":true,"detail":"generations=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ] active plan unchanged=86332ffbfab72d8d… gzserver pid 171 -> 171","at":1795451657.313}
+{"check":"apply-plan","ok":true,"detail":"COMPLETED in 134ms (script clock, docker included)","at":1795451657.482}
+{"check":"target-stack","ok":false,"detail":"swapped: spawners refused — fail missing=criterion_three_absent_controller","at":1795451712.466}
+{"measure":"criterion-4-clock","detail":"unmeasured: the spawners verdict carried no ROS stamp (none) — the clock is stated, not invented","at":1795451712.478}
+{"check":"verdict","ok":false,"detail":"the revert applied but the stack did not recover: revert: spawners refused — fail missing=criterion_three_absent_controller","at":1795451712.968}

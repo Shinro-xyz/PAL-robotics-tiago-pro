@@ -1,0 +1,7 @@
+# The committed artefact is the share encode and its citation table. The full-quality master,
+# the per-take logs and the recorder's own scratch stay on disk — README.md carries the master's
+# path and sha256, so the encode can still be traced to the file it came from without putting a
+# 7 MB intermediate in the repository.
+attempt-*/
+*.mkv
+*.log

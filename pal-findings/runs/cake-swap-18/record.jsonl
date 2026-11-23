@@ -1,0 +1,18 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]","at":1795452577.407}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=b67ab23030f99bde9341dcf735b58a92920be22d9e57fe30d2c3e1e78a9258ab epoch=2 resources=8 slots=8","at":1795452577.605}
+{"check":"boot-description","ok":true,"detail":"the gripper link is in /robot_description (present:1)","at":1795452602.234}
+{"measure":"viewer","detail":"gzclient pid 1 in tiago-swap-18-viewer — a viewer container sharing the network namespace, never a slot","at":1795452602.610}
+{"check":"snapshot-before","ok":true,"detail":"gzserver=172 robot_state_publisher=174 move_group-launches=1 gens=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ]","at":1795452642.844}
+{"check":"rollback-target","ok":true,"detail":"a no-op commit of the active Plan makes it a durable rollback target (phase=COMPLETED)","at":1795452642.934}
+{"check":"world-object-planted","ok":true,"detail":"world_probe: planted swap_probe_box at 1.0,-0.8,0.4","at":1795452644.869}
+{"check":"engine-refusal","ok":true,"detail":"refused with nothing started: transaction_phase=ABORTED — the engine reports the phase, not the cause (34 plan/transaction events in refusal-flight.txt; see FINDING-refusal-is-silent.md)","at":1795452645.695}
+{"check":"refusal-nothing-moved","ok":true,"detail":"generations=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ] active plan unchanged=b67ab23030f99bde… gzserver pid 172 -> 172","at":1795452645.914}
+{"check":"apply-plan","ok":true,"detail":"COMPLETED in 90ms (script clock, docker included)","at":1795452646.176}
+{"check":"gz-witness","ok":true,"detail":"gzserver pid 172 -> 172: the one slot the closure left alone","at":1795452667.524}
+{"check":"controllers","ok":true,"detail":"active=[arm_left_controller arm_right_controller head_controller joint_state_broadcaster torso_controller] expected=[arm_left_controller arm_right_controller head_controller joint_state_broadcaster torso_controller]","at":1795452669.182}
+{"check":"description","ok":true,"detail":"the description answers and the gripper link is gone (absent:0)","at":1795452670.766}
+{"check":"plan-check","ok":true,"detail":"4 lines; ik and plan both answered on attempt 1 of 3","at":1795452672.437}
+{"check":"world-object-survived","ok":true,"detail":"the box is where it was left, and the world process never moved: world_probe: survived swap_probe_box (the world refused a second one: Entity [swap_probe_box] already exists.) · gzserver 172 -> 172","at":1795452673.299}
+{"measure":"criterion-4-clock","detail":"apply request -> last 'Configured and activated' = 18.7 s; the baseline's relaunch on the same line = 3.0 s (pal-findings/TIMING-swap-vs-relaunch.md) · spawners said: ok activated 5 controllers last_activation_at=1795452664.606","at":1795452673.307}
+{"check":"verdict","ok":true,"detail":"kept: pal-gripper -> pal-noee; gens before=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ] after=[gs1:2 gs2:2 gz:1 mg:2 model-swap:2 pm2:2 rsp:2 spawners:2 ]","at":1795452673.315}
+{"check":"teardown","ok":false,"detail":"kinds of process outliving the resident=4","at":1795452713.575}

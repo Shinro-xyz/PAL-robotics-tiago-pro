@@ -1088,3 +1088,116 @@ Adil, with the patch visible. Decided when the session date is fixed, not now.
   a rollback is not a revert), then `./demo-b/run-swap.sh --fault` in the container — **exit 6** means
   the injected check was named and the revert recovered the stack; `runs/cake-swap-13/` is the
   reference run.
+
+---
+
+## Part 4 — the visual capture (planned 2026-11-20, built 2026-11-20)
+
+Scope decided by the owner 2026-11-20: **Gazebo GUI + Cake panel**, **one checked swap A→B**
+(no fault run, no third end-effector value, no rviz, no robot camera in v1). A→B→A was in the
+first draft; `run-swap.sh` performs one swap and then verifies it, so the video films that.
+A second swap in the same take would need the script to swap again, which is a different
+change and was not made.
+
+**Status: built and measured — two captures, one per demo.** Re-scoped by the owner 2026-11-23:
+the pair is the deliverable, because the roadmap's *second* claim is the one PAL's Module Manager
+does not make at all.
+
+- `pal-findings/runs/demo-capture-1/` (105 s, 1.0 MB, 1080p) filming `cake-swap-18` — the swap
+  working. The arm reaches out with a two-finger gripper at 0:20, the world goes briefly empty
+  from 0:42 while `model_swap.py` deletes and re-spawns the entity (the swap itself), and from
+  1:05 the same arm ends in a bare flange while every verdict row turns `ok:true`.
+- `pal-findings/runs/demo-capture-2/` (157 s, 2.5 MB, 1080p) filming `cake-swap-26` — the same
+  swap with a fault injected. The swap commits, the stack comes up one controller short, the
+  panel names the missing controller, and at 1:56 the revert applies as a forward transaction and
+  the record says `reverted … gripper link back (present:1), gzserver pid 171 (was 171)`. Exit 6.
+
+Both masters stay out of git with their sha256 in each run's README. The fault take's world pane
+corroborates rather than proves: the model change is a few pixels at that camera distance (arm-tip
+crop SSIM 0.931 before-vs-faulted), so the panel's `reverted` row is the measurement. Said in that
+README rather than smoothed over.
+
+**D.1 — GUI behind a flag, default headless.** Built, then corrected (below).
+`demo-b/run-swap.sh` takes `DEMO_GUI=1`, which starts `gzclient` **outside the slot set** once the
+stack is up, and records it as a `measure` row (`viewer — gzclient pid …`) rather than as a slot,
+so criterion 1's unchanged-`gz` rows are untouched and the digest story is unchanged. Default
+behaviour is byte-identical to before: every headless run in the repository was produced by the
+same script after the change.
+
+Corrected 2026-11-23: the viewer used to be `docker exec -d gzclient` **inside the run's own
+container**. It now runs in `tiago-swap-N-viewer`, a container of its own with the X socket and
+nothing else shared except the **network namespace** (`--network container:$CONTAINER`, so
+`GAZEBO_MASTER_URI=http://127.0.0.1:11345` reaches the master). The run container no longer
+carries an X mount at all. Reason: an observer that shares the subject's pid space, CPU and
+memory is a participant, and the capture's claim is that the filmed run is the headless run. This
+was *not* a cure for anything — the fault-path stall it was suspected of happens with the viewer
+isolated too (`demo-b/FINDING-revert-stall-2026-11-23.md`).
+
+Two corrections the first real take forced:
+- `gzclient` creates **no window until a `gzserver` exists** — with no master it runs,
+  windowless, indefinitely. So it is started after the stack, never before.
+- the viewer is given `/opt/ros/humble/share` on `GAZEBO_MODEL_PATH` (it can no longer copy the
+  server's environment, and no longer needs to).
+  PAL's launch sets `GAZEBO_MODEL_PATH` to the package share dirs themselves, which the *server*
+  wants; the GUI resolves the model's mesh URIs itself and finds `model://tiago_pro_description/…`
+  by looking for a child of that name *inside* an entry, so it needs the parent. Without it the
+  robot still appears — as untextured boxes, which reads as "the world is empty". Measured:
+  same world, same master, one environment variable apart.
+- `DEMO_GUI_HOLD_S` (default 20, the driver passes 40) pauses before and after the swap. 40 s
+  after `gzclient` started the world was still empty; the hold costs nothing that is measured,
+  because the swap's clock starts at the apply request.
+
+**D.2 — the Cake panel renderer.** Built: `demo-b/capture/panel.py`, four regions
+(RESIDENT / PROCESS TREE / EBR / VERDICTS), every cell read from a file in the run directory and
+nothing polled from the container — so a replay of a committed run renders the same screen it
+rendered live, which is what makes a frame in the video checkable against the record. The slot
+table mirrors `pal_set`'s order, and `test_panel.py` asserts that against `pal.rs` (20 assertions,
+no docker needed). Two things it refuses to do: draw a generation arrow the record did not
+measure (`not in the record` instead), and label the helpers' verdicts as the swap's after a
+revert (`helpers (post-revert)`).
+
+**D.3 — the recording driver.** Built: `demo-b/capture/run-demo.sh`. **It does not record the
+desktop.** `ffmpeg -f x11grab` on `:0` produced a uniformly black take (a 55 s recording of a
+live run, `YMAX=16` on every sampled frame — KWin composites XWayland into its own scene, so the
+X root holds nothing usable; the same grab of a single window did capture). The driver therefore
+starts a private `Xvfb`, puts both panes in it — panel in an X11 terminal (`QT_QPA_PLATFORM=xcb`,
+menubar and tabbar hidden, pane sized from the panel's 82 columns), gazebo's client in the left
+pane, `gzclient` moved into place by a watcher — and grabs that display. The video contains the
+two windows and nothing else.
+
+Takes are retried (`--attempts`, default 3) because the swap has a known ~1-in-4 flake, and a
+failed take is kept in `attempt-M/` rather than deleted: the take that is encoded is the one
+whose record says the swap held.
+
+Three corrections the fault capture forced (2026-11-23):
+- **the panel window of the previous take has to be gone** before the next one starts. `xdotool
+  search` cannot tell takes apart: it found the dying window, sized and moved that, and let the
+  new panel map underneath gazebo — a take whose right half was black root, which the gate then
+  accepted. The driver waits for no visible konsole, then searches `--onlyvisible`.
+- **the viewer is a container, not an exec** (see D.1), so it cannot perturb the run it films.
+- **a fault take is judged on its own rows.** `usable()` and the final gate demanded a passing
+  `gz-witness` of every take, and a fault run never has one, so every good fault take was
+  discarded; both now branch on `--fault` and require `target-stack ok:false` with
+  `revert-apply`/`reverted` `ok:true` — the same rule `run-swap.sh` uses to emit exit 6. `run-swap.sh --run-dir` refuses a directory whose
+`record.jsonl` already exists — one directory holding two runs' rows cannot be read back, which
+happened during development (and overwrote a tracked run, restored).
+
+**D.4 — evidence discipline and the share package.** Built, then split by pane and by run kind.
+The driver checks what it cannot see for itself before it writes anything: **each pane** must
+carry content (the world's brightest pixel and the panel's, sampled twice, against the black
+level), and the record must carry the rows that support the claim — a passing `gz-witness` for a
+clean swap, `target-stack ok:false` plus a measured `revert-apply`/`reverted` for a fault run,
+which can never have a witness because `run-swap.sh` skips the criterion block when the stack
+never came up. Whole-frame sampling passed two bad takes on 2026-11-23 (a black world behind a
+bright panel; a black panel behind a bright world), which is why it is per pane now. Failing
+either check keeps the files and exits non-zero. Two encodes: the **share** copy (1080p H.264,
+bounded to 25 MB, committed beside its README) and the **master** (full quality, kept out of git
+by a `.gitignore` in the run directory, with its path and sha256 in that README so the encode can
+be traced to the file it came from). The push at the commit boundary is the share act, under the
+AGENTS.md protocol.
+
+**Assumptions and risks, updated.** llvmpipe is slow — hence 10 fps, `ultrafast`, two threads and
+the holds; frame drops do not touch a criterion. The ~4 s stall (O.1) still means every deadline
+is in seconds. The teardown leak (F2) ends a good run at exit 5, which the panel shows rather
+than hides. `ffmpeg x11grab` on XWayland is now **measured broken** for full-screen grabs (not
+unverified), and the private display is the answer; the `spectacle` fallback is unnecessary.
