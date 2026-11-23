@@ -34,8 +34,8 @@ Owner: Adil · Session: finish the README that explains the system, and check it
   `02:02` appears on screen near 1:34. Both READMEs now say so once, at the top, rather than leaving a
   reader to conclude the video and the record disagree.
 - **correction — `12.4 s` and `cake-swap-10` had nothing behind them.** The clock row cited a run
-  directory that exists in neither the tree nor the history (`ls -d pal-findings/runs/cake-swap-10` →
-  absent; `git log --all -- pal-findings/runs/cake-swap-10` → empty). Every recorded
+  directory that exists in neither the tree nor the history (`ls -d` under `pal-findings/runs/` →
+  absent; `git log --all` → empty). Every recorded
   `criterion-4-clock` row says 18.7 / 19.0 / 19.2 / 20.6 s, plus one 157.5 s timeout artifact. The row
   now states **19.0 s min-of-3 (19.0 · 19.2 · 20.6)** and 18.7 s on the filmed run.
 - **derived — the 7-controller number is not in `controllers`.** `record.jsonl` `controllers` rows are

@@ -1,13 +1,26 @@
 name: checks
 
-# What can be checked without ROS, docker or the engine workspace, is checked
-# here; what cannot, is not pretended to be. The four jobs below run on a bare
-# checkout:
+# What can be checked without ROS, docker, the engine workspace or the upstream
+# clones, is checked here; what cannot, is not pretended to be. The four jobs
+# below run on a bare checkout:
 #
 #   tests    demo-b's ordering/helper contract, and the capture panel
-#   demo-a   the four Demo A checks (blocks, coverage, parity, admission)
+#   parity   Demo A's block-against-measurement agreement, 4 cases
 #   docs     every relative link and every `pal-findings/runs/<tag>` citation
 #   lint     the fatal class of Python error only (see below)
+#
+# Two of Demo A's four checks are **host-only, and deliberately absent**:
+# `verify_blocks.py` (61/61) and `admit.py` (5/5) assert against PAL's own
+# source, which lives in `pal-findings/repos/` — six clones, untracked by rule.
+# Without them the first scores 34/61 and the second reports a disagreement it
+# cannot resolve, which is the correct answer and not a defect.
+# `check_coverage.py` does run bare, but vacuously: with no clones it answers
+# "0 of them" for every field and would pass while checking nothing, so it stays
+# off this gate too. Run all four on a host that has the clones:
+#
+#   python3 demo-a/tools/verify_blocks.py
+#   python3 demo-a/tools/check_coverage.py
+#   python3 demo-a/tools/parity.py && python3 demo-a/tools/admit.py
 #
 # There is deliberately **no Rust job**. `demo-b/cake/Cargo.toml` is generated
 # by `generate.sh` with absolute path dependencies into a sibling checkout
@@ -51,7 +64,7 @@ jobs:
         run: python3 demo-b/capture/test_panel.py
 
   demo-a:
-    name: Demo A checks
+    name: Demo A evidence parity
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,18 +73,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # 61/61 assertions against the block artefacts.
-      - name: blocks
-        run: python3 demo-a/tools/verify_blocks.py
-      # Every declaration file PAL ships → the block field that answers it.
-      - name: coverage
-        run: python3 demo-a/tools/check_coverage.py
-      # 4/4 parity between a block and the measurement it claims.
+      # 4/4: each block's claims against the measurement beside it. This is the
+      # one Demo A check whose inputs are all tracked — the evidence files, not
+      # PAL's source — so it means the same thing here as on the host.
       - name: parity
         run: python3 demo-a/tools/parity.py
-      # 5/5 pre-flight admission, including the two values that must be refused.
-      - name: admission
-        run: python3 demo-a/tools/admit.py
 
   docs:
     name: claims are on disk
