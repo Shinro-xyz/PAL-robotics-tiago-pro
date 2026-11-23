@@ -1,0 +1,21 @@
+1: tail -f /dev/null 
+1186: /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastrtps_cpp 
+1510: 
+172: gzserver -s libgazebo_ros_init.so -s libgazebo_ros_factory.so /opt/ros/humble/share/pal_gazebo_worlds/worlds/empty.world --ros-args --param publish_rate:=200.0 
+3419: 
+3421: 
+3490: 
+3492: 
+3493: 
+3497: 
+3504: 
+3506: 
+3512: 
+388: 
+392: 
+394: 
+399: 
+405: 
+410: 
+6371: /bin/sh -c for p in /proc/[0-9]*; do printf "%s: " "${p#/proc/}"; tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
+78: 

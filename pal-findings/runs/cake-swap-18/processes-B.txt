@@ -1,0 +1,23 @@
+1: tail -f /dev/null 
+1118: 
+1120: 
+1211: /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastrtps_cpp 
+1564: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_description robot_state_publisher.launch.py end_effector_right:=no-end-effector end_effector_left:=no-end-effector use_sim_time:=True 
+1565: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_bringup tiago_pro_play_motion2.launch.py end_effector_right:=no-end-effector end_effector_left:=no-end-effector use_sim_time:=True 
+1567: /bin/sleep infinity 
+1568: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_moveit_config move_group.launch.py end_effector_right:=no-end-effector end_effector_left:=no-end-effector use_sim_time:=True 
+1569: 
+1572: /bin/sleep infinity 
+1643: /opt/ros/humble/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_dfi4v4v3 
+172: gzserver -s libgazebo_ros_init.so -s libgazebo_ros_factory.so /opt/ros/humble/share/pal_gazebo_worlds/worlds/empty.world --ros-args --param publish_rate:=200.0 
+1722: 
+1726: 
+2179: 
+2185: /opt/ros/humble/lib/play_motion2/play_motion2_node --ros-args --params-file /tmp/tmpor8n8279 --params-file /opt/ros/humble/share/tiago_pro_bringup/config/motion_planner/motion_planner_no-ee_no-ee.yaml --params-file /tmp/launch_params_cgn3k8si -r /play_motion2_executor/robot_description:=/robot_description -r /play_motion2_executor/robot_description_semantic:=/robot_description_semantic 
+2208: /opt/ros/humble/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params__6y7n491 --params-file /tmp/launch_params_u52af9zx 
+2210: python3 /opt/ros/humble/lib/tiago_pro_moveit_config/add_ground_node.py --ros-args 
+2293: /bin/sh -c for p in /proc/[0-9]*; do printf "%s: " "${p#/proc/}"; tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
+392: 
+398: 
+65: /mnt/E/github-projects/shinro-repos/exchange/demo-b/cake/bin/plan-resident-fork --config /opt/demo/swap-18/resident.conf 
+75: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch pal_gazebo_worlds pal_gazebo.launch.py world_name:=empty gzclient:=False gazebo_version:=classic 
