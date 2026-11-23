@@ -18,3 +18,4 @@ Each note answers four things, in this order:
 | --- | --- | --- |
 | 2026-10-29 | [module-manager-coverage](2026-10-29-module-manager-coverage.md) | What PAL's Module Manager covers, Cake side by side; repo put under git; Demo A kickoff |
 | 2026-11-16 | [criterion-4-measured](2026-11-16-criterion-4-measured.md) | Swap vs relaunch on one clock; the spawners step fixed; one failed swap kept as evidence; repo rounded up |
+| 2026-11-23 | [readme-and-capture-timeline](2026-11-23-readme-and-capture-timeline.md) | README rewritten around the two takes; the empty world measured (it *is* the swap); five claims corrected |

@@ -7,9 +7,11 @@ happens. **Every fact on screen comes from `pal-findings/runs/cake-swap-18/`**, 
 this file, so the video can be checked against the record row by row — that is why the panel is
 recorded rather than narrated.
 
-**Where to look.** At 0:20 the right arm reaches out and ends in a two-finger gripper. From 0:42
-the world goes briefly empty: that is `model_swap.py` deleting and re-spawning the entity, which is
-the swap itself, not a glitch. From 1:05 the same arm, same world, ends in a bare flange.
+**Where to look.** At 0:20 the right arm reaches out and ends in a two-finger gripper. From 0:38.5
+to 0:39.6 the world goes briefly empty: that is `model_swap.py` deleting and re-spawning the entity,
+which is the swap itself, not a glitch — measured as the only empty interval in the take (the world
+pane's mean luma rises to a clean 146.7 for 12 consecutive frames, and nothing else in the 105 s
+does). By 0:42 the robot is back, and from 1:05 the same arm, same world, ends in a bare flange.
 The panel says the same thing in words — `gripper link present:1 at boot → absent:0 after` — and
 every verdict row turns `ok:true`, one after another.
 

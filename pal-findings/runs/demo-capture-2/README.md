@@ -8,14 +8,18 @@ following `pal-findings/runs/cake-swap-26/` live, which sits beside this file.
 
 ## Where to look
 
+Times in this file are the video's. The panel's header and row stamps are the **record's** clock,
+which starts about 28 s earlier (the stack booted before the recording did), so a row stamped
+`02:02` lands on screen near 1:34.
+
 | video time | what happens |
 | --- | --- |
 | 0:00–0:39 | the stack boots on `pal-gripper`; the engine refuses a no-op commit before the real one |
 | 0:39 | the swap commits in 134 ms, and the model is replaced: the arm loses its two-finger gripper |
-| 0:55–1:35 | the injected fault shows up. `spawners refused — fail missing=criterion_three_absent_controller` appears in the panel's EBR strip, and the `target-stack` row is written `ok:false` at 1:35 |
-| 1:56 | the revert: `the previous Plan applied as a forward transaction (COMPLETED)` — a *forward* apply, not `RequestRollback` (see `demo-b/FINDING-swap-clock-2026-11-19.md` for why) |
+| 0:55–1:34 | the injected fault shows up. `spawners refused — fail missing=criterion_three_absent_controller` appears in the panel's EBR strip, and the `target-stack` row is written `ok:false` at 1:34 |
+| 1:34–1:35 | the revert's `model_swap.py` re-spawns the entity: the world goes empty for 1.2 s, measured as the second and last empty interval in the take. The model is back before the panel can call the stack healthy — that gap is the swap's own clock, paid again in the other direction |
+| 1:56 | `revert-apply`: `the previous Plan applied as a forward transaction (COMPLETED)` — a *forward* apply, not `RequestRollback` (see `demo-b/FINDING-swap-clock-2026-11-19.md` for why) |
 | 1:58 | `ok:true reverted — pal-gripper is active again via apply-previous-plan: gripper link back (present:1), gzserver pid 171 (was 171)` |
-| 1:58 → end | the world shows the gripper again — 19 s after the revert, at 1:38 of the run |
 
 The fault is not a crash: it is a controller name that no package can load, added to the target
 Plan. The swap commits, the stack comes up *without* one of its controllers, the health gate
@@ -53,6 +57,7 @@ pid 171 (was 171)` — the link is back in the description, and the world proces
 | the viewer is not a slot | `record.jsonl` → `gzclient pid 1 in tiago-swap-26-viewer` |
 
 Reproduce with `./demo-b/capture/run-demo.sh --fault` (see `demo-b/capture/README.md`). Takes are
-retried, and this path needs it: of thirteen fault runs recorded so far, five stalled on the
-revert instead of recovering (`demo-b/FINDING-revert-stall-2026-11-23.md`), which is why this
-capture is take 1 of 1 — luck, not reliability.
+retried, and this path needs it: of sixteen fault runs recorded so far, five stalled on the revert
+with no helper verdict at all, and three more read a stale one from the failed generation
+(`demo-b/FINDING-revert-stall-2026-11-23.md`). That is why this capture is take 1 of 1 — luck, not
+reliability.
