@@ -1,0 +1,15 @@
+status ok
+replay 0
+snapshot_present 1
+build_identity 0938a5e75802a644003a51d0595597fd83d9d22b213324f016d53603c080cc88
+session_uuid 01a20a69dcdf7c6c964030807a5e5b4c
+target_profile_digest 841c3e3f73e01e48ece200ce11385aa2dc4945df51de6bef6d1f8e8bd97d15b3
+plan_digest ae07bfa376ae5cfaea3c3f1e0259c039ab934b41d2dd191e039764c6f6efeeeb
+epoch 3
+slots 8
+bindings 0
+resources 8
+config_identity 61d7afff5b786a31eaeeafadb1402391df97ab68a6562b609b4709f610d306b5
+transaction_state none
+flight_sequence_oldest 0
+flight_sequence_next 109

@@ -1,0 +1,16 @@
+{"check":"predicted","ok":true,"detail":"unchanged=[gz ] changed=[gs1 gs2 mg model-swap pm2 rsp spawners ]","at":1795471205.445}
+{"check":"admitted","ok":true,"detail":"bindings=0 digest=a91871f1eef704fe25696bfa63d0816af465db73cf2f9f3d74e8784735661bfb epoch=2 resources=8 slots=8","at":1795471205.225}
+{"check":"boot-description","ok":true,"detail":"the gripper link is in /robot_description (present:1)","at":1795471236.528}
+{"measure":"viewer","detail":"gzclient pid 1 in tiago-swap-30-viewer — a viewer container sharing the network namespace, never a slot","at":1795471236.906}
+{"check":"snapshot-before","ok":true,"detail":"gzserver=172 robot_state_publisher=174 move_group-launches=1 gens=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ]","at":1795471277.189}
+{"check":"rollback-target","ok":true,"detail":"a no-op commit of the active Plan makes it a durable rollback target (phase=COMPLETED)","at":1795471277.297}
+{"check":"world-object-planted","ok":true,"detail":"world_probe: planted swap_probe_box at 1.0,-0.8,0.4","at":1795471279.743}
+{"check":"engine-refusal","ok":true,"detail":"refused with nothing started: transaction_phase=ABORTED — the engine reports the phase, not the cause (34 plan/transaction events in refusal-flight.txt; see FINDING-refusal-is-silent.md)","at":1795471280.584}
+{"check":"refusal-nothing-moved","ok":true,"detail":"generations=[gs1:1 gs2:1 gz:1 mg:1 model-swap:1 pm2:1 rsp:1 spawners:1 ] active plan unchanged=a91871f1eef704fe… gzserver pid 172 -> 172","at":1795471280.803}
+{"check":"apply-plan","ok":true,"detail":"COMPLETED in 90ms (script clock, docker included)","at":1795471280.910}
+{"check":"target-stack","ok":false,"detail":"swapped: spawners refused — fail missing=criterion_three_absent_controller","at":1795471334.428}
+{"measure":"criterion-4-clock","detail":"unmeasured: the spawners verdict carried no ROS stamp (none) — the clock is stated, not invented","at":1795471334.440}
+{"check":"revert-apply","ok":true,"detail":"the previous Plan applied as a forward transaction (COMPLETED): revert: 7 controllers active","at":1795471356.994}
+{"check":"reverted","ok":true,"detail":"pal-gripper is active again via apply-previous-plan: gripper link back (present:1), gzserver pid 172 (was 172)","at":1795471357.793}
+{"check":"verdict","ok":false,"detail":"1 check(s) failed; pal-gripper restored via apply-previous-plan — the record names them above","at":1795471357.804}
+{"check":"teardown","ok":false,"detail":"kinds of process outliving the resident=4","at":1795471398.734}

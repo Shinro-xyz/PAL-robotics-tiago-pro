@@ -1,0 +1,23 @@
+1: tail -f /dev/null 
+1352: 
+1359: /usr/bin/python3 /opt/ros/humble/lib/pal_pro_gripper_wrapper/gripper_grasper_srv --ros-args -r __node:=gripper_right_grasper_srv --params-file /tmp/tmpyucrry3j 
+1361: /usr/bin/python3 /opt/ros/humble/lib/pal_pro_gripper_wrapper/gripper_grasper_srv --ros-args -r __node:=gripper_left_grasper_srv --params-file /tmp/tmp_2t4m8rb 
+1363: /opt/ros/humble/lib/play_motion2/play_motion2_node --ros-args --params-file /tmp/tmpss2bq_su --params-file /opt/ros/humble/share/tiago_pro_bringup/config/motion_planner/motion_planner_pal-pro-gripper_pal-pro-gripper.yaml --params-file /tmp/launch_params_611nu12j -r /play_motion2_executor/robot_description:=/robot_description -r /play_motion2_executor/robot_description_semantic:=/robot_description_semantic 
+1403: /opt/ros/humble/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params_9amdbje9 --params-file /tmp/launch_params_gtmey1ht 
+1475: /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastrtps_cpp 
+1602: /bin/sh -c for p in /proc/[0-9]*; do printf "%s: " "${p#/proc/}"; tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
+172: gzserver -s libgazebo_ros_init.so -s libgazebo_ros_factory.so /opt/ros/humble/share/pal_gazebo_worlds/worlds/empty.world --ros-args --param publish_rate:=200.0 
+174: /opt/ros/humble/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_zrbqz_a_ 
+343: 
+346: 
+350: 
+353: 
+356: 
+65: /mnt/E/github-projects/shinro-repos/exchange/demo-b/cake/bin/plan-resident-fork --config /opt/demo/swap-30/resident.conf 
+77: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch pal_gazebo_worlds pal_gazebo.launch.py world_name:=empty gzclient:=False gazebo_version:=classic 
+79: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_description robot_state_publisher.launch.py end_effector_right:=pal-pro-gripper end_effector_left:=pal-pro-gripper use_sim_time:=True 
+81: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_bringup tiago_pro_play_motion2.launch.py end_effector_right:=pal-pro-gripper end_effector_left:=pal-pro-gripper use_sim_time:=True 
+83: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch pal_pro_gripper_wrapper pal_pro_gripper_wrapper.launch.py side:=left 
+84: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch tiago_pro_moveit_config move_group.launch.py end_effector_right:=pal-pro-gripper end_effector_left:=pal-pro-gripper use_sim_time:=True 
+86: 
+92: /usr/bin/python3 /opt/ros/humble/bin/ros2 launch pal_pro_gripper_wrapper pal_pro_gripper_wrapper.launch.py side:=right 

@@ -1,0 +1,27 @@
+1: tail -f /dev/null 
+1352: 
+1475: /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastrtps_cpp 
+172: gzserver -s libgazebo_ros_init.so -s libgazebo_ros_factory.so /opt/ros/humble/share/pal_gazebo_worlds/worlds/empty.world --ros-args --param publish_rate:=200.0 
+343: 
+346: 
+350: 
+353: 
+3530: 
+3542: 
+356: 
+3579: 
+3580: 
+3582: 
+3584: 
+3587: 
+3674: /opt/ros/humble/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_4e88dden 
+3750: 
+3753: 
+4216: 
+4218: 
+4234: /usr/bin/python3 /opt/ros/humble/lib/pal_pro_gripper_wrapper/gripper_grasper_srv --ros-args -r __node:=gripper_left_grasper_srv --params-file /tmp/tmp4c60ghm_ 
+4236: /opt/ros/humble/lib/play_motion2/play_motion2_node --ros-args --params-file /tmp/tmp56rarqei --params-file /opt/ros/humble/share/tiago_pro_bringup/config/motion_planner/motion_planner_pal-pro-gripper_pal-pro-gripper.yaml --params-file /tmp/launch_params_e80df8vu -r /play_motion2_executor/robot_description:=/robot_description -r /play_motion2_executor/robot_description_semantic:=/robot_description_semantic 
+4238: /usr/bin/python3 /opt/ros/humble/lib/pal_pro_gripper_wrapper/gripper_grasper_srv --ros-args -r __node:=gripper_right_grasper_srv --params-file /tmp/tmpwelpcdvi 
+4320: /opt/ros/humble/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params_qn5hnt1c --params-file /tmp/launch_params_8lon6507 
+4508: /bin/sh -c for p in /proc/[0-9]*; do printf "%s: " "${p#/proc/}"; tr "\0" " " < "$p/cmdline" 2>/dev/null; echo; done 
+77: 
