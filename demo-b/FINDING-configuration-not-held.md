@@ -147,3 +147,27 @@ Everything on our side is correct and measured: three slots activate from a Plan
 signed capsule, its own configuration blob, its own granted directory and its own live child
 (`plan active … resources=3 slots=3`, three distinct PIDs); an unchanged apply commits; a configuration
 change aborts cleanly. The refusal is upstream's, by design, and named.
+
+## The validation fork — what it was, and why it is not in this repository
+
+To show the lane can be opened rather than merely assert it, the engine was materialised at one
+pinned commit plus exactly one patch, and the same fixture run against both:
+
+| | |
+| --- | --- |
+| base | `shinro-cake` at **`52d692a019aea0e56830e360f9c5c91fdb2f0bbe`**, working tree clean at pin time |
+| one patch | `0001-stage-candidate-configs.patch` — **sha256 `86eb0961a5d5914a2367e3b5c8ba52f4da6d4daae7ae9db481181eafd349921a`** — 2 files, 107 insertions: `cake-runtime/src/composition.rs` (+94), `admin_ops.rs` (+15) |
+| it changes | a candidate's configuration content is staged from the store before the transaction is composed, instead of being held from start |
+| it does not change | the capsule half (`AdmitCapsule`, op 108) — capsule identity derives from the slot's *name*, so `CapsuleNotAdmitted` never fires here and the bound stays as upstream wrote it |
+| result | the same fixture, same store, two residents: `ABORTED` (`composition-configuration-not-held`) on upstream, `COMPLETED` on the fork — **and `verdict PASS` on both trees with identical lane summaries**, so the patch opens that lane and moves nothing else |
+| evidence | `demo-b/evidence/fork/` — `fixture-verdict-{upstream,fork}.txt`, `gate-{upstream,fork}.log`, `gate-summary-{upstream,fork}.txt` |
+
+**The patch, the pinned tree and the two scripts that build them are deliberately not tracked**
+(`demo-b/cake/engine-fork/` is in `.gitignore`): they are Cake internals, and no claim above needs
+them. What a reader can check without them is the part that matters — the red→green pair, the two
+lane summaries, and the fixtures that define both. Re-deriving the tree from the pin needs the
+private checkout; `check-fork.sh` exits `1` with `DRIFT … + 0 patch(es)` when the patch is absent,
+so nothing passes silently.
+
+Not upstream, not ratified. Under the rewrite under discussion (one process per slot) the module
+half of this finding stops existing; the configuration-staging half remains a real design question.

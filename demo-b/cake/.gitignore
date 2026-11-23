@@ -19,3 +19,16 @@
 
 # Deployment trees written by `tiago-plan build` and by the fixture-swap script.
 /work/
+
+# NOT tracked: `engine-fork/` as a whole. It holds the pinned engine tree, the
+# one patch (107 lines of `cake-runtime` source) and the two scripts that
+# materialise and verify them — i.e. Cake internals. What is tracked is the
+# argument and the result: the pin, the patch's sha256, the ABORTED-vs-COMPLETED
+# pair and the two lane summaries, all in `demo-b/FINDING-configuration-not-held.md`
+# and `demo-b/evidence/fork/`. A fresh clone can read every claim and re-check
+# the evidence; only re-deriving the tree needs the private checkout.
+/engine-fork/
+
+# NOT tracked: the payload's source (Cake internals). `artifacts/` carries the module
+# ELF it produces, by sha256, so a checkout still builds — see artifacts/README.md.
+/payload/

@@ -39,6 +39,12 @@ UNTRACKED_PREFIXES = (
     "parked/",
     "demo-b/cake/engine-fork/shinro-cake/",
     "demo-b/cake/target/",
+    # Cake internals, absent by rule: the validation fork (pin, patch, verifier)
+    # is recorded in FINDING-configuration-not-held.md, not carried here.
+    "demo-b/cake/engine-fork/",
+    # The payload's source: Cake internals. Its built ELF is tracked in
+    # demo-b/cake/artifacts/ and identified by sha256.
+    "demo-b/cake/payload/",
 )
 
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
@@ -86,6 +92,26 @@ def tracked_markdown() -> list[str]:
     return [p for p in out.decode().split("\0") if p]
 
 
+def tracked_paths() -> set[str]:
+    """Every path git has, so a link is judged by what a clone contains.
+
+    The filesystem is the wrong oracle here: a file this repository deliberately
+    stops tracking (the module source, the engine patch) still sits on the
+    author's disk, so a filesystem check passes locally and breaks for everyone
+    else. This is the same class of error as the missing run citation.
+    """
+    out = subprocess.run(
+        ["git", "-C", ROOT, "ls-files", "-z"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    return {p for p in out.decode().split("\0") if p}
+
+
+def in_clone(resolved: str, tracked: set[str]) -> bool:
+    return resolved in tracked or any(p.startswith(resolved + "/") for p in tracked)
+
+
 def prose_lines(text: str) -> list[tuple[int, str]]:
     """The lines outside fenced code blocks, with their 1-based numbers."""
     kept, inside = [], False
@@ -98,7 +124,7 @@ def prose_lines(text: str) -> list[tuple[int, str]]:
     return kept
 
 
-def check_file(relative: str) -> list[str]:
+def check_file(relative: str, tracked: set[str]) -> list[str]:
     path = os.path.join(ROOT, relative)
     try:
         with open(path, encoding="utf-8") as handle:
@@ -125,8 +151,8 @@ def check_file(relative: str) -> list[str]:
                 continue
             if any(resolved.startswith(prefix) for prefix in UNTRACKED_PREFIXES):
                 continue
-            if not os.path.exists(os.path.join(ROOT, resolved)):
-                findings.append(f"{relative}:{number}: link target is missing: {target}")
+            if not in_clone(resolved, tracked):
+                findings.append(f"{relative}:{number}: link target is not in the repository: {target}")
 
         for token in RUN_CITATION.findall(line):
             for tag in cited_tags(token):
@@ -151,8 +177,9 @@ def main(argv: list[str]) -> int:
         return 2
 
     findings: list[str] = []
+    tracked = tracked_paths()
     for relative in files:
-        findings.extend(check_file(relative))
+        findings.extend(check_file(relative, tracked))
 
     # A line can trip both checks for the same path; say it once.
     findings = list(dict.fromkeys(findings))
